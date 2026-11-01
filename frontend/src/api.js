@@ -460,6 +460,11 @@ export const deleteAdminChatFeedback = async feedbackId => {
   return response.data;
 };
 
+export const getAdminMessagingAnalytics = async () => {
+  const response = await api.get('/api/v1/admin/messaging/analytics');
+  return response.data;
+};
+
 // User Chat APIs
 export const getChatRooms = async () => {
   const response = await api.get('/api/v1/user-chat/rooms');

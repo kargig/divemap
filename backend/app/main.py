@@ -732,6 +732,25 @@ def load_admin_chat_router():
         print(f"✅ Admin-chat router loaded lazily in {router_time:.2f}s")
 
 
+def load_admin_messaging_router():
+    """Load admin messaging router lazily when first accessed"""
+    if not hasattr(app, "_admin_messaging_router_loaded"):
+        print("🔧 Loading admin-messaging router lazily...")
+        router_start = time.time()
+
+        from app.routers.admin import messaging as admin_messaging
+
+        app.include_router(
+            admin_messaging.router,
+            prefix="/api/v1/admin/messaging",
+            tags=["Admin - Messaging Analytics"],
+        )
+
+        app._admin_messaging_router_loaded = True
+        router_time = time.time() - router_start
+        print(f"✅ Admin-messaging router loaded lazily in {router_time:.2f}s")
+
+
 # Load routers
 load_routers()
 
@@ -768,6 +787,12 @@ async def lazy_router_loading(request: Request, call_next):
         app, "_admin_chat_router_loaded"
     ):
         load_admin_chat_router()
+
+    # Load admin messaging router
+    if (path.startswith("/api/v1/admin/messaging") or is_docs) and not hasattr(
+        app, "_admin_messaging_router_loaded"
+    ):
+        load_admin_messaging_router()
 
     # Load admin dive sites router
     if (path.startswith("/api/v1/admin/dive-sites") or is_docs) and not hasattr(

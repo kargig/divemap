@@ -47,6 +47,7 @@ const AdminApiKeys = lazy(() => import('./pages/AdminApiKeys'));
 const AdminAuditLogs = lazy(() => import('./pages/AdminAuditLogs'));
 const AdminChatFeedback = lazy(() => import('./pages/AdminChatFeedback'));
 const AdminChatHistory = lazy(() => import('./pages/AdminChatHistory'));
+const AdminMessaging = lazy(() => import('./pages/AdminMessaging'));
 const AIChatHistory = lazy(() => import('./pages/AIChatHistory'));
 const AIChatHistoryDetail = lazy(() => import('./pages/AIChatHistoryDetail'));
 const API = lazy(() => import('./pages/API'));
@@ -557,6 +558,7 @@ function AppContent() {
               />
               <Route path='tags' element={<AdminTags />} />
               <Route path='newsletters' element={<AdminNewsletters />} />
+              <Route path='messaging' element={<AdminMessaging />} />
               <Route path='chat-history' element={<AdminChatHistory />} />
               <Route path='chat-feedback' element={<AdminChatFeedback />} />
               <Route path='notification-preferences' element={<AdminNotificationPreferences />} />

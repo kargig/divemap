@@ -135,6 +135,11 @@ const AdminLayout = () => {
       links: [
         { name: 'Users', path: '/admin/users', icon: <Users className='h-4 w-4' /> },
         {
+          name: 'Messaging',
+          path: '/admin/messaging',
+          icon: <MessageSquare className='h-4 w-4' />,
+        },
+        {
           name: 'Ownership Requests',
           path: '/admin/ownership-requests',
           icon: <Crown className='h-4 w-4' />,
