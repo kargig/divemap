@@ -79,6 +79,7 @@ const UserAnalytics = () => {
       <SEO
         title={`${profile?.name || username} - Advanced Analytics | Divemap`}
         description={`View detailed scuba diving statistics, depth profiles, and insights for ${profile?.name || username}.`}
+        noindex={true}
       />
       <div className='max-w-7xl mx-auto py-4 sm:py-8 animate-fade-in'>
         {/* Header */}

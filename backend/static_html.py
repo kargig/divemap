@@ -882,6 +882,7 @@ def _build_head_injection(
     image_type: str | None = None,
     image_width: int | None = None,
     image_height: int | None = None,
+    noindex: bool = False,
 ) -> str:
     lines = []
     if include_description:
@@ -897,10 +898,14 @@ def _build_head_injection(
     resolved_base_url = base_url or ""
     logo_url = f"{resolved_base_url.rstrip('/')}/divemap_navbar_logo.png"
 
+    robots_content = (
+        "noindex, follow" if noindex else "index, follow, max-image-preview:large"
+    )
+
     lines.extend(
         [
             f'<link rel="canonical" href="{escape_text(canonical)}" data-rh="true" />',
-            '<meta name="robots" content="index, follow, max-image-preview:large" data-rh="true" />',
+            f'<meta name="robots" content="{robots_content}" data-rh="true" />',
             '<meta property="og:locale" content="en_US" data-rh="true" />',
             '<meta property="og:site_name" content="Divemap" data-rh="true" />',
             f'<meta property="og:type" content="{escape_text(og_type)}" data-rh="true" />',
@@ -977,6 +982,7 @@ def render_seo_page(
     image_type: str | None = None,
     image_width: int | None = None,
     image_height: int | None = None,
+    noindex: bool = False,
 ) -> str:
     # Disable duplicate description injection since we replace the default meta description in the template below!
     head_injection = _build_head_injection(
@@ -991,6 +997,7 @@ def render_seo_page(
         image_type=image_type,
         image_width=image_width,
         image_height=image_height,
+        noindex=noindex,
     )
 
     # Gorgeous navigation header matching the real app's fixed top navbar precisely

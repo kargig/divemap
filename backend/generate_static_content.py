@@ -13,11 +13,13 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:
     sys.path.append(current_dir)
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.database import SessionLocal
 from app.models import (
     CenterDiveSite,
+    Dive,
     DiveRoute,
     DiveSite,
     DiveSiteTag,
@@ -572,17 +574,25 @@ def generate_content(db: Session, r2_client=None):
                     _url_entry(f"{BASE_URL}{rpath}", now, "weekly", "0.85")
                 )
 
-    # Users - Only include public, enabled users
+    # Users - Only include public, active users with public content (avoid thin/duplicate profiles)
     users = (
         db.query(User)
-        .filter(User.enabled == True, User.buddy_visibility == "public")
+        .filter(
+            User.enabled == True,
+            User.buddy_visibility == "public",
+            User.deleted_at.is_(None),
+            or_(
+                User.dives.any(Dive.is_private == False),
+                User.site_ratings.any(),
+                User.certifications.any(),
+                User.number_of_dives > 0,
+            ),
+        )
         .all()
     )
     for user in users:
         url = f"{BASE_URL}/users/{user.username}"
         sitemap_entries.append(_url_entry(url, now, "weekly", "0.5"))
-        url_analytics = f"{BASE_URL}/users/{user.username}/analytics"
-        sitemap_entries.append(_url_entry(url_analytics, now, "weekly", "0.4"))
 
     # Dive Sites
     for site in sites:

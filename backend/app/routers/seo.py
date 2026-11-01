@@ -20,7 +20,9 @@ from app.models import (
     DivingCenter,
     DivingOrganization,
     MediaType,
+    SiteRating,
     User,
+    UserCertification,
 )
 
 
@@ -264,6 +266,7 @@ async def get_prerendered_page(
     image_type: str | None = None
     image_width: int | None = None
     image_height: int | None = None
+    noindex: bool = False
 
     # Routing
     try:
@@ -1004,20 +1007,108 @@ async def get_prerendered_page(
 
                 if len(parts) == 2:
                     # User profile page
-                    page_title = f"Divemap - User {escaped_user}"
-                    description = f"View {escaped_user}'s public diving profile, contributions, and community stats on Divemap."
+                    public_dives = (
+                        db.query(Dive)
+                        .options(joinedload(Dive.dive_site))
+                        .filter(
+                            Dive.user_id == user.id,
+                            Dive.is_private == False,
+                        )
+                        .order_by(Dive.dive_date.desc())
+                        .limit(6)
+                        .all()
+                    )
+                    public_dive_count = (
+                        db.query(Dive)
+                        .filter(
+                            Dive.user_id == user.id,
+                            Dive.is_private == False,
+                        )
+                        .count()
+                    )
+                    ratings_count = (
+                        db.query(SiteRating)
+                        .filter(SiteRating.user_id == user.id)
+                        .count()
+                    )
+                    certs = (
+                        db.query(UserCertification)
+                        .filter(UserCertification.user_id == user.id)
+                        .limit(5)
+                        .all()
+                    )
+
+                    total_dives = max(user.number_of_dives or 0, public_dive_count)
+                    member_since = (
+                        user.created_at.strftime("%B %Y")
+                        if user.created_at
+                        else "Unknown"
+                    )
+
+                    # Mark thin profiles with no user content as noindex to prevent canonical duplication
+                    if (
+                        public_dive_count == 0
+                        and ratings_count == 0
+                        and not certs
+                        and (user.number_of_dives or 0) == 0
+                    ):
+                        noindex = True
+
+                    page_title = f"Divemap - Diver {escaped_user}"
+                    description = f"View {escaped_user}'s scuba diving profile, logged dives ({total_dives}), and community contributions on Divemap."
+
+                    dives_html = ""
+                    if public_dives:
+                        dive_items = []
+                        for d in public_dives:
+                            d_slug = slugify(
+                                d.name or (d.dive_site.name if d.dive_site else "dive")
+                            )
+                            site_name = (
+                                d.dive_site.name if d.dive_site else "Unknown Site"
+                            )
+                            dive_title = d.name or f"Dive at {site_name}"
+                            link_path = (
+                                f"/dives/{d.id}/{d_slug}"
+                                if d_slug
+                                else f"/dives/{d.id}"
+                            )
+                            dive_date = f" ({d.dive_date})" if d.dive_date else ""
+                            dive_items.append(
+                                f'<li><a href="{link_path}">{escape_text(dive_title)}</a> · {escape_text(site_name)}{dive_date}</li>'
+                            )
+                        dives_html = f"""<section class="mt-4">
+                            <h2>Recent Public Dive Logs</h2>
+                            <ul>{"".join(dive_items)}</ul>
+                        </section>"""
+
+                    certs_html = ""
+                    if certs:
+                        cert_items = [
+                            f"<li>{escape_text(c.certification_level or c.agency or 'Certification')}</li>"
+                            for c in certs
+                        ]
+                        certs_html = f"""<section class="mt-4">
+                            <h2>Certifications</h2>
+                            <ul>{"".join(cert_items)}</ul>
+                        </section>"""
+
                     main_content = f"""<main class="seo-prerender">
                         <h1>Diver Profile: {escaped_user}</h1>
-                        <p>Join {escaped_user} and the rest of the global scuba diving community on Divemap to rate dive sites and log dives.</p>
-                        <nav>
+                        <p>Diver profile on Divemap with <strong>{total_dives} logged dives</strong> and <strong>{ratings_count} dive site reviews</strong>. Member since {member_since}.</p>
+                        {dives_html}
+                        {certs_html}
+                        <nav class="mt-6">
                             <a href="/users/{raw_user}/analytics">Analytics Dashboard</a> · 
-                            <a href="/dive-sites">Browse Dive Sites</a>
+                            <a href="/dive-sites">Browse Dive Sites</a> · 
+                            <a href="/dives">Explore Community Dives</a>
                         </nav>
                     </main>"""
                     canonical = f"{base_url}/users/{raw_user}"
 
                 elif len(parts) == 3 and parts[2] == "analytics":
-                    # User analytics
+                    # User analytics - user dashboard utility, marked noindex to consolidate canonical to profile
+                    noindex = True
                     page_title = f"Divemap - {escaped_user}'s Diving Analytics"
                     description = f"Explore public diving metrics, depth distributions, and gas analytics for {escaped_user}."
                     main_content = f"""<main class="seo-prerender">
@@ -1166,6 +1257,7 @@ async def get_prerendered_page(
             canonical=canonical,
             main_content=main_content,
             base_url=base_url,
+            noindex=True,
         )
         return HTMLResponse(
             content=html, status_code=he.status_code, headers={"X-Prerendered": "404"}
@@ -1185,6 +1277,7 @@ async def get_prerendered_page(
         image_type=image_type,
         image_width=image_width,
         image_height=image_height,
+        noindex=noindex,
     )
 
     return HTMLResponse(

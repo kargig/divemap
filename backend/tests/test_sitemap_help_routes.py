@@ -32,3 +32,15 @@ def test_sitemap_includes_all_help_subpaths():
             )
     finally:
         db.close()
+
+
+def test_sitemap_excludes_user_analytics():
+    db = next(get_db())
+    try:
+        files = generate_content(db, r2_client=None)
+        sitemap_xml = files.get("sitemap.xml", "")
+        assert "/analytics" not in sitemap_xml, (
+            "User analytics pages should not be present in sitemap.xml"
+        )
+    finally:
+        db.close()

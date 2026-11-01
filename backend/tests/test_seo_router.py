@@ -280,6 +280,31 @@ def test_seo_user_profile(client, sample_data):
     response = client.get(f"/api/v1/seo/html/users/{user.username}")
     assert response.status_code == 200
     assert "<h1>Diver Profile: seotester</h1>" in response.text
+    assert "Recent Public Dive Logs" in response.text
+    assert "SEO Test Dive Log" in response.text
+    assert (
+        '<meta name="robots" content="index, follow, max-image-preview:large"'
+        in response.text
+    )
+
+
+def test_seo_empty_user_profile_noindex(client, db_session):
+    from app.models import User
+
+    empty_user = User(
+        username="empty_diver",
+        email="empty_diver@example.com",
+        password_hash="fakehash",
+        enabled=True,
+        number_of_dives=0,
+    )
+    db_session.add(empty_user)
+    db_session.commit()
+
+    response = client.get(f"/api/v1/seo/html/users/{empty_user.username}")
+    assert response.status_code == 200
+    assert "<h1>Diver Profile: empty_diver</h1>" in response.text
+    assert '<meta name="robots" content="noindex, follow"' in response.text
 
 
 def test_seo_user_analytics(client, sample_data):
@@ -287,6 +312,7 @@ def test_seo_user_analytics(client, sample_data):
     response = client.get(f"/api/v1/seo/html/users/{user.username}/analytics")
     assert response.status_code == 200
     assert "<h1>Diving Analytics: seotester</h1>" in response.text
+    assert '<meta name="robots" content="noindex, follow"' in response.text
 
 
 def test_seo_user_lists(client, sample_data):
