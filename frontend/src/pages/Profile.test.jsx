@@ -28,6 +28,7 @@ describe('Profile Account Hub', () => {
     created_at: '2025-08-06T22:13:49',
     social_links: [],
     buddy_visibility: 'public',
+    number_of_dives: 114,
   };
 
   beforeEach(() => {
@@ -50,7 +51,48 @@ describe('Profile Account Hub', () => {
     });
   });
 
-  it('renders View Public Profile button and 4 Account Hub tabs', async () => {
+  it('renders View Public Profile button and 5 Account Hub tabs', async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <HelmetProvider>
+          <MemoryRouter initialEntries={['/profile/stats']}>
+            <Routes>
+              <Route path='/profile' element={<Profile />} />
+              <Route path='/profile/:tab' element={<Profile />} />
+            </Routes>
+          </MemoryRouter>
+        </HelmetProvider>
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('View Public Profile')).toBeInTheDocument();
+    expect(screen.getByText('Overview & Stats')).toBeInTheDocument();
+    expect(screen.getByText('Account & Security')).toBeInTheDocument();
+    expect(screen.getByText('Certifications & Lists')).toBeInTheDocument();
+    expect(screen.getByText('Gear, Bookings & Medical')).toBeInTheDocument();
+    expect(screen.getByText('Preferences & API')).toBeInTheDocument();
+  });
+
+  it('renders Overview & Stats dashboard when /profile/stats is active', async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <HelmetProvider>
+          <MemoryRouter initialEntries={['/profile/stats']}>
+            <Routes>
+              <Route path='/profile' element={<Profile />} />
+              <Route path='/profile/:tab' element={<Profile />} />
+            </Routes>
+          </MemoryRouter>
+        </HelmetProvider>
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('Total Dives')).toBeInTheDocument();
+    expect(screen.getByText('Logbook Breakdown')).toBeInTheDocument();
+    expect(screen.getByText('Community Impact')).toBeInTheDocument();
+  });
+
+  it('renders Account Info, Security, and Danger Zone when /profile/account is active', async () => {
     render(
       <QueryClientProvider client={queryClient}>
         <HelmetProvider>
@@ -64,11 +106,10 @@ describe('Profile Account Hub', () => {
       </QueryClientProvider>
     );
 
-    expect(await screen.findByText('View Public Profile')).toBeInTheDocument();
-    expect(screen.getByText('Account & Security')).toBeInTheDocument();
-    expect(screen.getByText('Certifications & Lists')).toBeInTheDocument();
-    expect(screen.getByText('Gear, Bookings & Medical')).toBeInTheDocument();
-    expect(screen.getByText('Preferences & API')).toBeInTheDocument();
+    expect(await screen.findByText('Account Information')).toBeInTheDocument();
+    expect(screen.getByText('Security & Password')).toBeInTheDocument();
+    expect(screen.getByText('Danger Zone')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Archive Account/i })).toBeInTheDocument();
   });
 
   it('renders operations launcher cards when /profile/operations is active', async () => {

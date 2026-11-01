@@ -302,7 +302,7 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
-            <Route path='/profile' element={<Navigate to='/profile/account' replace />} />
+            <Route path='/profile' element={<Navigate to='/profile/stats' replace />} />
             <Route
               path='/profile/bookings'
               element={
