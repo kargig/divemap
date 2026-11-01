@@ -39,6 +39,7 @@ from app.services.entity_audit_service import log_entity_mutation, snapshot_orm_
 from app.services.route_analytics_service import RouteAnalyticsService
 from app.services.route_deletion_service import RouteDeletionService
 from app.services.route_export_service import RouteExportService
+from app.utils import slugify
 
 # Constants for rate limiting
 RATE_LIMITS = {
@@ -761,7 +762,11 @@ async def share_route(
     host = request.headers.get("host", "localhost")
     scheme = "https" if request.headers.get("x-forwarded-proto") == "https" else "http"
     base_url = f"{scheme}://{host}"
-    share_url = f"{base_url}/dive-sites/{route.dive_site_id}/route/{route_id}"
+    slug = slugify(route.name)
+    share_path = (
+        f"/dive-routes/{route_id}/{slug}" if slug else f"/dive-routes/{route_id}"
+    )
+    share_url = f"{base_url}{share_path}"
 
     # Track share interaction
     analytics_service = RouteAnalyticsService(db)

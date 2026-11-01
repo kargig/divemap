@@ -6,7 +6,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { formatCost, DEFAULT_CURRENCY } from '../utils/currency';
 import { formatDate } from '../utils/dateHelpers';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
-import { slugify, getDiveSiteSlug, getDivingCenterSlug } from '../utils/slugify';
+import { slugify, getDiveSiteSlug, getDivingCenterSlug, getDiveSlug } from '../utils/slugify';
 import { getTagColor } from '../utils/tagHelpers';
 
 import DiveSiteExplorerCard from './DiveSiteExplorerCard';
@@ -132,7 +132,7 @@ const DiveSiteSidebar = ({
               >
                 <div className='flex items-start justify-between gap-1.5 mb-1'>
                   <RouterLink
-                    to={`/dives/${dive.id}/${slugify(`${dive.name || dive.dive_site?.name || diveSite?.name || 'dive'}-${dive.dive_date}-dive-${dive.id}`)}`}
+                    to={`/dives/${dive.id}/${getDiveSlug(dive)}`}
                     className='font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline text-xs sm:text-sm leading-tight truncate flex-1'
                   >
                     {dive.name || dive.dive_site?.name || 'Unnamed Dive'}

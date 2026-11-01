@@ -52,7 +52,7 @@ import { buildGeoHubPath, resolveLabelFromSlug } from '../utils/geoHubs';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
 import { getPromoEligibility } from '../utils/promoStorage';
 import { handleRateLimitError } from '../utils/rateLimitHandler';
-import { slugify } from '../utils/slugify';
+import { slugify, getDiveSiteSlug } from '../utils/slugify';
 import { getSortOptions } from '../utils/sortOptions';
 import { getTagColor } from '../utils/tagHelpers';
 import { renderTextWithLinks } from '../utils/textHelpers';
@@ -685,7 +685,9 @@ const DiveSites = ({ geoCountrySlug = null, geoRegionSlug = null }) => {
   };
 
   const getMediaLink = site => {
-    let link = `/dive-sites/${site.id}?tab=media`;
+    const slug = getDiveSiteSlug(site);
+    const basePath = slug ? `/dive-sites/${site.id}/${slug}` : `/dive-sites/${site.id}`;
+    let link = `${basePath}?tab=media`;
     if (site.thumbnail_id) {
       link += `&mediaId=${site.thumbnail_id}`;
       if (site.thumbnail_source) {

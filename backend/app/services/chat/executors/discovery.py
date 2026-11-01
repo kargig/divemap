@@ -19,6 +19,7 @@ from app.models import (
     SiteRating,
 )
 from app.routers.search import ENTITY_ICONS
+from app.utils import slugify
 
 from .base import clean_results
 
@@ -732,10 +733,10 @@ def execute_discovery(
                 if matched_pois:
                     metadata["found_poi_types"] = matched_pois
 
-                dive_site_id = route.dive_site_id if route.dive_site else None
+                slug = slugify(route.name)
                 route_path = (
-                    f"/dive-sites/{dive_site_id}/route/{route.id}"
-                    if dive_site_id
+                    f"/dive-routes/{route.id}/{slug}"
+                    if slug
                     else f"/dive-routes/{route.id}"
                 )
 

@@ -43,7 +43,7 @@ import { getDives } from '../services/dives';
 import { getDiveSites, getDiveRoutes } from '../services/diveSites';
 import { getManagedDivingCenters, getDivingCenters } from '../services/divingCenters';
 import { getMonthlyLeaderboard, getCategoryLeaderboard } from '../services/leaderboard';
-import { slugify } from '../utils/slugify';
+import { slugify, getDiveSlug } from '../utils/slugify';
 
 const ScubaTools = lazy(() => import('../components/calculators/ScubaTools'));
 
@@ -462,7 +462,7 @@ const Home = () => {
               </div>
               <div className='min-w-0 flex-1 text-left'>
                 <Link
-                  to={`/dives/${dive.id}`}
+                  to={`/dives/${dive.id}/${getDiveSlug(dive)}`}
                   className='font-bold text-gray-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-sky-400 transition-colors block truncate font-sans text-base mb-0.5'
                   title={dive.dive_site?.name || 'Dive Log'}
                 >
@@ -1410,7 +1410,7 @@ const Home = () => {
                             logged a new dive{' '}
                             {activity.dive_id ? (
                               <Link
-                                to={`/dives/${activity.dive_id}`}
+                                to={`/dives/${activity.dive_id}/${slugify(activity.dive_name || 'dive')}`}
                                 className='text-[#0072B2] dark:text-sky-400 font-bold hover:underline'
                               >
                                 {activity.dive_name || 'Unnamed dive'}
@@ -1420,7 +1420,7 @@ const Home = () => {
                             )}{' '}
                             at{' '}
                             <Link
-                              to={`/dive-sites/${activity.site_id}`}
+                              to={`/dive-sites/${activity.site_id}/${slugify(activity.site_name || 'dive-site')}`}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.site_name}
@@ -1436,7 +1436,7 @@ const Home = () => {
                             </Link>{' '}
                             rated{' '}
                             <Link
-                              to={`/dive-sites/${activity.site_id}`}
+                              to={`/dive-sites/${activity.site_id}/${slugify(activity.site_name || 'dive-site')}`}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.site_name}

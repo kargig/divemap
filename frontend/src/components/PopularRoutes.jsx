@@ -24,7 +24,7 @@ const PopularRoutes = ({ limit = 10 }) => {
   );
 
   const handleRouteClick = route => {
-    navigate(`/dive-sites/${route.dive_site_id}/route/${route.id}/${slugify(route.name)}`);
+    navigate(`/dive-routes/${route.id}/${slugify(route.name)}`);
   };
 
   if (isLoading) {

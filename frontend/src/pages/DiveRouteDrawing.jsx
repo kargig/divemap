@@ -10,6 +10,7 @@ import SEO from '../components/SEO';
 import Button from '../components/ui/Button';
 import { useAuth } from '../contexts/AuthContext';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
+import { slugify } from '../utils/slugify';
 
 const DiveRouteDrawing = () => {
   const { diveSiteId: urlSiteId, id } = useParams();
@@ -204,7 +205,10 @@ const DiveRouteDrawing = () => {
         queryClient.invalidateQueries(['dive-routes']);
         queryClient.invalidateQueries(['dive-site-routes', diveSiteId]);
 
-        navigate(`/dive-sites/${diveSiteId}/route/${editRouteId}`);
+        const routeSlug = slugify(data?.name || routeName);
+        navigate(
+          routeSlug ? `/dive-routes/${editRouteId}/${routeSlug}` : `/dive-routes/${editRouteId}`
+        );
       },
       onError: error => {
         console.error('Error updating route:', error);

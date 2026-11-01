@@ -57,15 +57,9 @@ import { getDiveSite, getDiveSites } from '../services/diveSites';
 import { formatDate, formatTime } from '../utils/dateHelpers';
 import { getPromoEligibility } from '../utils/promoStorage';
 import { handleRateLimitError } from '../utils/rateLimitHandler';
-import { slugify } from '../utils/slugify';
+import { getDiveSlug } from '../utils/slugify';
 import { getSortOptions } from '../utils/sortOptions';
 import { getTagColor } from '../utils/tagHelpers';
-
-const getDiveSlug = dive => {
-  const slugText = dive.name || (dive.dive_site ? dive.dive_site.name : 'dive');
-  const datePart = dive.dive_date;
-  return slugify(`${slugText}-${datePart}-dive-${dive.id}`);
-};
 
 const Dives = () => {
   const { user, isAdmin } = useAuth();

@@ -621,8 +621,11 @@ def generate_content(db: Session, r2_client=None):
             if hasattr(dive, "updated_at") and dive.updated_at
             else now
         )
+        diver = dive.user.username if dive.user else ""
         name_candidate = dive.name or (
-            dive.dive_site.name if dive.dive_site else "dive"
+            dive.dive_site.name
+            if dive.dive_site
+            else (f"dive-by-{diver}" if diver else "dive")
         )
         slug = slugify(name_candidate)
         url = (

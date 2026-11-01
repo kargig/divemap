@@ -78,7 +78,7 @@ import { formatDate, formatTime } from '../utils/dateHelpers';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
 import { handleRateLimitError } from '../utils/rateLimitHandler';
 import { calculateRouteBearings, formatBearing } from '../utils/routeUtils';
-import { slugify } from '../utils/slugify';
+import { slugify, getDiveSlug } from '../utils/slugify';
 import { getTagColor } from '../utils/tagHelpers';
 import { renderTextWithLinks, parseGradientFactors } from '../utils/textHelpers';
 import { isYouTubeUrl, isVimeoUrl } from '../utils/youtubeHelpers';
@@ -220,8 +220,7 @@ const DiveDetail = () => {
   // Redirect to canonical URL with slug
   useEffect(() => {
     if (dive) {
-      const name = dive.name || dive.dive_site?.name || 'unnamed-dive-site';
-      const expectedSlug = slugify(name);
+      const expectedSlug = getDiveSlug(dive);
       if (!slug || slug !== expectedSlug) {
         navigate(`/dives/${id}/${expectedSlug}${location.search}`, { replace: true });
       }
@@ -1345,7 +1344,7 @@ const DiveDetail = () => {
                     <button
                       onClick={() =>
                         navigate(
-                          `/dive-sites/${dive.dive_site_id}/route/${dive.selected_route.id}/${slugify(dive.selected_route.name)}`
+                          `/dive-routes/${dive.selected_route.id}/${slugify(dive.selected_route.name)}`
                         )
                       }
                       className='px-3 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700'

@@ -315,6 +315,32 @@ async def get_prerendered_page(
                     site_links,
                 )
             elif parts[1].isdigit():
+                # Check for legacy nested route: /dive-sites/{site_id}/route/{route_id}[/{slug}]
+                if len(parts) >= 4 and parts[2] == "route":
+                    try:
+                        route_id = int(parts[3])
+                        route = (
+                            db.query(DiveRoute).filter(DiveRoute.id == route_id).first()
+                        )
+                        if route:
+                            r_slug = slugify(route.name)
+                            target = (
+                                f"/dive-routes/{route.id}/{r_slug}"
+                                if r_slug
+                                else f"/dive-routes/{route.id}"
+                            )
+                            qs = (
+                                f"?{request.url.query}"
+                                if request and request.url.query
+                                else ""
+                            )
+                            return RedirectResponse(
+                                url=f"{base_url}{target}{qs}", status_code=301
+                            )
+                    except ValueError:
+                        pass
+                    raise HTTPException(status_code=404, detail="Route not found")
+
                 # Dive Site Detail (numeric id)
                 try:
                     site_id = int(parts[1])
@@ -526,8 +552,11 @@ async def get_prerendered_page(
                         if slug
                         else f"/dive-sites/{site.id}"
                     )
+                    qs = (
+                        f"?{request.url.query}" if request and request.url.query else ""
+                    )
                     return RedirectResponse(
-                        url=f"{base_url}{redirect_path}", status_code=301
+                        url=f"{base_url}{redirect_path}{qs}", status_code=301
                     )
 
                 detail_path = (
@@ -577,15 +606,25 @@ async def get_prerendered_page(
                     expected = geo_hub_path(country, region)
                     actual = f"/dive-sites/{parts[1]}/{parts[2]}"
                     if expected and actual != expected:
+                        qs = (
+                            f"?{request.url.query}"
+                            if request and request.url.query
+                            else ""
+                        )
                         return RedirectResponse(
-                            url=f"{base_url}{expected}", status_code=301
+                            url=f"{base_url}{expected}{qs}", status_code=301
                         )
                 else:
                     expected = geo_hub_path(country)
                     actual = f"/dive-sites/{parts[1]}"
                     if expected and actual != expected:
+                        qs = (
+                            f"?{request.url.query}"
+                            if request and request.url.query
+                            else ""
+                        )
                         return RedirectResponse(
-                            url=f"{base_url}{expected}", status_code=301
+                            url=f"{base_url}{expected}{qs}", status_code=301
                         )
 
                 q = db.query(DiveSite).filter(
@@ -707,8 +746,11 @@ async def get_prerendered_page(
                         if slug
                         else f"/diving-centers/{center.id}"
                     )
+                    qs = (
+                        f"?{request.url.query}" if request and request.url.query else ""
+                    )
                     return RedirectResponse(
-                        url=f"{base_url}{redirect_path}", status_code=301
+                        url=f"{base_url}{redirect_path}{qs}", status_code=301
                     )
 
                 detail_path = (
@@ -781,8 +823,11 @@ async def get_prerendered_page(
                         if slug
                         else f"/dive-routes/{route.id}"
                     )
+                    qs = (
+                        f"?{request.url.query}" if request and request.url.query else ""
+                    )
                     return RedirectResponse(
-                        url=f"{base_url}{redirect_path}", status_code=301
+                        url=f"{base_url}{redirect_path}{qs}", status_code=301
                     )
 
                 detail_path = (
@@ -890,15 +935,25 @@ async def get_prerendered_page(
                 page_title = f"Divemap - {diver}'s dive at {site_name}"
                 description = f"Read the log details of {diver}'s dive at {site_name}. Max depth: {format_depth(dive.max_depth) if dive.max_depth is not None else 'unknown'}m, bottom time: {dive.duration or 'unknown'} mins."
 
-                slug = slugify(dive.name or f"dive-by-{diver}")
+                slug = slugify(
+                    dive.name
+                    or (
+                        dive.dive_site.name
+                        if dive.dive_site
+                        else (f"dive-by-{diver}" if diver else "dive")
+                    )
+                )
                 # Check for mismatched/missing slug and return 301 Redirect for canonicalization
                 requested_slug = parts[2] if len(parts) >= 3 else ""
                 if requested_slug != slug:
                     redirect_path = (
                         f"/dives/{dive.id}/{slug}" if slug else f"/dives/{dive.id}"
                     )
+                    qs = (
+                        f"?{request.url.query}" if request and request.url.query else ""
+                    )
                     return RedirectResponse(
-                        url=f"{base_url}{redirect_path}", status_code=301
+                        url=f"{base_url}{redirect_path}{qs}", status_code=301
                     )
 
                 detail_path = (

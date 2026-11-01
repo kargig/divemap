@@ -160,7 +160,7 @@ const RouteLayer = ({ routes, diveSiteId }) => {
       // Add click handler to route
       routeLayer.on('click', () => {
         // Navigate to route detail page
-        window.open(`/dive-sites/${diveSiteId}/route/${route.id}/${slugify(route.name)}`, '_blank');
+        window.open(`/dive-routes/${route.id}/${slugify(route.name)}`, '_blank');
       });
 
       // Add popup to route
@@ -177,7 +177,7 @@ const RouteLayer = ({ routes, diveSiteId }) => {
             <span>by ${escape(route.creator?.username || 'Unknown')}</span>
           </div>
           <button 
-            onclick="window.open('/dive-sites/${diveSiteId}/route/${route.id}/${slugify(route.name)}', '_blank')"
+            onclick="window.open('/dive-routes/${route.id}/${slugify(route.name)}', '_blank')"
             class="mt-2 px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
           >
             View Details

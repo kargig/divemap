@@ -29,6 +29,7 @@ from app.schemas import (
     GlobalSearchResponse,
     GlobalSearchResult,
 )
+from app.utils import slugify
 
 router = APIRouter()
 
@@ -269,12 +270,10 @@ def search_dive_routes(query: str, limit: int, db: Session) -> list[GlobalSearch
                 else str(route.route_type)
             )
 
-        dive_site_id = route.dive_site_id if route.dive_site else None
-        if dive_site_id:
-            route_path = f"/dive-sites/{dive_site_id}/route/{route.id}"
-        else:
-            # Fallback if dive_site is missing
-            route_path = f"/dive-routes/{route.id}"
+        slug = slugify(route.name)
+        route_path = (
+            f"/dive-routes/{route.id}/{slug}" if slug else f"/dive-routes/{route.id}"
+        )
 
         results.append(
             GlobalSearchResult(

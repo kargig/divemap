@@ -65,7 +65,7 @@ const RoutePreview = ({
     if (onRouteClick) {
       onRouteClick(route);
     } else {
-      navigate(`/dive-sites/${diveSiteId}/route/${route.id}/${slugify(route.name)}`);
+      navigate(`/dive-routes/${route.id}/${slugify(route.name)}`);
     }
   };
 

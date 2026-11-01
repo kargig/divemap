@@ -12,6 +12,7 @@ from fastapi import Request
 from sqlalchemy.orm import Session
 
 from app.models import Dive, DiveRoute, DiveSite, User
+from app.utils import slugify
 
 
 class ShareService:
@@ -52,12 +53,13 @@ class ShareService:
         elif entity_type == "dive-site":
             path = f"/dive-sites/{entity_id}"
         elif entity_type == "route":
-            # Routes need dive_site_id
             route = self.db.query(DiveRoute).filter(DiveRoute.id == entity_id).first()
-            if route and route.dive_site_id:
-                path = f"/dive-sites/{route.dive_site_id}/route/{entity_id}"
-            else:
-                path = f"/routes/{entity_id}"
+            slug = slugify(route.name) if route and route.name else ""
+            path = (
+                f"/dive-routes/{entity_id}/{slug}"
+                if slug
+                else f"/dive-routes/{entity_id}"
+            )
         else:
             raise ValueError(f"Unknown entity type: {entity_type}")
 

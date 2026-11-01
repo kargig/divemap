@@ -356,6 +356,43 @@ def test_seo_mismatched_slug_redirect(client, sample_data):
     )
 
 
+def test_seo_mismatched_slug_redirect_preserves_query(client, sample_data):
+    site, _, _, _, _, _ = sample_data
+    response = client.get(
+        f"/api/v1/seo/html/dive-sites/{site.id}?tab=media&mediaId=100&source=site_media",
+        follow_redirects=False,
+    )
+    assert response.status_code == 301
+    assert (
+        f"/dive-sites/{site.id}/greece-cyclades-seo-test-site?tab=media&mediaId=100&source=site_media"
+        in response.headers["location"]
+    )
+
+
+def test_seo_legacy_route_redirect(client, sample_data):
+    site, _, route, _, _, _ = sample_data
+    # Legacy URL: /dive-sites/:site_id/route/:route_id/:slug
+    response = client.get(
+        f"/api/v1/seo/html/dive-sites/{site.id}/route/{route.id}/old-route-slug",
+        follow_redirects=False,
+    )
+    assert response.status_code == 301
+    assert f"/dive-routes/{route.id}/seo-test-route" in response.headers["location"]
+
+
+def test_seo_dive_detail_slug_redirect_preserves_query(client, sample_data):
+    _, _, _, _, dive, _ = sample_data
+    response = client.get(
+        f"/api/v1/seo/html/dives/{dive.id}/wrong-slug?source=email",
+        follow_redirects=False,
+    )
+    assert response.status_code == 301
+    assert (
+        f"/dives/{dive.id}/seo-test-dive-log?source=email"
+        in response.headers["location"]
+    )
+
+
 def test_seo_invalid_username_404(client):
     # Username with invalid URL-encoded characters should be rejected with 404
     response = client.get("/api/v1/seo/html/users/some%2Fusername")

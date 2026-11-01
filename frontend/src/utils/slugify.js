@@ -80,3 +80,21 @@ export const getDivingCenterSlug = center => {
   const parts = [center.country, localArea, center.name];
   return generateCleanSlug(parts);
 };
+
+/**
+ * Generates an SEO-friendly slug for a dive.
+ * Matches canonical slug format used in backend and sitemap.
+ * @param {Object} dive - The dive object.
+ * @returns {string} The slugified text.
+ */
+export const getDiveSlug = dive => {
+  if (!dive) return '';
+  const text =
+    dive.name ||
+    dive.dive_name ||
+    (dive.dive_site?.name ? dive.dive_site.name : '') ||
+    (dive.user?.username || dive.user_username
+      ? `dive-by-${dive.user?.username || dive.user_username}`
+      : `dive-${dive.id || ''}`);
+  return slugify(text);
+};

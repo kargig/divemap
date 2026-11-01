@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest';
-import { slugify, getDiveSiteSlug, getDivingCenterSlug, generateCleanSlug } from '../src/utils/slugify';
+import { slugify, getDiveSiteSlug, getDivingCenterSlug, generateCleanSlug, getDiveSlug } from '../src/utils/slugify';
 
 describe('slugify utility', () => {
   test('basic slugify works', () => {
@@ -61,6 +61,27 @@ describe('slugify utility', () => {
         name: 'Deep Blue' 
       };
       expect(getDivingCenterSlug(center)).toBe('egypt-red-sea-deep-blue');
+    });
+  });
+
+  describe('getDiveSlug', () => {
+    test('uses dive name when available', () => {
+      const dive = { id: 266, name: 'Makronissos Canyon 2025-08-31' };
+      expect(getDiveSlug(dive)).toBe('makronissos-canyon-2025-08-31');
+    });
+
+    test('falls back to dive site name if dive name is missing', () => {
+      const dive = { id: 100, dive_site: { name: 'Marianna Wreck' } };
+      expect(getDiveSlug(dive)).toBe('marianna-wreck');
+    });
+
+    test('falls back to username if dive site and name are missing', () => {
+      const dive = { id: 100, user: { username: 'kargig' } };
+      expect(getDiveSlug(dive)).toBe('dive-by-kargig');
+    });
+
+    test('returns empty string if dive is null', () => {
+      expect(getDiveSlug(null)).toBe('');
     });
   });
 });
