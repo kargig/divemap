@@ -70,6 +70,9 @@ const DiveTrips = lazy(() => import('./pages/DiveTrips'));
 const DivingCenterDetail = lazy(() => import('./pages/DivingCenterDetail'));
 const DivingCenters = lazy(() => import('./pages/DivingCenters'));
 const DivingOrganizationsPage = lazy(() => import('./pages/DivingOrganizationsPage'));
+const DivingOrganizationPage = lazy(() => import('./pages/DivingOrganizationPage'));
+const CertificationDetailsPage = lazy(() => import('./pages/CertificationDetailsPage'));
+const CertificationComparePage = lazy(() => import('./pages/CertificationComparePage'));
 const DivingTagsPage = lazy(() => import('./pages/DivingTagsPage'));
 const EditDive = lazy(() => import('./pages/EditDive'));
 const EditDiveSite = lazy(() => import('./pages/EditDiveSite'));
@@ -229,6 +232,18 @@ function AppContent() {
             <Route path='/about' element={<About />} />
             <Route path='/resources/tags' element={<DivingTagsPage />} />
             <Route path='/resources/diving-organizations' element={<DivingOrganizationsPage />} />
+            <Route
+              path='/resources/diving-organizations/:orgSlug'
+              element={<DivingOrganizationPage />}
+            />
+            <Route
+              path='/resources/diving-organizations/:orgSlug/certifications/:certSlug'
+              element={<CertificationDetailsPage />}
+            />
+            <Route
+              path='/resources/certifications/compare'
+              element={<CertificationComparePage />}
+            />
             <Route
               path='/resources/tools'
               element={<Navigate to='/resources/tools/mod' replace />}

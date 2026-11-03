@@ -1,4 +1,5 @@
 import enum
+import re
 
 import sqlalchemy as sa
 from sqlalchemy import (
@@ -134,6 +135,39 @@ class DivingOrganization(Base):
     )
 
 
+class CertificationPrerequisite(Base):
+    __tablename__ = "certification_prerequisites"
+
+    certification_id = Column(
+        Integer,
+        ForeignKey("certification_levels.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    prerequisite_id = Column(
+        Integer,
+        ForeignKey("certification_levels.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    is_mandatory = Column(Boolean, default=True)
+    relationship_type = Column(
+        String(50), default="direct_precursor"
+    )  # direct_precursor, corequisite, recommended, ccr_crossover
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class CertificationComparisonCache(Base):
+    __tablename__ = "certification_comparison_cache"
+
+    id = Column(Integer, primary_key=True, index=True)
+    cache_key = Column(String(255), unique=True, index=True, nullable=False)
+    comparison_matrix = Column(JSON, nullable=False)
+    agent_analysis = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
 class CertificationLevel(Base):
     __tablename__ = "certification_levels"
 
@@ -142,14 +176,84 @@ class CertificationLevel(Base):
         Integer, ForeignKey("diving_organizations.id"), nullable=False, index=True
     )
     name = Column(String(255), nullable=False)  # e.g., "Open Water Diver"
+    slug = Column(String(255), index=True, nullable=True)
     category = Column(String(100))  # e.g., "Recreational", "Technical"
+
+    # Lifecycle & Versioning
+    status = Column(
+        String(50), default="active", index=True
+    )  # active, superseded, legacy, draft
+    version_year = Column(Integer, nullable=True)
+    progression_order = Column(Integer, default=1, index=True)
+    superseded_by_id = Column(
+        Integer,
+        ForeignKey("certification_levels.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    # Apparatus & Environment
+    apparatus_type = Column(
+        String(50), default="open_circuit"
+    )  # open_circuit, closed_circuit_rebreather, semi_closed
+    is_unit_specific = Column(Boolean, default=False)
+    overhead_environment = Column(
+        String(50), nullable=True
+    )  # open_water, cavern, cave, advanced_cave, wreck_penetration
+
+    # Operational envelope
     max_depth = Column(String(50))  # e.g., "18m (60ft)"
-    gases = Column(String(255))  # e.g., "Air", "Nitrox"
-    tanks = Column(String(255))  # e.g., "Single", "Double + Stage"
+    max_depth_meters = Column(Integer, nullable=True)
+    depth_conditions = Column(String(255), nullable=True)
+    deco_regime = Column(
+        String(50), default="no_decompression"
+    )  # no_decompression, limited_decompression, unlimited_decompression
+    max_deco_time_minutes = Column(Integer, nullable=True)
     deco_time_limit = Column(
         String(100)
     )  # e.g., "No decompression", "15 minutes", "Unlimited"
+
+    # Breathing Gas & Diluent
+    bottom_gas_type = Column(
+        String(50), default="air"
+    )  # air, nitrox, triox, normoxic_trimix, hypoxic_trimix
+    diluent_type = Column(String(50), nullable=True)  # air, helitrox, trimix
+    gases = Column(String(255))  # e.g., "Air", "Nitrox"
+    max_oxygen_percent = Column(Integer, default=21)
+    min_oxygen_percent = Column(Integer, default=21)
+    max_deco_stages = Column(Integer, default=0)
+    bailout_cylinders = Column(Integer, default=0)
+
+    # Equipment Configuration
+    tanks = Column(String(255))  # e.g., "Single", "Double + Stage"
+    allowed_configurations = Column(JSON, nullable=True)
+    mandatory_rig = Column(String(100), nullable=True)
+
+    # Entry gates
+    min_age = Column(Integer, default=15)
+    min_logged_dives = Column(Integer, default=0)
+    min_ccr_hours = Column(Integer, default=0)
+    dive_experience_conditions = Column(Text, nullable=True)
+    special_entry_requirements = Column(Text, nullable=True)
     prerequisites = Column(Text)
+    unsupervised_buddy_diving = Column(Boolean, default=True)
+
+    # Privileges & Outcomes
+    qualifications_summary = Column(JSON, nullable=True)
+    dive_center_notes = Column(Text, nullable=True)
+
+    # Training & Course Structure
+    course_duration = Column(
+        String(100), nullable=True
+    )  # e.g., "Normally 2 days", "3-4 days"
+    min_training_dives = Column(Integer, default=0)  # e.g., 4 dives, 5 dives
+    classroom_hours = Column(Integer, nullable=True)  # e.g., 16 hours
+    course_summary = Column(Text, nullable=True)  # Comprehensive overview
+
+    # Standards & Equivalencies
+    iso_standard = Column(String(100), nullable=True)
+    equivalency_tier = Column(String(100), index=True, nullable=True)
+    equivalency_summary = Column(Text, nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -162,6 +266,47 @@ class CertificationLevel(Base):
     user_certifications = relationship(
         "UserCertification", back_populates="certification_level_link"
     )
+    superseded_by = relationship(
+        "CertificationLevel",
+        remote_side=[id],
+        backref="supersedes",
+        foreign_keys=[superseded_by_id],
+    )
+    prerequisite_courses = relationship(
+        "CertificationLevel",
+        secondary="certification_prerequisites",
+        primaryjoin="CertificationLevel.id == CertificationPrerequisite.certification_id",
+        secondaryjoin="CertificationLevel.id == CertificationPrerequisite.prerequisite_id",
+        backref="unlocked_courses",
+    )
+
+    @property
+    def organization_name(self) -> str | None:
+        return self.diving_organization.name if self.diving_organization else None
+
+    @property
+    def organization_acronym(self) -> str | None:
+        return self.diving_organization.acronym if self.diving_organization else None
+
+    @property
+    def organization_slug(self) -> str | None:
+        if self.diving_organization:
+            if self.diving_organization.acronym:
+                return self.diving_organization.acronym.lower()
+            return re.sub(
+                r"[^a-z0-9]+", "-", self.diving_organization.name.lower()
+            ).strip("-")
+        return None
+
+    @property
+    def organization_logo_url(self) -> str | None:
+        return self.diving_organization.logo_url if self.diving_organization else None
+
+    @property
+    def track(self) -> str:
+        from app.routers.diving_organizations import determine_track
+
+        return determine_track(self)
 
 
 class ShortLink(Base):

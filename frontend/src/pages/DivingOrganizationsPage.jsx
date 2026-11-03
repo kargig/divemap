@@ -12,12 +12,13 @@ import {
 import PropTypes from 'prop-types';
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from 'react-query';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import OrganizationLogo from '../components/OrganizationLogo';
 import PageHeader from '../components/PageHeader';
 import SEO from '../components/SEO';
 import { getDivingOrganizationLevels, getDivingOrganizations } from '../services/organizations';
+import { slugify } from '../utils/slugify';
 
 const CertificationLevelsList = ({ organizationId, identifier, highlightCourse }) => {
   const { data: levels, isLoading } = useQuery(
@@ -224,7 +225,9 @@ CertificationLevelsList.propTypes = {
 };
 
 const OrganizationCard = ({ org, initialDrawerOpen, highlightCourse }) => {
-  const [drawerOpen, setDrawerOpen] = useState(initialDrawerOpen);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const navigate = useNavigate();
+  const orgSlug = org.acronym ? org.acronym.toLowerCase() : slugify(org.name);
 
   useEffect(() => {
     if (initialDrawerOpen) {
@@ -240,11 +243,11 @@ const OrganizationCard = ({ org, initialDrawerOpen, highlightCourse }) => {
             ? 'border-blue-400 ring-1 ring-blue-100 dark:ring-blue-900/40'
             : 'border-gray-200 dark:border-slate-700'
         }`}
-        onClick={() => setDrawerOpen(true)}
+        onClick={() => navigate(`/resources/diving-organizations/${orgSlug}`)}
         onKeyDown={e => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            setDrawerOpen(true);
+            navigate(`/resources/diving-organizations/${orgSlug}`);
           }
         }}
         role='button'
@@ -351,8 +354,22 @@ OrganizationCard.propTypes = {
 const DivingOrganizationsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const orgParam = searchParams.get('org');
   const courseParam = searchParams.get('course');
+
+  useEffect(() => {
+    if (orgParam && courseParam) {
+      navigate(
+        `/resources/diving-organizations/${slugify(orgParam)}/certifications/${slugify(courseParam)}`,
+        { replace: true }
+      );
+    } else if (orgParam) {
+      navigate(`/resources/diving-organizations/${slugify(orgParam)}`, {
+        replace: true,
+      });
+    }
+  }, [orgParam, courseParam, navigate]);
 
   const { data: organizations, isLoading } = useQuery(
     'public-organizations',
@@ -386,9 +403,21 @@ const DivingOrganizationsPage = () => {
         <div className='bg-white dark:bg-slate-800 shadow-sm rounded-lg overflow-hidden mb-8 border border-gray-100 dark:border-slate-700'>
           <div className='p-4 sm:p-6 border-b border-gray-200 dark:border-slate-700'>
             <div className='flex flex-col md:flex-row md:items-center justify-between gap-4'>
-              <p className='text-sm text-gray-600 dark:text-slate-400'>
-                Browse recognized diving organizations and their certification levels.
-              </p>
+              <div>
+                <p className='text-sm text-gray-600 dark:text-slate-400'>
+                  Browse recognized diving organizations, view Metro progression roadmaps, or
+                  compare certifications.
+                </p>
+                <div className='mt-2'>
+                  <Link
+                    to='/resources/certifications/compare'
+                    className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-sky-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors'
+                  >
+                    <span>Compare Certifications Across Agencies</span>
+                    <span>&rarr;</span>
+                  </Link>
+                </div>
+              </div>
               <div className='relative w-full md:w-64'>
                 <div className='absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none'>
                   <Search className='h-5 w-5 text-gray-400 dark:text-slate-500' />

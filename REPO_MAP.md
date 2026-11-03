@@ -57,6 +57,7 @@ FastAPI application handling business logic, API, and database.
   - `wind_recommendation_service.py`: Diving-specific wind impact logic.
   - `route_analytics_service.py`: Analysis of GPS dive routes.
   - `entity_audit_service.py`: Centralized entity lifecycle audit logging with diff tracking, secret redaction, and client/auth detection.
+  - `certification_comparator.py`: Cross-agency certification comparison engine, spec matrix generator, and AI qualitative analysis caching.
   - `share_service.py`: Logic for generating social sharing assets and metadata.
   - `eventbridge_service.py` & `sqs_service.py`: AWS asynchronous event orchestration.
 - `generate_static_content.py`: Generates LLM documentation and static site content for edge workers.
@@ -75,12 +76,14 @@ React application built with Vite, Tailwind CSS, and OpenLayers.
 - `sw.js`: Service Worker for PWA functionality and Web Push notifications.
 - `pages/`: Full-page React components.
   - **Core:** `Home.jsx`, `DiveSites.jsx`, `DivingCenters.jsx`, `Dives.jsx`, `DiveTrips.jsx`, `Profile.jsx`.
+  - **Organizations & Certifications:** `DivingOrganizationsPage.jsx` (Directory), `DivingOrganizationPage.jsx` (Agency Profile & Metro Map), `CertificationDetailsPage.jsx` (Tactical Spec Sheet), `CertificationComparePage.jsx` (Comparison Hub).
   - **Details:** `DiveSiteDetail.jsx`, `DivingCenterDetail.jsx`, `DiveDetail.jsx`, `TripDetail.jsx`, `UserProfile.jsx`, `RouteDetail.jsx`.
   - **Creation:** `CreateDiveSite.jsx`, `CreateDive.jsx`, `CreateTrip.jsx`, `CreateDivingCenter.jsx`.
   - **Social:** `Messages.jsx` (Chat Inbox), `Buddies.jsx`, `LeaderboardPage.jsx`.
   - **Admin:** `Admin.jsx` (Dashboard), `AdminUsers.jsx`, `AdminApiKeys.jsx`, `AdminDiveSites.jsx`, `AdminDivesDesktop.jsx`, `AdminNewsletters.jsx`, `AdminAuditLogs.jsx`.
 - `components/`: Reusable UI components.
     - **Navigation & Search:** `Navbar.jsx`, `GlobalSearchBar.jsx`, `DesktopSearchBar.jsx`, `FuzzySearchInput.jsx`, `Breadcrumbs.jsx`.
+    - **Organizations & Certifications:** `OrganizationProgressionMap.jsx` (SVG Metro Transit Map), `CertificationTacticalHud.jsx` (Option A HUD), `NearbyCertificationsNav.jsx` (Subway slice), `ComparisonMatrixTable.jsx` (Spec matrix), `AgentAnalysisCard.jsx` (AI analysis).
     - **Map Components:** `LeafletMapView.jsx` (Primary Map), `DiveSitesMap.jsx`, `DivesMap.jsx`, `DivingCentersMap.jsx`, `WindOverlay.jsx`, `MapLayersPanel.jsx`.
     - **Dive & Site Displays:** `DiveSiteCard.jsx`, `TripCard.jsx`, `DiveInfoGrid.jsx`, `AdvancedDiveProfileChart.jsx`, `MarineConditionsCard.jsx`, `GasTanksDisplay.jsx`.
     - **AI Chat (`Chat/`):** `ChatWidget.jsx`, `ChatWindow.jsx`, `MessageBubble.jsx`, `SuggestionChips.jsx`.

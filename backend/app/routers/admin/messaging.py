@@ -21,7 +21,7 @@ from app.schemas.admin_messaging import (
 router = APIRouter()
 
 
-@router.get('/analytics', response_model=AdminMessagingAnalyticsResponse)
+@router.get("/analytics", response_model=AdminMessagingAnalyticsResponse)
 async def get_messaging_analytics(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_admin_user),
@@ -96,8 +96,8 @@ async def get_messaging_analytics(
     user_msg_subquery = (
         db.query(
             UserChatMessage.sender_id,
-            func.count(UserChatMessage.id).label('messages_sent'),
-            func.max(UserChatMessage.created_at).label('last_message_at'),
+            func.count(UserChatMessage.id).label("messages_sent"),
+            func.max(UserChatMessage.created_at).label("last_message_at"),
         )
         .filter(UserChatMessage.sender_id.isnot(None))
         .group_by(UserChatMessage.sender_id)
@@ -107,7 +107,7 @@ async def get_messaging_analytics(
     user_room_subquery = (
         db.query(
             UserChatRoomMember.user_id,
-            func.count(func.distinct(UserChatRoomMember.room_id)).label('rooms_count'),
+            func.count(func.distinct(UserChatRoomMember.room_id)).label("rooms_count"),
         )
         .group_by(UserChatRoomMember.user_id)
         .subquery()
@@ -118,7 +118,7 @@ async def get_messaging_analytics(
             User,
             user_msg_subquery.c.messages_sent,
             user_msg_subquery.c.last_message_at,
-            func.coalesce(user_room_subquery.c.rooms_count, 0).label('rooms_count'),
+            func.coalesce(user_room_subquery.c.rooms_count, 0).label("rooms_count"),
         )
         .join(user_msg_subquery, User.id == user_msg_subquery.c.sender_id)
         .outerjoin(user_room_subquery, User.id == user_room_subquery.c.user_id)

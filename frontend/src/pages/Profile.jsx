@@ -1977,7 +1977,7 @@ const Profile = () => {
                           {/* Top Header: Logo + Info */}
                           <div className='flex items-start gap-3 sm:gap-4 pr-10'>
                             <Link
-                              to={`/resources/diving-organizations?org=${encodeURIComponent(cert.diving_organization.acronym || cert.diving_organization.name)}&course=${encodeURIComponent(cert.certification_level)}`}
+                              to={`/resources/diving-organizations/${(cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${slugify(cert.certification_level)}`}
                               className='transition-transform hover:scale-105 shrink-0'
                               title={`View ${cert.diving_organization.acronym} details`}
                             >
@@ -1991,7 +1991,7 @@ const Profile = () => {
                             {/* Info */}
                             <div className='flex-1 min-w-0'>
                               <Link
-                                to={`/resources/diving-organizations?org=${encodeURIComponent(cert.diving_organization.acronym || cert.diving_organization.name)}&course=${encodeURIComponent(cert.certification_level)}`}
+                                to={`/resources/diving-organizations/${(cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${slugify(cert.certification_level)}`}
                                 className='block group'
                               >
                                 <div className='flex items-start sm:items-center space-x-2'>

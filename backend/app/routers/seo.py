@@ -1172,21 +1172,221 @@ async def get_prerendered_page(
                 canonical = f"{base_url}/resources/tags"
 
             elif len(parts) >= 2 and parts[1] == "diving-organizations":
-                orgs = db.query(DivingOrganization).all()
-                org_links = []
-                for o in orgs:
-                    org_links.append(
-                        (o.name, f"/resources/diving-organizations#{slugify(o.name)}")
+                if len(parts) == 2:
+                    orgs = db.query(DivingOrganization).all()
+                    org_links = []
+                    for o in orgs:
+                        org_slug = o.acronym.lower() if o.acronym else slugify(o.name)
+                        org_links.append(
+                            (o.name, f"/resources/diving-organizations/{org_slug}")
+                        )
+
+                    page_title = "Divemap - Diving Organizations"
+                    description = "Directory of international scuba diving training organizations and certification bodies."
+                    main_content = render_listing_main(
+                        "Diving Organizations",
+                        "Directory of international scuba diving training and certification agencies.",
+                        org_links,
+                    )
+                    canonical = f"{base_url}/resources/diving-organizations"
+
+                elif len(parts) == 3:
+                    # /resources/diving-organizations/:orgSlug
+                    from app.routers.diving_organizations import get_org_by_id_or_name
+
+                    org = get_org_by_id_or_name(db, parts[2])
+                    if not org:
+                        raise HTTPException(
+                            status_code=404, detail="Diving organization not found"
+                        )
+                    org_slug = org.acronym.lower() if org.acronym else slugify(org.name)
+                    page_title = f"{org.acronym or org.name} Scuba Certifications & Progression Roadmap | Divemap"
+                    description = (
+                        org.description
+                        or f"Explore scuba certifications, operational limits, and course progression pathways for {org.name}."
+                    )
+                    canonical = f"{base_url}/resources/diving-organizations/{org_slug}"
+
+                    cert_items = []
+                    for c in org.certification_levels:
+                        if (c.status or "active") == "active" and c.slug:
+                            c_depth = c.max_depth or (
+                                f"{c.max_depth_meters}m"
+                                if c.max_depth_meters
+                                else "Standard depth"
+                            )
+                            c_gases = c.gases or c.bottom_gas_type or "Air"
+                            cert_items.append(
+                                f'<li><a href="/resources/diving-organizations/{org_slug}/certifications/{c.slug}"><strong>{escape_text(c.name)}</strong></a> — {escape_text(c_depth)}, {escape_text(c_gases)}</li>'
+                            )
+
+                    escaped_org_name = escape_text(org.name)
+                    escaped_acronym = escape_text(org.acronym or "")
+                    escaped_desc = escape_text(
+                        org.description
+                        or "Scuba diving training agency curriculum and certification levels."
                     )
 
-                page_title = "Divemap - Diving Organizations"
-                description = "Directory of international scuba diving training organizations and certification bodies."
-                main_content = render_listing_main(
-                    "Diving Organizations",
-                    "Directory of international scuba diving training and certification agencies.",
-                    org_links,
-                )
-                canonical = f"{base_url}/resources/diving-organizations"
+                    main_content = f"""<main class="seo-prerender">
+                        <h1>{escaped_org_name} ({escaped_acronym})</h1>
+                        <p>{escaped_desc}</p>
+                        <section>
+                            <h2>Offered Certifications & Progression</h2>
+                            <ul>
+                                {"".join(cert_items)}
+                            </ul>
+                        </section>
+                        <nav><a href="/resources/diving-organizations">Back to Diving Organizations</a></nav>
+                    </main>"""
+
+                    json_ld = {
+                        "@context": "https://schema.org",
+                        "@type": "Organization",
+                        "name": org.name,
+                        "alternateName": org.acronym,
+                        "url": canonical,
+                        "description": org.description,
+                    }
+                    if org.logo_url:
+                        json_ld["logo"] = org.logo_url
+                    if org.website:
+                        json_ld["sameAs"] = [org.website]
+
+                elif len(parts) >= 5 and parts[3] == "certifications":
+                    # /resources/diving-organizations/:orgSlug/certifications/:certSlug
+                    from app.routers.diving_organizations import (
+                        get_cert_by_slug_or_id,
+                        get_org_by_id_or_name,
+                    )
+
+                    org = get_org_by_id_or_name(db, parts[2])
+                    if not org:
+                        raise HTTPException(
+                            status_code=404, detail="Diving organization not found"
+                        )
+                    cert = get_cert_by_slug_or_id(db, org.id, parts[4], eager_load=True)
+                    if not cert:
+                        raise HTTPException(
+                            status_code=404, detail="Certification level not found"
+                        )
+
+                    org_slug = org.acronym.lower() if org.acronym else slugify(org.name)
+                    canonical = f"{base_url}/resources/diving-organizations/{org_slug}/certifications/{cert.slug}"
+                    page_title = f"{org.acronym or org.name} {cert.name} Specification & Requirements | Divemap"
+                    depth_display = cert.max_depth or (
+                        f"{cert.max_depth_meters}m"
+                        if cert.max_depth_meters
+                        else "Standard depth"
+                    )
+                    description = (
+                        f"Technical specifications, depth limits ({depth_display}), "
+                        f"gases ({cert.gases or cert.bottom_gas_type or 'Air'}), and prerequisites for {org.acronym or org.name} {cert.name}."
+                    )
+
+                    escaped_name = escape_text(cert.name)
+                    escaped_org = escape_text(org.acronym or org.name)
+                    escaped_depth = escape_text(depth_display)
+                    escaped_deco = escape_text(
+                        cert.deco_time_limit or cert.deco_regime or "No decompression"
+                    )
+                    escaped_gases = escape_text(
+                        cert.gases or cert.bottom_gas_type or "Air"
+                    )
+                    escaped_rig = escape_text(
+                        cert.mandatory_rig or cert.tanks or "Standard rig"
+                    )
+                    escaped_prereqs = escape_text(
+                        cert.prerequisites
+                        or f"Min age {cert.min_age}, {cert.min_logged_dives} logged dives."
+                    )
+                    escaped_summary = escape_text(
+                        cert.course_summary
+                        or cert.dive_center_notes
+                        or "Comprehensive scuba diver training and skill development."
+                    )
+                    escaped_duration = escape_text(
+                        cert.course_duration or "2 to 3 Days"
+                    )
+                    training_dives_item = (
+                        f"<li><strong>Required Training Dives:</strong> {cert.min_training_dives} in-water dives</li>"
+                        if cert.min_training_dives > 0
+                        else ""
+                    )
+                    classroom_item = (
+                        f"<li><strong>Classroom & Theory:</strong> {cert.classroom_hours} hours instruction</li>"
+                        if cert.classroom_hours
+                        else ""
+                    )
+
+                    main_content = f"""<main class="seo-prerender">
+                        <nav><a href="/resources/diving-organizations/{org_slug}">{escape_text(org.name)}</a> &gt; {escaped_name}</nav>
+                        <h1>{escaped_org} {escaped_name}</h1>
+                        <section>
+                            <h2>Course Overview & Training Objectives</h2>
+                            <p>{escaped_summary}</p>
+                        </section>
+                        <section>
+                            <h2>Operational Envelope</h2>
+                            <ul>
+                                <li><strong>Max Depth:</strong> {escaped_depth}</li>
+                                <li><strong>Decompression:</strong> {escaped_deco}</li>
+                                <li><strong>Breathing Gases:</strong> {escaped_gases}</li>
+                                <li><strong>Equipment Rig:</strong> {escaped_rig}</li>
+                            </ul>
+                        </section>
+                        <section>
+                            <h2>Course Structure & Training Requirements</h2>
+                            <ul>
+                                <li><strong>Course Duration:</strong> {escaped_duration}</li>
+                                {training_dives_item}
+                                {classroom_item}
+                            </ul>
+                        </section>
+                        <section>
+                            <h2>Entry Gates & Prerequisites</h2>
+                            <p>{escaped_prereqs}</p>
+                        </section>
+                    </main>"""
+
+                    json_ld = {
+                        "@context": "https://schema.org",
+                        "@type": ["Course", "EducationalOccupationalCredential"],
+                        "name": f"{org.acronym or org.name} {cert.name}",
+                        "description": cert.course_summary
+                        or cert.prerequisites
+                        or f"{cert.name} certification by {org.name}",
+                        "provider": {
+                            "@type": "Organization",
+                            "name": org.name,
+                            "url": f"{base_url}/resources/diving-organizations/{org_slug}",
+                        },
+                        "url": canonical,
+                        "credentialCategory": cert.category,
+                        "timeRequired": cert.course_duration or "P3D",
+                    }
+                else:
+                    raise HTTPException(status_code=404, detail="Page not found")
+
+            elif (
+                len(parts) >= 3
+                and parts[1] == "certifications"
+                and parts[2] == "compare"
+            ):
+                page_title = "Compare Scuba Diving Certifications | Divemap"
+                description = "Side-by-side technical comparison of diving certifications across PADI, SSI, GUE, TDI, CMAS, BSAC, and more."
+                canonical = f"{base_url}/resources/certifications/compare"
+                main_content = """<main class="seo-prerender">
+                    <h1>Compare Scuba Diving Certifications</h1>
+                    <p>Side-by-side technical comparison of operational depth limits, decompression regimes, breathing gases, and equipment configurations across international diving agencies.</p>
+                    <nav><a href="/resources/diving-organizations">Back to Diving Organizations</a></nav>
+                </main>"""
+                json_ld = {
+                    "@context": "https://schema.org",
+                    "@type": "WebPage",
+                    "name": page_title,
+                    "description": description,
+                    "url": canonical,
+                }
 
             elif len(parts) >= 3 and parts[1] == "tools":
                 tool_id = parts[2]

@@ -842,12 +842,48 @@ class CenterDiveSiteResponse(BaseModel):
 # Certification Level Schemas
 class CertificationLevelBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
+    slug: str | None = None
     category: str | None = None
+    status: str = "active"
+    version_year: int | None = None
+    progression_order: int = 1
+    superseded_by_id: int | None = None
+    apparatus_type: str = "open_circuit"
+    is_unit_specific: bool = False
+    overhead_environment: str | None = None
     max_depth: str | None = None
-    gases: str | None = None
-    tanks: str | None = None
+    max_depth_meters: int | None = None
+    depth_conditions: str | None = None
+    deco_regime: str = "no_decompression"
+    max_deco_time_minutes: int | None = None
     deco_time_limit: str | None = None
+    bottom_gas_type: str = "air"
+    diluent_type: str | None = None
+    gases: str | None = None
+    max_oxygen_percent: int = 21
+    min_oxygen_percent: int = 21
+    max_deco_stages: int = 0
+    bailout_cylinders: int = 0
+    tanks: str | None = None
+    allowed_configurations: list[str] | None = None
+    mandatory_rig: str | None = None
+    min_age: int = 15
+    min_logged_dives: int = 0
+    min_ccr_hours: int = 0
+    dive_experience_conditions: str | None = None
+    special_entry_requirements: str | None = None
     prerequisites: str | None = None
+    unsupervised_buddy_diving: bool = True
+    qualifications_summary: list[str] | None = None
+    dive_center_notes: str | None = None
+    course_duration: str | None = None
+    min_training_dives: int = 0
+    classroom_hours: int | None = None
+    course_summary: str | None = None
+    iso_standard: str | None = None
+    equivalency_tier: str | None = None
+    equivalency_summary: str | None = None
+    track: str | None = None
 
 
 class CertificationLevelCreate(CertificationLevelBase):
@@ -856,12 +892,57 @@ class CertificationLevelCreate(CertificationLevelBase):
 
 class CertificationLevelUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=255)
+    slug: str | None = None
     category: str | None = None
+    status: str | None = None
+    version_year: int | None = None
+    progression_order: int | None = None
+    superseded_by_id: int | None = None
+    apparatus_type: str | None = None
+    is_unit_specific: bool | None = None
+    overhead_environment: str | None = None
     max_depth: str | None = None
-    gases: str | None = None
-    tanks: str | None = None
+    max_depth_meters: int | None = None
+    depth_conditions: str | None = None
+    deco_regime: str | None = None
+    max_deco_time_minutes: int | None = None
     deco_time_limit: str | None = None
+    bottom_gas_type: str | None = None
+    diluent_type: str | None = None
+    gases: str | None = None
+    max_oxygen_percent: int | None = None
+    min_oxygen_percent: int | None = None
+    max_deco_stages: int | None = None
+    bailout_cylinders: int | None = None
+    tanks: str | None = None
+    allowed_configurations: list[str] | None = None
+    mandatory_rig: str | None = None
+    min_age: int | None = None
+    min_logged_dives: int | None = None
+    min_ccr_hours: int | None = None
+    dive_experience_conditions: str | None = None
+    special_entry_requirements: str | None = None
     prerequisites: str | None = None
+    unsupervised_buddy_diving: bool | None = None
+    qualifications_summary: list[str] | None = None
+    dive_center_notes: str | None = None
+    course_duration: str | None = None
+    min_training_dives: int | None = None
+    classroom_hours: int | None = None
+    course_summary: str | None = None
+    iso_standard: str | None = None
+    equivalency_tier: str | None = None
+    equivalency_summary: str | None = None
+
+
+class CertificationPrerequisiteResponse(BaseModel):
+    certification_id: int
+    prerequisite_id: int
+    is_mandatory: bool = True
+    relationship_type: str = "direct_precursor"
+    created_at: datetime | None = None
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CertificationLevelResponse(CertificationLevelBase):
@@ -871,6 +952,73 @@ class CertificationLevelResponse(CertificationLevelBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CertificationLevelSummary(BaseModel):
+    id: int
+    name: str
+    slug: str | None = None
+    category: str | None = None
+    max_depth: str | None = None
+    max_depth_meters: int | None = None
+    status: str = "active"
+    progression_order: int = 1
+    apparatus_type: str = "open_circuit"
+    organization_name: str | None = None
+    organization_acronym: str | None = None
+    organization_slug: str | None = None
+    organization_logo_url: str | None = None
+    track: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CertificationLevelDetailResponse(CertificationLevelResponse):
+    prerequisite_courses: list[CertificationLevelSummary] = []
+    unlocked_courses: list[CertificationLevelSummary] = []
+    superseded_by: CertificationLevelSummary | None = None
+
+
+class ProgressionTreeNode(BaseModel):
+    id: int
+    name: str
+    slug: str | None = None
+    category: str | None = None
+    track: str = "recreational"
+    max_depth: str | None = None
+    max_depth_meters: int | None = None
+    gases: str | None = None
+    status: str = "active"
+    version_year: int | None = None
+    progression_order: int = 1
+    apparatus_type: str = "open_circuit"
+    is_transfer_hub: bool = False
+
+
+class ProgressionTreeEdge(BaseModel):
+    source: int
+    target: int
+    relationship_type: str = "direct_precursor"
+    is_mandatory: bool = True
+
+
+class ProgressionTreeTrack(BaseModel):
+    id: str
+    name: str
+    line_color: str
+
+
+class ProgressionTreeResponse(BaseModel):
+    organization: dict
+    tracks: list[ProgressionTreeTrack]
+    nodes: list[ProgressionTreeNode]
+    edges: list[ProgressionTreeEdge]
+
+
+class NearbyCertificationsResponse(BaseModel):
+    precursors: list[CertificationLevelSummary]
+    current: CertificationLevelResponse
+    unlocked: list[CertificationLevelSummary]
 
 
 # Gear Rental Cost Schemas

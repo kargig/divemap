@@ -681,7 +681,7 @@ def generate_content(db: Session, r2_client=None):
             f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>"
         )
 
-    # Diving Organizations
+    # Diving Organizations & Certifications
     orgs = db.query(DivingOrganization).all()
     for org in orgs:
         lastmod = (
@@ -689,14 +689,31 @@ def generate_content(db: Session, r2_client=None):
             if hasattr(org, "updated_at") and org.updated_at
             else now
         )
-        slug = slugify(org.name)
-        url = (
-            f"{BASE_URL}/resources/diving-organizations/{org.id}/{slug}"
-            if slug
-            else f"{BASE_URL}/resources/diving-organizations/{org.id}"
-        )
+        org_slug = org.acronym.lower() if org.acronym else slugify(org.name)
+        url = f"{BASE_URL}/resources/diving-organizations/{org_slug}"
         sitemap_entries.append(
-            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>"
+            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+        )
+
+        for cert in org.certification_levels:
+            if (cert.status or "active") == "active" and cert.slug:
+                cert_url = f"{BASE_URL}/resources/diving-organizations/{org_slug}/certifications/{cert.slug}"
+                sitemap_entries.append(
+                    f"  <url>\n    <loc>{cert_url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
+                )
+
+    # Canonical cross-agency comparisons
+    canonical_comparisons = [
+        "tec-50,extended-range,technical-diver-1",
+        "open-water-diver-owd,ocean-diver,recreational-1",
+        "advanced-open-water-diver-aowd,sports-diver,recreational-2",
+        "rescue-diver,diver-stress-rescue",
+        "ccr-air-diluent,air-diluent-ccr",
+    ]
+    for comp in canonical_comparisons:
+        comp_url = f"{BASE_URL}/resources/certifications/compare?certs={comp}"
+        sitemap_entries.append(
+            f"  <url>\n    <loc>{comp_url}</loc>\n    <lastmod>{now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>"
         )
 
     # High-quality public curated lists only (non-empty; see seo_geo)

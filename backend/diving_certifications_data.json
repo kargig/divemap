@@ -8,203 +8,368 @@
         "category": "Recreational Track",
         "max_depth": "12m (40ft)",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "None (min age 10)"
       },
       {
         "name": "Scuba Diver",
         "category": "Recreational Track",
         "max_depth": "12m (40ft)",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": "direct supervision"
+        "tanks": "Single cylinder",
+        "prerequisites": "Direct professional supervision (min age 10-12)"
       },
       {
         "name": "Open Water Diver (OWD)",
         "category": "Recreational Track",
         "max_depth": "18m (60ft)",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "None (min age 10 junior, 15 adult)"
+      },
+      {
+        "name": "Adventure Diver",
+        "category": "Recreational Track",
+        "max_depth": "30m (100ft)",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver (3 adventure dives)"
       },
       {
         "name": "Advanced Open Water Diver (AOWD)",
         "category": "Recreational Track",
         "max_depth": "30m (100ft)",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver (5 adventure dives including Deep and Navigation)"
       },
       {
         "name": "Rescue Diver",
         "category": "Recreational Track",
         "max_depth": "30m (100ft)",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Adventure Diver / AOWD + EFR/CPR within 24 months"
       },
       {
         "name": "Master Scuba Diver",
         "category": "Recreational Track",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": "Rescue + 5 Specialties + 50 dives"
+        "max_depth": "40m (Recreational Maximum)",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Rescue Diver + 5 PADI Specialties + 50 logged dives"
       },
       {
-        "name": "Divemaster",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": "Rescue Diver + 40 dives (60 to certify)"
-      },
-      {
-        "name": "Open Water Scuba Instructor (OWSI)",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": "Divemaster + 100 dives"
-      },
-      {
-        "name": "Master Scuba Diver Trainer (MSDT)",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "IDC Staff Instructor",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Master Instructor",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Course Director",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": null
+        "name": "Discover Technical Diving",
+        "category": "Technical Track (Tecrec)",
+        "max_depth": "10m (Confined)",
+        "gases": "Air",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Open Water Diver (min age 18, 10 logged dives)"
       },
       {
         "name": "Tec 40",
         "category": "Technical Track (Tecrec)",
-        "max_depth": "40m",
-        "gases": "Air/Nitrox up to 50% for deco",
-        "tanks": "Double + 1 stage (optional)",
-        "deco_time_limit": "10 minutes",
-        "prerequisites": null
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox up to 50% O2",
+        "tanks": "Single + pony, Twinset, or Sidemount",
+        "prerequisites": "AOWD + Enriched Air Nitrox + Deep Diver + 30 logged dives"
       },
       {
         "name": "Tec 45",
         "category": "Technical Track (Tecrec)",
-        "max_depth": "45m",
-        "gases": "up to 100% O2 for deco",
-        "tanks": "Double + 1 stage",
-        "deco_time_limit": "Unlimited (gas limited)",
-        "prerequisites": null
+        "max_depth": "45m (150ft)",
+        "gases": "Air / Nitrox up to 100% O2 / Normoxic Trimix",
+        "tanks": "Manifolded Twinset or Sidemount + 1 Deco Stage",
+        "prerequisites": "Tec 40 + Rescue Diver + 50 logged dives (10 >30m)"
       },
       {
         "name": "Tec 50",
         "category": "Technical Track (Tecrec)",
-        "max_depth": "50m",
-        "gases": "Air/Nitrox/O2/Normoxic Trimix",
-        "tanks": "Double + 2 stages",
-        "deco_time_limit": "Unlimited (gas limited)",
-        "prerequisites": null
+        "max_depth": "50m (165ft)",
+        "gases": "Air / Nitrox / 100% O2 / Normoxic Trimix",
+        "tanks": "Manifolded Twinset or Sidemount + 2 Deco Stages",
+        "prerequisites": "Tec 45 + Rescue Diver + 100 logged dives (20 deep, 20 Nitrox)"
       },
       {
         "name": "Tec Trimix 65",
         "category": "Technical Track (Tecrec)",
-        "max_depth": "65m",
-        "gases": "Trimix (min 18% O2)",
-        "tanks": "Double + 2+ stages",
-        "prerequisites": null
+        "max_depth": "65m (210ft)",
+        "gases": "Normoxic Trimix (min 18% O2) / EANx deco stages",
+        "tanks": "Manifolded Twinset or Sidemount + 2 Deco Stages",
+        "prerequisites": "Tec 50 + Rescue Diver + 100 logged dives"
       },
       {
         "name": "Tec Trimix Diver",
         "category": "Technical Track (Tecrec)",
-        "max_depth": "Beyond 65m (limit set by training, often 90m+)",
-        "gases": "Hypoxic Trimix / multiple stages / O2",
-        "tanks": "Double + 3+ stages",
-        "prerequisites": null
+        "max_depth": "90m+ (Unrestricted)",
+        "gases": "Hypoxic Trimix (<18% O2) / Multiple travel and deco stages",
+        "tanks": "Manifolded Twinset or Sidemount + 3+ Deco Stages",
+        "prerequisites": "Tec 50 or Tec 65 + Rescue Diver + 150 logged dives"
+      },
+      {
+        "name": "Tec Sidemount Diver",
+        "category": "Technical Track (Tecrec)",
+        "max_depth": "Varies by qualification",
+        "gases": "Air, Nitrox, Trimix",
+        "tanks": "2-4 Sidemount cylinders + deco stages",
+        "prerequisites": "AOWD + 30 logged dives"
+      },
+      {
+        "name": "Tec Gas Blender",
+        "category": "Technical Track (Tecrec)",
+        "max_depth": "N/A (Surface)",
+        "gases": "Nitrox & Helium Trimix",
+        "tanks": "N/A",
+        "prerequisites": "Enriched Air Diver (min age 18)"
+      },
+      {
+        "name": "Rebreather Diver",
+        "category": "CCR Rebreather Track",
+        "max_depth": "18m (60ft)",
+        "gases": "Air Diluent + Oxygen",
+        "tanks": "Type R eCCR unit",
+        "prerequisites": "Open Water Diver + Enriched Air Diver + 25 logged dives"
+      },
+      {
+        "name": "Advanced Rebreather Diver",
+        "category": "CCR Rebreather Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air Diluent + Oxygen + OC Bailout",
+        "tanks": "Type R eCCR unit + 1 Bailout cylinder",
+        "prerequisites": "PADI Rebreather Diver + 30 logged dives"
+      },
+      {
+        "name": "Tec 40 CCR",
+        "category": "CCR Rebreather Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air Diluent + Oxygen + Bailout",
+        "tanks": "Type T Technical CCR unit + 1 Bailout cylinder",
+        "prerequisites": "AOWD + Enriched Air + 50 logged dives"
+      },
+      {
+        "name": "Tec 60 CCR",
+        "category": "CCR Rebreather Track",
+        "max_depth": "60m (200ft)",
+        "gases": "Normoxic Trimix Diluent (min 16% O2) + Oxygen + 2 Bailout stages",
+        "tanks": "Type T Technical CCR unit + 2 Bailout cylinders",
+        "prerequisites": "Tec 40 CCR on specific unit + 100 logged dives (30 hours on unit)"
+      },
+      {
+        "name": "Tec 100 CCR",
+        "category": "CCR Rebreather Track",
+        "max_depth": "100m (330ft)",
+        "gases": "Hypoxic Trimix Diluent (<16% O2) + Multi-gas Bailout",
+        "tanks": "Type T Technical CCR unit + 3+ Bailout cylinders",
+        "prerequisites": "Tec 60 CCR on specific unit + 150 logged dives (50 hours on unit)"
+      },
+      {
+        "name": "Cavern Diver",
+        "category": "Overhead / Cave",
+        "max_depth": "30m (100ft)",
+        "gases": "Air",
+        "tanks": "Single with pony, Twinset, or Sidemount",
+        "prerequisites": "Advanced Open Water Diver (min age 18)"
       },
       {
         "name": "Enriched Air Diver (Nitrox)",
         "category": "Specialties",
-        "max_depth": null,
+        "max_depth": "30m",
         "gases": "Nitrox up to 40% O2",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver (min age 12)"
       },
       {
         "name": "Deep Diver",
         "category": "Specialties",
-        "max_depth": "40m",
-        "gases": null,
-        "tanks": "Single + Pony/Stage recommended",
-        "prerequisites": null
+        "max_depth": "40m (130ft)",
+        "gases": "Air",
+        "tanks": "Single cylinder with pony bottle",
+        "prerequisites": "Adventure Diver / AOWD (min age 15)"
       },
       {
         "name": "Wreck Diver",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single/Double",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Adventure Diver / AOWD (min age 15)"
       },
       {
-        "name": "Sidemount Diver",
+        "name": "Night Diver",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "2 Sidemount",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + primary/backup lights",
+        "prerequisites": "Open Water Diver (min age 12)"
+      },
+      {
+        "name": "Peak Performance Buoyancy",
+        "category": "Specialties",
+        "max_depth": "18m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver (min age 10)"
+      },
+      {
+        "name": "Underwater Navigator",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + compass",
+        "prerequisites": "Open Water Diver (min age 10)"
       },
       {
         "name": "Dry Suit Diver",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single/Double",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + Drysuit",
+        "prerequisites": "Open Water Diver (min age 10)"
+      },
+      {
+        "name": "Sidemount Diver",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "2 Sidemount cylinders",
+        "prerequisites": "Open Water Diver (min age 15)"
+      },
+      {
+        "name": "Search and Recovery Diver",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + lift bags/reels",
+        "prerequisites": "Adventure Diver / AOWD (min age 12)"
+      },
+      {
+        "name": "Diver Propulsion Vehicle (DPV)",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + DPV scooter",
+        "prerequisites": "Open Water Diver (min age 12)"
       },
       {
         "name": "Self-Reliant Diver",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single + Pony or Doubles",
-        "prerequisites": "Min 100 dives"
-      },
-      {
-        "name": "Cavern Diver",
-        "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single/Double",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air / Nitrox",
+        "tanks": "Single with pony bottle or Twinset",
+        "prerequisites": "AOWD + min age 18 + 100 logged dives"
       },
       {
         "name": "Ice Diver",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single/Double",
-        "prerequisites": null
+        "max_depth": "20m",
+        "gases": "Air",
+        "tanks": "Single with pony or Twinset + tether",
+        "prerequisites": "Advanced Open Water Diver (min age 18)"
+      },
+      {
+        "name": "Public Safety Diver",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Redundant scuba system + harness",
+        "prerequisites": "Advanced Open Water Diver + Rescue Diver (min age 18)"
+      },
+      {
+        "name": "Full Face Mask Diver",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + FFM",
+        "prerequisites": "Open Water Diver (min age 12)"
+      },
+      {
+        "name": "Equipment Specialist",
+        "category": "Specialties",
+        "max_depth": "N/A (Theory/Workshop)",
+        "gases": "N/A",
+        "tanks": "N/A",
+        "prerequisites": "Scuba Diver / Open Water Diver (min age 10)"
+      },
+      {
+        "name": "Emergency Oxygen Provider",
+        "category": "Specialties",
+        "max_depth": "N/A (First Aid)",
+        "gases": "100% Medical Oxygen",
+        "tanks": "Oxygen kit",
+        "prerequisites": "None (non-divers welcome)"
+      },
+      {
+        "name": "Adaptive Support Diver",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver (min age 15)"
+      },
+      {
+        "name": "Divemaster",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Rescue Diver + 40 logged dives (60 to certify) + EFR within 24 months + medical clearance"
+      },
+      {
+        "name": "Assistant Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Divemaster + 60 logged dives + EFR Instructor"
+      },
+      {
+        "name": "Open Water Scuba Instructor (OWSI)",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox up to 40% O2",
+        "tanks": "Single cylinder",
+        "prerequisites": "Divemaster or Assistant Instructor + 100 logged dives + completed IDC + passed IE"
+      },
+      {
+        "name": "Specialty Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "OWSI + Specialty training / 25 dives in specialty"
+      },
+      {
+        "name": "Master Scuba Diver Trainer (MSDT)",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox up to 40% O2",
+        "tanks": "Single cylinder",
+        "prerequisites": "OWSI + certified at least 25 divers + 5 Specialty Instructor ratings"
+      },
+      {
+        "name": "IDC Staff Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox up to 40% O2",
+        "tanks": "Single cylinder",
+        "prerequisites": "MSDT + assist on full IDC"
+      },
+      {
+        "name": "Master Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox up to 40% O2",
+        "tanks": "Single cylinder",
+        "prerequisites": "IDC Staff Instructor + certified at least 150 divers + demonstrated industry leadership"
+      },
+      {
+        "name": "Course Director",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox up to 40% O2",
+        "tanks": "Single cylinder",
+        "prerequisites": "Master Instructor + 250 logged dives + completed international CDTC"
       }
     ]
   },
@@ -215,238 +380,434 @@
       {
         "name": "Try Scuba",
         "category": "Recreational Track",
+        "max_depth": "5m (Pool/Confined)",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "None (min age 8)"
+      },
+      {
+        "name": "Basic Diver",
+        "category": "Recreational Track",
         "max_depth": "12m",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "None (min age 10)"
       },
       {
         "name": "Scuba Diver",
         "category": "Recreational Track",
         "max_depth": "12m",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Direct professional supervision (min age 10 junior, 15 adult)"
       },
       {
         "name": "Open Water Diver (OWD)",
         "category": "Recreational Track",
         "max_depth": "18m",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "None (min age 10 junior, 15 adult)"
       },
       {
         "name": "Advanced Adventurer",
         "category": "Recreational Track",
-        "max_depth": "30m (Intro to 5 specialties)",
+        "max_depth": "30m",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver (5 adventure dive credits)"
       },
       {
         "name": "Diver Stress & Rescue",
         "category": "Recreational Track",
-        "max_depth": null,
+        "max_depth": "30m",
         "gases": "Air",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver + React Right (First Aid/CPR/O2) or equivalent"
       },
       {
         "name": "Master Diver",
         "category": "Recreational Track",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": "Stress & Rescue + 4 Specialties + 50 dives"
+        "max_depth": "40m (Recreational Maximum)",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Diver Stress & Rescue + 4 Specialties + 50 logged dives"
       },
       {
-        "name": "Dive Guide",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
+        "name": "XR Foundations",
+        "category": "Extended Range (Xr) / Technical",
+        "max_depth": "12m (Workshop)",
+        "gases": "Air",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Open Water Diver + 24 logged dives"
       },
       {
-        "name": "Divemaster",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Assistant Instructor",
-        "category": "Professional Track",
-        "max_depth": null,
+        "name": "Decompression Diving",
+        "category": "Extended Range (Xr) / Technical",
+        "max_depth": "40m",
         "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Open Water Instructor",
-        "category": "Professional Track",
-        "max_depth": null,
-        "gases": "Air / Nitrox up to 40% O2",
-        "tanks": null,
-        "prerequisites": null
+        "tanks": "Single with pony, Twinset, or Sidemount",
+        "prerequisites": "Deep Diving + Enriched Air Nitrox + 24 logged dives (max 15 min deco)"
       },
       {
         "name": "XR Nitrox",
         "category": "Extended Range (Xr) / Technical",
         "max_depth": "40m",
-        "gases": "Nitrox up to 100%",
-        "tanks": "Single + Pony or Double",
-        "deco_time_limit": "15 minutes",
-        "prerequisites": null
+        "gases": "Air / Stage up to 100% O2",
+        "tanks": "Twinset or Sidemount + 1 Stage",
+        "prerequisites": "Deep Diving + Enriched Air Nitrox + 24 logged dives (max 15 min deco)"
       },
       {
-        "name": "Extended Range",
+        "name": "Extended Range (XR)",
         "category": "Extended Range (Xr) / Technical",
         "max_depth": "45m",
-        "gases": "Air/Nitrox up to 100%",
-        "tanks": "Double + 1 stage",
-        "deco_time_limit": "25 minutes",
-        "prerequisites": null
+        "gases": "Air or Normoxic Trimix / 100% O2 Stage",
+        "tanks": "Twinset or Sidemount + 1 Stage",
+        "prerequisites": "Deep Diving + Nitrox + 50 logged dives (max 25 min deco)"
       },
       {
         "name": "Technical Extended Range",
         "category": "Extended Range (Xr) / Technical",
-        "max_depth": "50m (60m with Trimix)",
-        "gases": "Normoxic Trimix / Nitrox / O2",
-        "tanks": "Double + 2 stages",
-        "prerequisites": null
+        "max_depth": "50m (Air) / 60m (Trimix)",
+        "gases": "Air / Normoxic Trimix (min 18% O2) / 2 Deco Stages",
+        "tanks": "Twinset or Sidemount + 2 Stages",
+        "prerequisites": "Extended Range + 70 logged dives (20 >30m, 10 deco dives)"
       },
       {
         "name": "Hypoxic Trimix",
         "category": "Extended Range (Xr) / Technical",
         "max_depth": "100m",
-        "gases": "Hypoxic Trimix / multiple stages",
-        "tanks": "Double + 3+ stages",
-        "prerequisites": null
+        "gases": "Hypoxic Trimix (<18% O2) / Travel & Multi-Stage Deco",
+        "tanks": "Twinset or Sidemount + 3+ Stages",
+        "prerequisites": "Technical Extended Range + 100 logged dives (30 >30m, 10 >45m)"
       },
       {
         "name": "XR Sidemount",
         "category": "Extended Range (Xr) / Technical",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "2+ Sidemount",
-        "prerequisites": null
+        "max_depth": "Varies",
+        "gases": "Air, Nitrox, Trimix",
+        "tanks": "2-4 Sidemount cylinders + deco stages",
+        "prerequisites": "Open Water Diver + 24 logged dives"
       },
       {
-        "name": "XR Cavern / Cave / Wreck",
-        "category": "Extended Range (Xr) / Technical",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Double/Sidemount + Stages",
-        "prerequisites": null
+        "name": "Try SCR / CCR",
+        "category": "CCR Rebreather Track",
+        "max_depth": "5m (Confined)",
+        "gases": "Nitrox / Air Diluent",
+        "tanks": "SCR or CCR unit",
+        "prerequisites": "Open Water Diver"
       },
       {
-        "name": "Decompression Diving",
-        "category": "Specialties",
+        "name": "SCR Diving",
+        "category": "CCR Rebreather Track",
+        "max_depth": "30m",
+        "gases": "Nitrox Diluent (Mares Horizon)",
+        "tanks": "SCR unit",
+        "prerequisites": "Open Water Diver + Enriched Air Nitrox + 24 logged dives"
+      },
+      {
+        "name": "SCR Extended Range",
+        "category": "CCR Rebreather Track",
         "max_depth": "40m",
-        "gases": "Air/Nitrox (up to 40% O2 for deco)",
-        "tanks": "Single + Stage",
-        "deco_time_limit": "15 minutes",
-        "prerequisites": "Deep Diving + Nitrox 40"
+        "gases": "Nitrox / Accelerated deco (Mares Horizon)",
+        "tanks": "SCR unit + 1 Stage",
+        "prerequisites": "SCR Diving + Deep Diving + 50 logged dives"
       },
       {
-        "name": "Deep Diving",
-        "category": "Specialties",
-        "max_depth": "18-40m",
-        "gases": null,
-        "tanks": "Single",
-        "deco_time_limit": "No decompression",
-        "prerequisites": "Open Water Diver, Min age 15"
+        "name": "CCR Diving",
+        "category": "CCR Rebreather Track",
+        "max_depth": "30m",
+        "gases": "Air Diluent + Oxygen",
+        "tanks": "Unit-specific CCR + 1 Bailout cylinder",
+        "prerequisites": "Open Water Diver + Enriched Air Nitrox + 24 logged dives"
+      },
+      {
+        "name": "CCR Extended Range",
+        "category": "CCR Rebreather Track",
+        "max_depth": "45m",
+        "gases": "Air or Trimix Diluent + Oxygen + 1 Bailout cylinder",
+        "tanks": "Unit-specific CCR + 1 Bailout cylinder",
+        "prerequisites": "CCR Diving on unit + 50 logged dives (min 20 hours on unit)"
+      },
+      {
+        "name": "CCR Technical Extended Range",
+        "category": "CCR Rebreather Track",
+        "max_depth": "60m",
+        "gases": "Normoxic Trimix Diluent (min 16% O2) + 2 Bailout cylinders",
+        "tanks": "Unit-specific CCR + 2 Bailout cylinders",
+        "prerequisites": "CCR Extended Range on unit + 70 logged dives (min 50 hours on unit)"
+      },
+      {
+        "name": "CCR Hypoxic Trimix",
+        "category": "CCR Rebreather Track",
+        "max_depth": "100m",
+        "gases": "Hypoxic Trimix Diluent (<16% O2) + 3+ Bailout cylinders",
+        "tanks": "Unit-specific CCR + 3+ Bailout cylinders",
+        "prerequisites": "CCR Technical Extended Range on unit + 100 logged dives (min 100 hours on unit)"
+      },
+      {
+        "name": "Cavern Diving",
+        "category": "Overhead / Cave",
+        "max_depth": "40m (Daylight zone)",
+        "gases": "Air / Nitrox",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Open Water Diver + 24 logged dives"
+      },
+      {
+        "name": "Cave Diving",
+        "category": "Overhead / Cave",
+        "max_depth": "40m",
+        "gases": "Air / Nitrox",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Cavern Diving + XR Foundations + 50 logged dives"
+      },
+      {
+        "name": "Full Cave Diving",
+        "category": "Overhead / Cave",
+        "max_depth": "40m (or deco qualified)",
+        "gases": "Air / Nitrox / Trimix",
+        "tanks": "Twinset or Sidemount + Stages",
+        "prerequisites": "Cave Diving + 100 logged dives (20 cave dives)"
+      },
+      {
+        "name": "Limited Mine Diving",
+        "category": "Overhead / Cave",
+        "max_depth": "40m",
+        "gases": "Air / Nitrox",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Cavern Diving or Cave Diving + 24 logged dives"
+      },
+      {
+        "name": "Full Mine Diving",
+        "category": "Overhead / Cave",
+        "max_depth": "40m+",
+        "gases": "Air / Trimix",
+        "tanks": "Twinset or Sidemount + Stages",
+        "prerequisites": "Limited Mine Diving or Cave Diving + 100 logged dives"
+      },
+      {
+        "name": "XR Wreck Diving",
+        "category": "Overhead / Cave",
+        "max_depth": "40m",
+        "gases": "Air / Nitrox",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Advanced Adventurer + 24 logged dives"
+      },
+      {
+        "name": "Technical Wreck",
+        "category": "Overhead / Cave",
+        "max_depth": "50m+",
+        "gases": "Air / Trimix",
+        "tanks": "Twinset or Sidemount + Stages",
+        "prerequisites": "XR Wreck Diving + Extended Range + 75 logged dives"
       },
       {
         "name": "Enriched Air Nitrox",
         "category": "Specialties",
-        "max_depth": null,
+        "max_depth": "30m",
         "gases": "Nitrox up to 40% O2",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Deep Diving",
+        "category": "Specialties",
+        "max_depth": "40m (130ft)",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver + min age 15"
       },
       {
         "name": "Navigation",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + compass",
+        "prerequisites": "Open Water Diver"
       },
       {
         "name": "Night & Limited Visibility",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
-      },
-      {
-        "name": "Wreck Diving",
-        "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
-      },
-      {
-        "name": "Dry Suit Diving",
-        "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
-      },
-      {
-        "name": "Waves, Tides & Currents",
-        "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
-      },
-      {
-        "name": "Search & Recovery",
-        "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + lights",
+        "prerequisites": "Open Water Diver"
       },
       {
         "name": "Perfect Buoyancy",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
+        "max_depth": "18m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Wreck Diving",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Dry Suit Diving",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + drysuit",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Waves, Tides & Currents",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Search & Recovery",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + lift bag",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Boat Diving",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Sidemount Diving",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "2 Sidemount cylinders",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "DPV Diving",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + scooter",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Full Face Mask",
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder + FFM",
+        "prerequisites": "Open Water Diver"
+      },
+      {
+        "name": "Science of Diving",
+        "category": "Specialties",
+        "max_depth": "N/A (Theory)",
+        "gases": "N/A",
+        "tanks": "N/A",
+        "prerequisites": "Open Water Diver (Required for Divemaster)"
+      },
+      {
+        "name": "React Right",
+        "category": "Specialties",
+        "max_depth": "N/A (First Aid)",
+        "gases": "100% Oxygen kit",
+        "tanks": "N/A",
+        "prerequisites": "None (First Aid / CPR / AED / O2)"
       },
       {
         "name": "Computer Diving",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
       },
       {
         "name": "Photo & Video",
         "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single",
-        "prerequisites": null
+        "max_depth": "30m",
+        "gases": "Air",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Diver"
       },
       {
-        "name": "Ecology Programs",
-        "category": "Specialties",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
+        "name": "Dive Guide",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Diver Stress & Rescue + 40 logged dives (50 to certify)"
+      },
+      {
+        "name": "Divemaster",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Dive Guide + Science of Diving + 60 logged dives"
+      },
+      {
+        "name": "Assistant Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Divemaster + 60 logged dives + completed Assistant Instructor course"
+      },
+      {
+        "name": "Open Water Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Assistant Instructor + 100 logged dives + Instructor Training Course (ITC) + passed Instructor Evaluation (IE)"
+      },
+      {
+        "name": "Specialty Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Open Water Instructor + seminar or co-teaching"
+      },
+      {
+        "name": "Advanced Open Water Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "OWI + 4 Specialty Instructor ratings + 30 certifications issued"
+      },
+      {
+        "name": "Divemaster Instructor",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "AOWI + Science of Diving Instructor + Dive Guide Instructor + 45 certifications issued"
+      },
+      {
+        "name": "Assistant Instructor Trainer",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Divemaster Instructor + 60 certifications issued + completed AIT seminar"
+      },
+      {
+        "name": "Instructor Trainer",
+        "category": "Professional Track",
+        "max_depth": "40m (130ft)",
+        "gases": "Air / Nitrox",
+        "tanks": "Single cylinder",
+        "prerequisites": "Assistant Instructor Trainer + 100 certifications issued + completed Instructor Trainer Seminar"
       }
     ]
   },
@@ -455,71 +816,173 @@
     "name": "Global Underwater Explorers",
     "certifications": [
       {
-        "name": "Fundamentals (Rec Pass)",
-        "category": "General",
+        "name": "Discover Diving",
+        "category": "Recreational Track",
+        "max_depth": "12m",
+        "gases": "Nitrox 32% or Air",
+        "tanks": "Single",
+        "prerequisites": "None (min age 14, non-smoker)"
+      },
+      {
+        "name": "Supervised Diver",
+        "category": "Recreational Track",
+        "max_depth": "12m",
+        "gases": "Nitrox 32%",
+        "tanks": "Single",
+        "prerequisites": "Direct professional supervision (min age 14, non-smoker)"
+      },
+      {
+        "name": "Recreational Diver 1 (Open Water)",
+        "category": "Recreational Track",
         "max_depth": "21m",
         "gases": "Nitrox 32%",
         "tanks": "Single",
-        "prerequisites": null
+        "prerequisites": "None (min age 14, non-smoker, swim test)"
       },
       {
-        "name": "Fundamentals (Tec Pass)",
-        "category": "General",
-        "max_depth": null,
-        "gases": "Nitrox 32%",
-        "tanks": "Double + Canister Light",
-        "prerequisites": null
-      },
-      {
-        "name": "Recreational 1",
-        "category": "General",
-        "max_depth": "21m",
-        "gases": "Nitrox 32%",
-        "tanks": "Single",
-        "prerequisites": null
-      },
-      {
-        "name": "Recreational 2",
-        "category": "General",
+        "name": "Recreational Diver 2 (Advanced Open Water)",
+        "category": "Recreational Track",
         "max_depth": "30m",
         "gases": "Triox 30/30",
-        "tanks": "Single",
-        "prerequisites": null
+        "tanks": "Single or Double",
+        "prerequisites": "GUE Recreational 1 or Fundamentals (Rec Pass) + 25 logged dives"
       },
       {
-        "name": "Recreational 3",
-        "category": "General",
+        "name": "Recreational Diver 3 (Master Diver)",
+        "category": "Recreational Track",
         "max_depth": "39m",
         "gases": "Normoxic Trimix (Triox 21/35)",
         "tanks": "Double",
         "deco_time_limit": "15 minutes (unadjusted)",
-        "prerequisites": "Limited deco (15 min)"
+        "prerequisites": "Recreational Diver 2 + 75 logged dives (25 on doubles)"
+      },
+      {
+        "name": "Performance Diver",
+        "category": "Foundations & Primers",
+        "max_depth": "18m",
+        "gases": "Nitrox 32%",
+        "tanks": "Single",
+        "prerequisites": "Autonomous diver certification (min age 16, non-smoker)"
+      },
+      {
+        "name": "Fundamentals (Rec Pass)",
+        "category": "Foundations & Primers",
+        "max_depth": "21m",
+        "gases": "Nitrox 32%",
+        "tanks": "Single or Double",
+        "prerequisites": "Autonomous diver certification (min age 16, non-smoker, swim test)"
+      },
+      {
+        "name": "Fundamentals (Tec Pass)",
+        "category": "Foundations & Primers",
+        "max_depth": "18m",
+        "gases": "Nitrox 32%",
+        "tanks": "Double + Canister Light",
+        "prerequisites": "Fundamentals (Rec Pass) + manifolded doubles proficiency"
+      },
+      {
+        "name": "Doubles Primer",
+        "category": "Foundations & Primers",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Double",
+        "prerequisites": "Autonomous diver certification (min age 16)"
+      },
+      {
+        "name": "Drysuit Primer",
+        "category": "Foundations & Primers",
+        "max_depth": "30m",
+        "gases": "Air / Nitrox 32%",
+        "tanks": "Single or Double",
+        "prerequisites": "Autonomous diver certification"
+      },
+      {
+        "name": "Triox Primer",
+        "category": "Foundations & Primers",
+        "max_depth": "30m",
+        "gases": "Triox 30/30",
+        "tanks": "Single or Double",
+        "prerequisites": "Recreational 1 or Fundamentals (Rec Pass)"
+      },
+      {
+        "name": "Navigation Primer",
+        "category": "Foundations & Primers",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Single or Double",
+        "prerequisites": "Recreational 1 or Fundamentals"
+      },
+      {
+        "name": "Rescue Primer",
+        "category": "Foundations & Primers",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Single or Double",
+        "prerequisites": "Recreational 1 or Fundamentals (Rec Pass)"
       },
       {
         "name": "Technical Diver 1",
         "category": "Technical Track",
         "max_depth": "51m",
-        "gases": "Normoxic Trimix 21/35 or 18/45",
-        "tanks": "Double + 1 stage",
-        "deco_time_limit": "30 minutes (unadjusted)",
-        "prerequisites": "Min 100 dives"
+        "gases": "Triox 21/35, 18/45, Nitrox 50%, 100% O2",
+        "tanks": "Double + 1 Deco Stage",
+        "prerequisites": "GUE Fundamentals (Technical Pass) + 100 logged dives"
+      },
+      {
+        "name": "Tech 60",
+        "category": "Technical Track",
+        "max_depth": "60m",
+        "gases": "Normoxic Trimix (18/45) + Nitrox 50% + 100% O2",
+        "tanks": "Double + 2 Deco Stages",
+        "prerequisites": "GUE Technical Diver 1 + 25 logged Tech 1 dives"
       },
       {
         "name": "Technical Diver 2",
         "category": "Technical Track",
         "max_depth": "75m",
-        "gases": "Hypoxic Trimix",
-        "tanks": "Double + 2+ stages",
-        "deco_time_limit": "60 minutes (unadjusted)",
-        "prerequisites": "Min 25 dives at Tech 1 level"
+        "gases": "Hypoxic Trimix (15/55, 10/70) + 2 Deco Stages",
+        "tanks": "Double + 2 Deco Stages",
+        "prerequisites": "GUE Technical Diver 1 + 250 logged dives (min 25 Tech 1 dives)"
       },
       {
         "name": "Technical Diver 3",
         "category": "Technical Track",
-        "max_depth": "Beyond 75m",
-        "gases": "Hypoxic Trimix",
-        "tanks": "Double + 3+ stages",
-        "prerequisites": null
+        "max_depth": "120m+",
+        "gases": "Hypoxic Trimix + Multi-gas stages",
+        "tanks": "Double + 3+ Stages",
+        "prerequisites": "GUE Technical Diver 2 + extensive expedition experience"
+      },
+      {
+        "name": "CCR Fundamentals",
+        "category": "CCR Rebreather Track",
+        "max_depth": "30m",
+        "gases": "Air / Nitrox Diluent + Oxygen",
+        "tanks": "GUE approved CCR (Halcyon Symbios / JJ-CCR) + 1 OC Bailout",
+        "prerequisites": "GUE Fundamentals (Technical Pass) + 100 logged dives"
+      },
+      {
+        "name": "RB80 Rebreather",
+        "category": "CCR Rebreather Track",
+        "max_depth": "51m",
+        "gases": "Triox / Trimix Diluent",
+        "tanks": "Halcyon RB80 pSCR semi-closed rebreather + OC Bailout",
+        "prerequisites": "GUE Fundamentals (Technical Pass) + Tech 1 or Cave 1"
+      },
+      {
+        "name": "CCR Technical Level 1",
+        "category": "CCR Rebreather Track",
+        "max_depth": "51m",
+        "gases": "Triox 21/35 Diluent + Oxygen + 1-2 Bailout stages",
+        "tanks": "Approved CCR unit + 1-2 Bailout cylinders",
+        "prerequisites": "CCR Fundamentals + 50 non-training dives on unit in GUE config"
+      },
+      {
+        "name": "CCR Technical Level 2",
+        "category": "CCR Rebreather Track",
+        "max_depth": "75m+",
+        "gases": "Hypoxic Trimix Diluent + Multi-gas Bailout",
+        "tanks": "Approved CCR unit + 3+ Bailout cylinders",
+        "prerequisites": "CCR Technical Level 1 + 100 CCR hours (25 deep deco on unit)"
       },
       {
         "name": "Cave Diver 1",
@@ -527,111 +990,95 @@
         "max_depth": "30m",
         "gases": "Nitrox 32%",
         "tanks": "Double",
-        "prerequisites": null
+        "prerequisites": "GUE Fundamentals (Technical Pass) + 100 logged dives"
       },
       {
         "name": "Cave Diver 2",
         "category": "Cave Track",
-        "max_depth": null,
-        "gases": "Nitrox 32%",
-        "tanks": "Double",
-        "prerequisites": null
+        "max_depth": "40m",
+        "gases": "Triox 21/35 + Stage cylinder",
+        "tanks": "Double + 1-2 Stage cylinders",
+        "prerequisites": "GUE Cave Diver 1 + 250 logged dives (min 50 cave dives)"
       },
       {
         "name": "Cave Diver 3",
         "category": "Cave Track",
-        "max_depth": null,
-        "gases": "Nitrox 32% + Stages",
-        "tanks": "Double + Stages/CCR",
-        "prerequisites": null
+        "max_depth": "40m+",
+        "gases": "Trimix + Multi-stage / Complex Exploration",
+        "tanks": "Double + Multiple Stages",
+        "prerequisites": "GUE Cave Diver 2 + demonstrated survey / exploration mastery"
       },
       {
-        "name": "Doubles Primer",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
+        "name": "Cave Sidemount",
+        "category": "Cave Track",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "2 Sidemount cylinders",
+        "prerequisites": "GUE Cave Diver 1 + GUE Fundamentals"
+      },
+      {
+        "name": "Underwater Cave Survey",
+        "category": "Cave Track",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
         "tanks": "Double",
-        "prerequisites": null
+        "prerequisites": "GUE Cave Diver 1"
       },
       {
-        "name": "Drysuit Primer",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Single/Double",
-        "prerequisites": null
+        "name": "Cave DPV",
+        "category": "Cave Track",
+        "max_depth": "30m",
+        "gases": "Nitrox 32% or Trimix",
+        "tanks": "Double + DPV",
+        "prerequisites": "GUE Cave Diver 1 + GUE DPV 1"
       },
       {
         "name": "DPV 1",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Double",
-        "prerequisites": "Min 75 dives"
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Double + DPV",
+        "prerequisites": "GUE Fundamentals (Rec Pass) + 50 logged dives"
       },
       {
         "name": "DPV 2",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": "Double + Stages",
-        "prerequisites": null
+        "category": "Specialties",
+        "max_depth": "30m+",
+        "gases": "Triox / Trimix + Stage",
+        "tanks": "Double + Stage + DPV",
+        "prerequisites": "GUE DPV 1 + GUE Technical Diver 1 or Cave Diver 1"
       },
       {
         "name": "Documentation Diver",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Double",
+        "prerequisites": "GUE Fundamentals (Rec Pass)"
       },
       {
         "name": "Photogrammetry Diver",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Double",
+        "prerequisites": "GUE Fundamentals (Rec Pass)"
       },
       {
         "name": "Scientific Diver",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
+        "category": "Specialties",
+        "max_depth": "30m",
+        "gases": "Nitrox 32%",
+        "tanks": "Double",
+        "prerequisites": "GUE Fundamentals (Rec Pass)"
       },
       {
         "name": "Gas Blender",
         "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Navigation Diver",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Rescue Primer",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": null,
-        "tanks": null,
-        "prerequisites": null
-      },
-      {
-        "name": "Triox Primer",
-        "category": "Specialized Courses / Primers",
-        "max_depth": null,
-        "gases": "Triox 30/30",
-        "tanks": "Single/Double",
-        "prerequisites": null
+        "max_depth": "N/A (Surface)",
+        "gases": "Nitrox & Helium Trimix",
+        "tanks": "N/A",
+        "prerequisites": "None (min age 18)"
       }
     ]
   },
@@ -1144,7 +1591,7 @@
   },
   {
     "acronym": "CMAS",
-    "name": "Conf\u00e9d\u00e9ration Mondiale des Activit\u00e9s Subaquatiques",
+    "name": "Confédération Mondiale des Activités Subaquatiques",
     "certifications": [
       {
         "name": "One Star Diver (*)",

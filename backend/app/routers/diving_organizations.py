@@ -1,22 +1,186 @@
 import re
+import unicodedata
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.auth import is_admin_or_moderator
 from app.database import get_db
-from app.models import CertificationLevel, DivingOrganization
+from app.models import (
+    CertificationLevel,
+    CertificationPrerequisite,
+    DivingOrganization,
+)
 from app.schemas import (
     CertificationLevelCreate,
+    CertificationLevelDetailResponse,
     CertificationLevelResponse,
+    CertificationLevelSummary,
     CertificationLevelUpdate,
     DivingOrganizationCreate,
     DivingOrganizationResponse,
     DivingOrganizationUpdate,
+    NearbyCertificationsResponse,
+    ProgressionTreeEdge,
+    ProgressionTreeNode,
+    ProgressionTreeResponse,
+    ProgressionTreeTrack,
 )
 
 router = APIRouter()
+certifications_router = APIRouter()
+
+
+def slugify(text: str) -> str:
+    if not text:
+        return ""
+    text = (
+        unicodedata.normalize("NFKD", str(text))
+        .encode("ascii", "ignore")
+        .decode("utf-8")
+    )
+    text = text.lower().strip()
+    text = re.sub(r"[\s\W-]+", "-", text)
+    return text.strip("-")
+
+
+def normalize_name(text: str) -> str:
+    if not text:
+        return ""
+    # Strip uppercase acronyms like "(OWD)" or "(*)" but preserve endorsements like "(Rec Pass)" or "(Tec Pass)"
+    return re.sub(r"\s*\([A-Z0-9\*\/\-]{1,6}\)", "", text).strip().lower()
+
+
+PROGRESSION_TRACKS = [
+    ProgressionTreeTrack(
+        id="recreational", name="Recreational Core", line_color="#0284c7"
+    ),
+    ProgressionTreeTrack(
+        id="foundations", name="Foundations & Primers", line_color="#06b6d4"
+    ),
+    ProgressionTreeTrack(
+        id="specialty", name="Specialties & Skills", line_color="#64748b"
+    ),
+    ProgressionTreeTrack(
+        id="technical", name="Technical Open Circuit", line_color="#dc2626"
+    ),
+    ProgressionTreeTrack(
+        id="professional", name="Professional Leadership", line_color="#059669"
+    ),
+    ProgressionTreeTrack(id="overhead", name="Overhead / Cave", line_color="#d97706"),
+    ProgressionTreeTrack(id="ccr", name="Rebreather (CCR & SCR)", line_color="#8b5cf6"),
+]
+
+
+def determine_track(cert: CertificationLevel) -> str:
+    cat = (cert.category or "").lower()
+    name = (cert.name or "").lower()
+
+    # 1. Rebreather / CCR / SCR Track
+    if (
+        cert.apparatus_type in ("closed_circuit_rebreather", "semi_closed")
+        or any(k in cat for k in ["ccr", "rebreather", "scr"])
+        or any(k in name for k in ["ccr", "rebreather", "scr", "rb80"])
+    ):
+        return "ccr"
+
+    # 2. Overhead / Cave / Cavern / Mine / Technical Wreck Track
+    if (
+        cert.overhead_environment
+        in ("cavern", "cave", "advanced_cave", "mine", "wreck_penetration")
+        or any(k in cat for k in ["cave", "cavern", "overhead", "mine"])
+        or any(k in name for k in ["cavern", "cave", "mine"])
+        or (
+            "wreck" in name
+            and any(k in name for k in ["xr", "technical", "penetration"])
+        )
+    ):
+        return "overhead"
+
+    # 3. Professional Leadership Track
+    if (
+        any(
+            k in cat
+            for k in [
+                "professional",
+                "instructor",
+                "guide",
+                "divemaster",
+                "leadership",
+            ]
+        )
+        or any(
+            k in name
+            for k in [
+                "divemaster",
+                "dive guide",
+                "dive leader",
+                "assistant instructor",
+                "instructor trainer",
+                "course director",
+            ]
+        )
+        or ("instructor" in name and "specialty" not in cat)
+    ):
+        return "professional"
+
+    # 4. Foundations & Primers Gateway Track (e.g. GUE Fundamentals, Performance Diver, Primers)
+    if "gas blender" not in name and (
+        any(k in cat for k in ["foundation", "primer"])
+        or any(k in name for k in ["fundamentals", "performance diver", "primer"])
+    ):
+        return "foundations"
+
+    # 5. Technical Open Circuit Track
+    if any(k in cat for k in ["technical", "tec", "extended range", "trimix"]) or any(
+        k in name for k in ["tec ", "trimix", "decompression", "xr ", "tech 60"]
+    ):
+        return "technical"
+
+    # 6. Recreational Core (Explicit name match e.g. Recreational 1, 2, 3, Open Water, Discover, Supervised)
+    if any(
+        k in name
+        for k in [
+            "recreational",
+            "open water",
+            "ocean diver",
+            "scuba diver",
+            "discover",
+            "supervised",
+        ]
+    ):
+        return "recreational"
+
+    # 7. Specialties & Skills
+    if any(k in cat for k in ["specialt"]):
+        return "specialty"
+
+    # 8. Recreational Fallback
+    return "recreational"
+
+
+def is_transfer_hub(cert: CertificationLevel) -> bool:
+    norm = normalize_name(cert.name)
+    if any(
+        h in norm
+        for h in [
+            "advanced open water",
+            "advanced adventurer",
+            "rescue",
+            "stress & rescue",
+            "enriched air",
+            "nitrox",
+            "fundamentals",
+            "performance diver",
+            "recreational 1",
+            "recreational 2",
+            "recreational diver 1",
+            "recreational diver 2",
+        ]
+    ):
+        return True
+    return False
 
 
 def get_depth_value(depth_str: str | None) -> int:
@@ -89,7 +253,7 @@ def get_category_score(category: str | None) -> int:
 
 
 def get_org_by_id_or_name(db: Session, identifier: str) -> DivingOrganization | None:
-    """Helper to find an organization by ID, name, or acronym."""
+    """Helper to find an organization by ID, name, acronym, or slug."""
     if identifier.isdigit():
         return (
             db.query(DivingOrganization)
@@ -97,17 +261,81 @@ def get_org_by_id_or_name(db: Session, identifier: str) -> DivingOrganization | 
             .first()
         )
 
-    # Try case-insensitive match for name or acronym
-    return (
+    norm = identifier.strip().lower()
+    norm_no_dash = norm.replace("-", " ")
+    norm_compact = norm.replace("-", "")
+
+    # Direct case-insensitive match
+    org = (
         db.query(DivingOrganization)
         .filter(
             or_(
-                DivingOrganization.name == identifier,
-                DivingOrganization.acronym == identifier,
+                DivingOrganization.name.ilike(identifier),
+                DivingOrganization.acronym.ilike(identifier),
+                DivingOrganization.name.ilike(norm_no_dash),
+                DivingOrganization.acronym.ilike(norm_compact),
             )
         )
         .first()
     )
+    if org:
+        return org
+
+    # Fallback checking slugified acronym or name
+    for candidate in db.query(DivingOrganization).all():
+        if (
+            (candidate.acronym and candidate.acronym.lower() in (norm, norm_compact))
+            or (candidate.name and candidate.name.lower() in (norm, norm_no_dash))
+            or (candidate.acronym and slugify(candidate.acronym) == norm)
+            or (candidate.name and slugify(candidate.name) == norm)
+        ):
+            return candidate
+
+    return None
+
+
+def get_cert_by_slug_or_id(
+    db: Session, org_id: int, identifier: str, eager_load: bool = False
+) -> CertificationLevel | None:
+    """Helper to find a certification by ID, slug, or name within an organization."""
+    query = db.query(CertificationLevel).filter(
+        CertificationLevel.diving_organization_id == org_id
+    )
+    if eager_load:
+        query = query.options(
+            selectinload(CertificationLevel.prerequisite_courses),
+            selectinload(CertificationLevel.unlocked_courses),
+            joinedload(CertificationLevel.superseded_by),
+        )
+
+    if identifier.isdigit():
+        return query.filter(CertificationLevel.id == int(identifier)).first()
+
+    norm = identifier.strip().lower()
+    norm_no_dash = norm.replace("-", " ")
+    clean_norm = normalize_name(identifier)
+
+    cert = query.filter(
+        or_(
+            CertificationLevel.slug == norm,
+            CertificationLevel.name.ilike(identifier),
+            CertificationLevel.name.ilike(norm_no_dash),
+        )
+    ).first()
+    if cert:
+        return cert
+
+    # Fallback matching on normalized name or slugified name
+    for candidate in query.all():
+        if (
+            (candidate.slug and candidate.slug.lower() in (norm, clean_norm))
+            or (candidate.name and candidate.name.lower() in (norm, norm_no_dash))
+            or (candidate.name and normalize_name(candidate.name) == clean_norm)
+            or (candidate.name and slugify(candidate.name) == norm)
+        ):
+            return candidate
+
+    return None
 
 
 @router.get("/", response_model=list[DivingOrganizationResponse])
@@ -185,6 +413,143 @@ async def get_organization_certification_levels(
     )
 
     return levels
+
+
+@router.get(
+    "/{identifier}/certifications/{cert_identifier}",
+    response_model=CertificationLevelDetailResponse,
+)
+async def get_certification_detail(
+    identifier: str,
+    cert_identifier: str,
+    db: Session = Depends(get_db),
+):
+    """Get detailed certification specification including prerequisites and unlocked courses."""
+    organization = get_org_by_id_or_name(db, identifier)
+    if not organization:
+        raise HTTPException(status_code=404, detail="Diving organization not found")
+
+    cert = get_cert_by_slug_or_id(db, organization.id, cert_identifier, eager_load=True)
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification level not found")
+
+    return cert
+
+
+@router.get(
+    "/{identifier}/progression-tree",
+    response_model=ProgressionTreeResponse,
+)
+async def get_organization_progression_tree(
+    identifier: str,
+    include_legacy: bool = Query(
+        False, description="Include superseded and legacy certifications"
+    ),
+    db: Session = Depends(get_db),
+):
+    """Get DAG progression nodes and edges for the Metro Transit Map."""
+    organization = get_org_by_id_or_name(db, identifier)
+    if not organization:
+        raise HTTPException(status_code=404, detail="Diving organization not found")
+
+    query = db.query(CertificationLevel).filter(
+        CertificationLevel.diving_organization_id == organization.id
+    )
+    if not include_legacy:
+        query = query.filter(CertificationLevel.status == "active")
+
+    certs = query.order_by(
+        CertificationLevel.progression_order.asc(),
+        CertificationLevel.max_depth_meters.asc(),
+    ).all()
+    cert_ids = {c.id for c in certs}
+
+    nodes = []
+    for c in certs:
+        nodes.append(
+            ProgressionTreeNode(
+                id=c.id,
+                name=c.name,
+                slug=c.slug,
+                category=c.category,
+                track=determine_track(c),
+                max_depth=c.max_depth,
+                max_depth_meters=c.max_depth_meters,
+                gases=c.gases,
+                status=c.status or "active",
+                version_year=c.version_year,
+                progression_order=c.progression_order or 100,
+                apparatus_type=c.apparatus_type or "open_circuit",
+                is_transfer_hub=is_transfer_hub(c),
+            )
+        )
+
+    edges = []
+    if cert_ids:
+        prereq_rows = (
+            db.query(CertificationPrerequisite)
+            .filter(
+                CertificationPrerequisite.certification_id.in_(cert_ids),
+                CertificationPrerequisite.prerequisite_id.in_(cert_ids),
+            )
+            .all()
+        )
+        for r in prereq_rows:
+            edges.append(
+                ProgressionTreeEdge(
+                    source=r.prerequisite_id,
+                    target=r.certification_id,
+                    relationship_type=r.relationship_type,
+                    is_mandatory=r.is_mandatory,
+                )
+            )
+
+    return ProgressionTreeResponse(
+        organization={
+            "id": organization.id,
+            "name": organization.name,
+            "acronym": organization.acronym,
+            "slug": slugify(organization.acronym or organization.name),
+            "logo_url": organization.logo_url,
+            "website": organization.website,
+        },
+        tracks=PROGRESSION_TRACKS,
+        nodes=nodes,
+        edges=edges,
+    )
+
+
+@router.get(
+    "/{identifier}/certifications/{cert_identifier}/nearby",
+    response_model=NearbyCertificationsResponse,
+)
+async def get_nearby_certifications(
+    identifier: str,
+    cert_identifier: str,
+    db: Session = Depends(get_db),
+):
+    """Get the 3-stage local subway slice: immediate precursors -> current cert -> immediate unlocked."""
+    organization = get_org_by_id_or_name(db, identifier)
+    if not organization:
+        raise HTTPException(status_code=404, detail="Diving organization not found")
+
+    cert = get_cert_by_slug_or_id(db, organization.id, cert_identifier, eager_load=True)
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification level not found")
+
+    precursors = [
+        CertificationLevelSummary.model_validate(p) for p in cert.prerequisite_courses
+    ]
+
+    unlocked = [
+        CertificationLevelSummary.model_validate(u) for u in cert.unlocked_courses
+    ]
+
+    return NearbyCertificationsResponse(
+        precursors=precursors,
+        current=cert,
+        unlocked=unlocked,
+    )
 
 
 @router.post("/{identifier}/levels", response_model=CertificationLevelResponse)
@@ -384,3 +749,127 @@ async def delete_diving_organization(
     db.delete(db_organization)
     db.commit()
     return {"message": "Diving organization deleted successfully"}
+
+
+def resolve_comparison_certs(
+    db: Session, ids: str | None = None, certs: str | None = None
+) -> list[CertificationLevel]:
+    """Helper to resolve 2 to 4 certifications by IDs or slugs."""
+    cert_items = []
+    if ids:
+        raw_ids = [i.strip() for i in ids.split(",") if i.strip()]
+        if len(raw_ids) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail="At least 2 certifications required for comparison",
+            )
+        if len(raw_ids) > 4:
+            raise HTTPException(
+                status_code=400,
+                detail="Maximum 4 certifications can be compared simultaneously",
+            )
+        for r_id in raw_ids:
+            if not r_id.isdigit():
+                raise HTTPException(
+                    status_code=400, detail=f"Invalid certification ID: '{r_id}'"
+                )
+            cert = (
+                db.query(CertificationLevel)
+                .options(joinedload(CertificationLevel.diving_organization))
+                .filter(CertificationLevel.id == int(r_id))
+                .first()
+            )
+            if not cert:
+                raise HTTPException(
+                    status_code=404, detail=f"Certification with ID {r_id} not found"
+                )
+            if cert not in cert_items:
+                cert_items.append(cert)
+    elif certs:
+        raw_slugs = [s.strip().lower() for s in certs.split(",") if s.strip()]
+        if len(raw_slugs) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail="At least 2 certifications required for comparison",
+            )
+        if len(raw_slugs) > 4:
+            raise HTTPException(
+                status_code=400,
+                detail="Maximum 4 certifications can be compared simultaneously",
+            )
+        for r_slug in raw_slugs:
+            cert = (
+                db.query(CertificationLevel)
+                .options(joinedload(CertificationLevel.diving_organization))
+                .filter(
+                    or_(
+                        CertificationLevel.slug == r_slug,
+                        CertificationLevel.name.ilike(r_slug.replace("-", " ")),
+                    )
+                )
+                .first()
+            )
+            if not cert:
+                raise HTTPException(
+                    status_code=404, detail=f"Certification '{r_slug}' not found"
+                )
+            if cert not in cert_items:
+                cert_items.append(cert)
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="Missing required query parameter 'ids' or 'certs'",
+        )
+
+    if len(cert_items) < 2:
+        raise HTTPException(
+            status_code=400,
+            detail="At least 2 certifications required for comparison",
+        )
+    if len(cert_items) > 4:
+        raise HTTPException(
+            status_code=400,
+            detail="Maximum 4 certifications can be compared simultaneously",
+        )
+
+    return cert_items
+
+
+@certifications_router.get("/compare")
+@router.get("/compare/spec-matrix")
+async def compare_certifications_spec_matrix(
+    ids: str | None = Query(
+        None, description="Comma-separated certification IDs (e.g. 1,2,3)"
+    ),
+    certs: str | None = Query(
+        None,
+        description="Comma-separated certification slugs (e.g. tec-50,extended-range)",
+    ),
+    db: Session = Depends(get_db),
+):
+    """Phase 1 (<50ms): Return structured side-by-side spec matrix comparing 2 to 4 certifications."""
+    from app.services.certification_comparator import build_spec_matrix
+
+    cert_items = resolve_comparison_certs(db, ids=ids, certs=certs)
+    return build_spec_matrix(cert_items)
+
+
+@certifications_router.get("/compare/analysis")
+@router.get("/compare/analysis")
+async def compare_certifications_analysis(
+    ids: str | None = Query(None, description="Comma-separated certification IDs"),
+    certs: str | None = Query(None, description="Comma-separated certification slugs"),
+    db: Session = Depends(get_db),
+):
+    """Phase 2: Return asynchronous AI comparative analysis (reading cache or generating)."""
+    from app.services.certification_comparator import (
+        build_cache_key,
+        get_or_generate_analysis,
+    )
+
+    cert_items = resolve_comparison_certs(db, ids=ids, certs=certs)
+    analysis = get_or_generate_analysis(db, cert_items)
+    return {
+        "cache_key": build_cache_key([c.id for c in cert_items]),
+        "analysis": analysis,
+    }

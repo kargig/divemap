@@ -67,6 +67,7 @@ import { getSocialMediaIcon } from '../components/SocialMediaIcons';
 import DepthIcon from '../components/ui/DepthIcon';
 import { useAuth } from '../contexts/AuthContext';
 import { formatDate } from '../utils/dateHelpers';
+import { slugify } from '../utils/slugify';
 import { formatGases } from '../utils/textHelpers';
 
 const ActivityHeatmap = ({ data }) => {
@@ -1100,7 +1101,7 @@ const UserProfile = () => {
                     <div className='flex items-start gap-3.5'>
                       <div className='shrink-0'>
                         <Link
-                          to={`/resources/diving-organizations?org=${encodeURIComponent(cert.diving_organization.acronym || cert.diving_organization.name)}&course=${encodeURIComponent(cert.certification_level)}`}
+                          to={`/resources/diving-organizations/${(cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${slugify(cert.certification_level)}`}
                           className='block'
                           title={`View ${cert.diving_organization.acronym} details`}
                         >

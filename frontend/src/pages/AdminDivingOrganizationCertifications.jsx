@@ -10,6 +10,319 @@ import SEO from '../components/SEO';
 import Modal from '../components/ui/Modal';
 import { useAuth } from '../contexts/AuthContext';
 
+const CertificationFormFields = ({ certForm, setCertForm, isEdit = false }) => (
+  <div className='space-y-4'>
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-name`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Name *
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-name`}
+          type='text'
+          value={certForm.name}
+          onChange={e => setCertForm({ ...certForm, name: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='Open Water Diver'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-slug`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Slug
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-slug`}
+          type='text'
+          value={certForm.slug}
+          onChange={e => setCertForm({ ...certForm, slug: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='open-water-diver'
+        />
+      </div>
+    </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-category`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Category
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-category`}
+          type='text'
+          value={certForm.category}
+          onChange={e => setCertForm({ ...certForm, category: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='Recreational, Technical, etc.'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-status`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Lifecycle Status
+        </label>
+        <select
+          id={`${isEdit ? 'edit-' : ''}cert-status`}
+          value={certForm.status}
+          onChange={e => setCertForm({ ...certForm, status: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        >
+          <option value='active'>Active</option>
+          <option value='superseded'>Superseded</option>
+          <option value='legacy'>Legacy</option>
+        </select>
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-version-year`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Version Year
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-version-year`}
+          type='number'
+          value={certForm.version_year}
+          onChange={e =>
+            setCertForm({
+              ...certForm,
+              version_year: e.target.value ? parseInt(e.target.value) : '',
+            })
+          }
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='2024'
+        />
+      </div>
+    </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-apparatus`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Apparatus Type
+        </label>
+        <select
+          id={`${isEdit ? 'edit-' : ''}cert-apparatus`}
+          value={certForm.apparatus_type}
+          onChange={e => setCertForm({ ...certForm, apparatus_type: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        >
+          <option value='open_circuit'>Open Circuit</option>
+          <option value='closed_circuit_rebreather'>CCR Rebreather</option>
+          <option value='semi_closed'>Semi-Closed Rebreather</option>
+        </select>
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-overhead`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Environment
+        </label>
+        <select
+          id={`${isEdit ? 'edit-' : ''}cert-overhead`}
+          value={certForm.overhead_environment}
+          onChange={e => setCertForm({ ...certForm, overhead_environment: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        >
+          <option value='open_water'>Open Water</option>
+          <option value='cavern'>Cavern (Daylight)</option>
+          <option value='cave'>Full Cave</option>
+          <option value='advanced_cave'>Advanced Cave</option>
+          <option value='wreck_penetration'>Wreck Penetration</option>
+        </select>
+      </div>
+    </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-max-depth`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Max Depth (Display)
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-max-depth`}
+          type='text'
+          value={certForm.max_depth}
+          onChange={e => setCertForm({ ...certForm, max_depth: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='18m (60ft)'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-max-depth-meters`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Max Depth (Numeric Meters)
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-max-depth-meters`}
+          type='number'
+          value={certForm.max_depth_meters}
+          onChange={e =>
+            setCertForm({
+              ...certForm,
+              max_depth_meters: e.target.value ? parseInt(e.target.value) : '',
+            })
+          }
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='18'
+        />
+      </div>
+    </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-deco-regime`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Decompression Regime
+        </label>
+        <select
+          id={`${isEdit ? 'edit-' : ''}cert-deco-regime`}
+          value={certForm.deco_regime}
+          onChange={e => setCertForm({ ...certForm, deco_regime: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        >
+          <option value='no_decompression'>No Decompression</option>
+          <option value='limited_decompression'>Limited Decompression</option>
+          <option value='unlimited_decompression'>Unlimited Accelerated Deco</option>
+        </select>
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-bottom-gas`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Bottom Gas Type
+        </label>
+        <select
+          id={`${isEdit ? 'edit-' : ''}cert-bottom-gas`}
+          value={certForm.bottom_gas_type}
+          onChange={e => setCertForm({ ...certForm, bottom_gas_type: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        >
+          <option value='air'>Air</option>
+          <option value='nitrox'>Enriched Air Nitrox</option>
+          <option value='triox'>Triox</option>
+          <option value='normoxic_trimix'>Normoxic Trimix</option>
+          <option value='hypoxic_trimix'>Hypoxic Trimix</option>
+        </select>
+      </div>
+    </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-gases`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Gases (Display)
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-gases`}
+          type='text'
+          value={certForm.gases}
+          onChange={e => setCertForm({ ...certForm, gases: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='Air, Nitrox, Trimix'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-tanks`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Tanks / Rig
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-tanks`}
+          type='text'
+          value={certForm.tanks}
+          onChange={e => setCertForm({ ...certForm, tanks: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='Single, Double, Sidemount'
+        />
+      </div>
+    </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-min-age`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Minimum Age
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-min-age`}
+          type='number'
+          value={certForm.min_age}
+          onChange={e =>
+            setCertForm({ ...certForm, min_age: e.target.value ? parseInt(e.target.value) : '' })
+          }
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='15'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-min-dives`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Logged Dives Required
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-min-dives`}
+          type='number'
+          value={certForm.min_logged_dives}
+          onChange={e =>
+            setCertForm({
+              ...certForm,
+              min_logged_dives: e.target.value ? parseInt(e.target.value) : '',
+            })
+          }
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='0'
+        />
+      </div>
+    </div>
+
+    <div>
+      <label
+        htmlFor={`${isEdit ? 'edit-' : ''}cert-prerequisites`}
+        className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+      >
+        Prerequisites Description
+      </label>
+      <textarea
+        id={`${isEdit ? 'edit-' : ''}cert-prerequisites`}
+        value={certForm.prerequisites}
+        onChange={e => setCertForm({ ...certForm, prerequisites: e.target.value })}
+        rows='3'
+        className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        placeholder='Prerequisites for this certification...'
+      />
+    </div>
+  </div>
+);
+
 const AdminDivingOrganizationCertifications = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -22,11 +335,25 @@ const AdminDivingOrganizationCertifications = () => {
   const [editingCert, setEditingCert] = useState(null);
   const [certForm, setCertForm] = useState({
     name: '',
+    slug: '',
     category: '',
+    status: 'active',
+    version_year: '',
+    apparatus_type: 'open_circuit',
+    is_unit_specific: false,
+    overhead_environment: 'open_water',
     max_depth: '',
+    max_depth_meters: '',
+    deco_regime: 'no_decompression',
+    max_deco_time_minutes: '',
+    bottom_gas_type: 'air',
     gases: '',
     tanks: '',
     deco_time_limit: '',
+    min_age: 15,
+    min_logged_dives: 0,
+    iso_standard: '',
+    equivalency_tier: '',
     prerequisites: '',
   });
   const [searchTerm, setSearchTerm] = useState('');
@@ -111,12 +438,26 @@ const AdminDivingOrganizationCertifications = () => {
   const handleEditCert = cert => {
     setEditingCert(cert);
     setCertForm({
-      name: cert.name,
+      name: cert.name || '',
+      slug: cert.slug || '',
       category: cert.category || '',
+      status: cert.status || 'active',
+      version_year: cert.version_year || '',
+      apparatus_type: cert.apparatus_type || 'open_circuit',
+      is_unit_specific: cert.is_unit_specific || false,
+      overhead_environment: cert.overhead_environment || 'open_water',
       max_depth: cert.max_depth || '',
+      max_depth_meters: cert.max_depth_meters || '',
+      deco_regime: cert.deco_regime || 'no_decompression',
+      max_deco_time_minutes: cert.max_deco_time_minutes || '',
+      bottom_gas_type: cert.bottom_gas_type || 'air',
       gases: cert.gases || '',
       tanks: cert.tanks || '',
       deco_time_limit: cert.deco_time_limit || '',
+      min_age: cert.min_age ?? 15,
+      min_logged_dives: cert.min_logged_dives ?? 0,
+      iso_standard: cert.iso_standard || '',
+      equivalency_tier: cert.equivalency_tier || '',
       prerequisites: cert.prerequisites || '',
     });
     setShowEditCertModal(true);
@@ -135,11 +476,25 @@ const AdminDivingOrganizationCertifications = () => {
   const resetCertForm = () => {
     setCertForm({
       name: '',
+      slug: '',
       category: '',
+      status: 'active',
+      version_year: '',
+      apparatus_type: 'open_circuit',
+      is_unit_specific: false,
+      overhead_environment: 'open_water',
       max_depth: '',
+      max_depth_meters: '',
+      deco_regime: 'no_decompression',
+      max_deco_time_minutes: '',
+      bottom_gas_type: 'air',
       gases: '',
       tanks: '',
       deco_time_limit: '',
+      min_age: 15,
+      min_logged_dives: 0,
+      iso_standard: '',
+      equivalency_tier: '',
       prerequisites: '',
     });
   };
@@ -334,131 +689,9 @@ const AdminDivingOrganizationCertifications = () => {
             resetCertForm();
           }}
           title='Create New Certification'
-          className='max-w-2xl max-h-[90vh] overflow-y-auto'
+          className='max-w-3xl max-h-[90vh] overflow-y-auto'
         >
-          <div className='space-y-4'>
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-              <div>
-                <label
-                  htmlFor='cert-name'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Name *
-                </label>
-                <input
-                  id='cert-name'
-                  type='text'
-                  value={certForm.name}
-                  onChange={e => setCertForm({ ...certForm, name: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Open Water Diver'
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor='cert-category'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Category
-                </label>
-                <input
-                  id='cert-category'
-                  type='text'
-                  value={certForm.category}
-                  onChange={e => setCertForm({ ...certForm, category: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Recreational, Technical, etc.'
-                />
-              </div>
-            </div>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-              <div>
-                <label
-                  htmlFor='cert-max-depth'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Max Depth
-                </label>
-                <input
-                  id='cert-max-depth'
-                  type='text'
-                  value={certForm.max_depth}
-                  onChange={e => setCertForm({ ...certForm, max_depth: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='18m (60ft)'
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor='cert-gases'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Gases
-                </label>
-                <input
-                  id='cert-gases'
-                  type='text'
-                  value={certForm.gases}
-                  onChange={e => setCertForm({ ...certForm, gases: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Air, Nitrox, Trimix'
-                />
-              </div>
-            </div>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-              <div>
-                <label
-                  htmlFor='cert-tanks'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Tanks
-                </label>
-                <input
-                  id='cert-tanks'
-                  type='text'
-                  value={certForm.tanks}
-                  onChange={e => setCertForm({ ...certForm, tanks: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Single, Double, Sidemount'
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor='cert-deco-time-limit'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Deco Time Limit
-                </label>
-                <input
-                  id='cert-deco-time-limit'
-                  type='text'
-                  value={certForm.deco_time_limit}
-                  onChange={e => setCertForm({ ...certForm, deco_time_limit: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='15 minutes, Unlimited'
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor='cert-prerequisites'
-                className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-              >
-                Prerequisites
-              </label>
-              <textarea
-                id='cert-prerequisites'
-                value={certForm.prerequisites}
-                onChange={e => setCertForm({ ...certForm, prerequisites: e.target.value })}
-                rows='3'
-                className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                placeholder='Prerequisites for this certification...'
-              />
-            </div>
-          </div>
+          <CertificationFormFields certForm={certForm} setCertForm={setCertForm} />
 
           <div className='flex justify-end gap-3 mt-6'>
             <button
@@ -490,131 +723,9 @@ const AdminDivingOrganizationCertifications = () => {
           isOpen={showEditCertModal && !!editingCert}
           onClose={() => setShowEditCertModal(false)}
           title='Edit Certification'
-          className='max-w-2xl max-h-[90vh] overflow-y-auto'
+          className='max-w-3xl max-h-[90vh] overflow-y-auto'
         >
-          <div className='space-y-4'>
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-              <div>
-                <label
-                  htmlFor='edit-cert-name'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Name *
-                </label>
-                <input
-                  id='edit-cert-name'
-                  type='text'
-                  value={certForm.name}
-                  onChange={e => setCertForm({ ...certForm, name: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Open Water Diver'
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor='edit-cert-category'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Category
-                </label>
-                <input
-                  id='edit-cert-category'
-                  type='text'
-                  value={certForm.category}
-                  onChange={e => setCertForm({ ...certForm, category: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Recreational, Technical, etc.'
-                />
-              </div>
-            </div>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-              <div>
-                <label
-                  htmlFor='edit-cert-max-depth'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Max Depth
-                </label>
-                <input
-                  id='edit-cert-max-depth'
-                  type='text'
-                  value={certForm.max_depth}
-                  onChange={e => setCertForm({ ...certForm, max_depth: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='18m (60ft)'
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor='edit-cert-gases'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Gases
-                </label>
-                <input
-                  id='edit-cert-gases'
-                  type='text'
-                  value={certForm.gases}
-                  onChange={e => setCertForm({ ...certForm, gases: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Air, Nitrox, Trimix'
-                />
-              </div>
-            </div>
-
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-              <div>
-                <label
-                  htmlFor='edit-cert-tanks'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Tanks
-                </label>
-                <input
-                  id='edit-cert-tanks'
-                  type='text'
-                  value={certForm.tanks}
-                  onChange={e => setCertForm({ ...certForm, tanks: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='Single, Double, Sidemount'
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor='edit-cert-deco-time-limit'
-                  className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-                >
-                  Deco Time Limit
-                </label>
-                <input
-                  id='edit-cert-deco-time-limit'
-                  type='text'
-                  value={certForm.deco_time_limit}
-                  onChange={e => setCertForm({ ...certForm, deco_time_limit: e.target.value })}
-                  className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                  placeholder='15 minutes, Unlimited'
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor='edit-cert-prerequisites'
-                className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
-              >
-                Prerequisites
-              </label>
-              <textarea
-                id='edit-cert-prerequisites'
-                value={certForm.prerequisites}
-                onChange={e => setCertForm({ ...certForm, prerequisites: e.target.value })}
-                rows='3'
-                className='w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500'
-                placeholder='Prerequisites for this certification...'
-              />
-            </div>
-          </div>
+          <CertificationFormFields certForm={certForm} setCertForm={setCertForm} isEdit />
 
           <div className='flex justify-end gap-3 mt-6'>
             <button
