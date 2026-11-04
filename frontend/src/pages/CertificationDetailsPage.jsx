@@ -249,7 +249,9 @@ export default function CertificationDetailsPage() {
                 <span className='text-gray-900 dark:text-slate-100'>
                   {cert.min_logged_dives > 0
                     ? `${cert.min_logged_dives} logged dives minimum`
-                    : 'None (Entry-level)'}
+                    : (cert.progression_order || 0) <= 50
+                      ? 'None (Entry-level)'
+                      : 'Refer to prerequisites summary'}
                 </span>
               </div>
 
@@ -326,10 +328,9 @@ export default function CertificationDetailsPage() {
                 <span className='font-bold block mb-0.5 text-blue-800 dark:text-sky-300'>
                   Prerequisite Fulfillment Rule:
                 </span>
-                Divers must hold <strong>ANY ONE</strong> qualifying certification from{' '}
-                {orgSlug.toUpperCase()} (or a recognized WRSTC/ISO international crossover
-                equivalent), in addition to meeting the minimum age and logged dive experience
-                requirements.
+                Candidates must satisfy all listed entry courses from {orgSlug.toUpperCase()} (or
+                recognized WRSTC/ISO international crossover equivalents), in addition to meeting
+                the minimum age and logged dive experience requirements.
               </div>
             </div>
           </div>

@@ -37,7 +37,11 @@ logger = logging.getLogger(__name__)
 def slugify(text: str) -> str:
     if not text:
         return ""
-    text = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode("utf-8")
+    text = (
+        unicodedata.normalize("NFKD", str(text))
+        .encode("ascii", "ignore")
+        .decode("utf-8")
+    )
     text = text.lower().strip()
     text = re.sub(r"[\s\W-]+", "-", text)
     return text.strip("-")
@@ -51,9 +55,47 @@ def normalize_name(text: str) -> str:
     return cleaned
 
 
-def populate_certifications(db: Session, curriculum_path: Path | str | None = None) -> dict:
+def compute_transitive_reduction(edges: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """
+    Computes the transitive reduction of a DAG represented by a set of (source, target) edges,
+    where source is prerequisite and target is unlocked course.
+    An edge (u, v) is removed if there is another path from u to v of length >= 2.
+    """
+    adj = {}
+    for u, v in edges:
+        adj.setdefault(u, set()).add(v)
+
+    descendants_cache = {}
+
+    def get_descendants(node):
+        if node in descendants_cache:
+            return descendants_cache[node]
+        desc = set()
+        for child in adj.get(node, ()):
+            desc.add(child)
+            desc.update(get_descendants(child))
+        descendants_cache[node] = desc
+        return desc
+
+    reduced_edges = set()
+    for u, v in edges:
+        other_children = adj.get(u, set()) - {v}
+        is_redundant = any(v in get_descendants(child) for child in other_children)
+        if not is_redundant:
+            reduced_edges.add((u, v))
+
+    return reduced_edges
+
+
+def populate_certifications(
+    db: Session, curriculum_path: Path | str | None = None
+) -> dict:
     if curriculum_path is None:
-        curriculum_path = Path(__file__).resolve().parent.parent / "assets" / "refined_certifications_curriculum.json"
+        curriculum_path = (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "refined_certifications_curriculum.json"
+        )
     else:
         curriculum_path = Path(curriculum_path)
 
@@ -76,11 +118,14 @@ def populate_certifications(db: Session, curriculum_path: Path | str | None = No
     for org_entry in curriculum_data:
         acronym = org_entry.get("acronym")
         org_name = org_entry.get("name")
-        
+
         # Match organization by acronym or name
         org = (
             db.query(DivingOrganization)
-            .filter((DivingOrganization.acronym == acronym) | (DivingOrganization.name == org_name))
+            .filter(
+                (DivingOrganization.acronym == acronym)
+                | (DivingOrganization.name == org_name)
+            )
             .first()
         )
         if not org:
@@ -146,44 +191,81 @@ def populate_certifications(db: Session, curriculum_path: Path | str | None = No
             cert.progression_order = c_data.get("progression_order", 100)
             cert.apparatus_type = c_data.get("apparatus_type", "open_circuit")
             cert.is_unit_specific = c_data.get("is_unit_specific", False)
-            cert.overhead_environment = c_data.get("overhead_environment", cert.overhead_environment)
+            cert.overhead_environment = c_data.get(
+                "overhead_environment", cert.overhead_environment
+            )
             cert.max_depth = c_data.get("max_depth", cert.max_depth)
-            cert.max_depth_meters = c_data.get("max_depth_meters", cert.max_depth_meters)
-            cert.depth_conditions = c_data.get("depth_conditions", cert.depth_conditions)
+            cert.max_depth_meters = c_data.get(
+                "max_depth_meters", cert.max_depth_meters
+            )
+            cert.depth_conditions = c_data.get(
+                "depth_conditions", cert.depth_conditions
+            )
             cert.deco_regime = c_data.get("deco_regime", "no_decompression")
-            cert.max_deco_time_minutes = c_data.get("max_deco_time_minutes", cert.max_deco_time_minutes)
+            cert.max_deco_time_minutes = c_data.get(
+                "max_deco_time_minutes", cert.max_deco_time_minutes
+            )
             cert.deco_time_limit = c_data.get("deco_time_limit", cert.deco_time_limit)
             cert.bottom_gas_type = c_data.get("bottom_gas_type", "air")
             cert.diluent_type = c_data.get("diluent_type", cert.diluent_type)
             cert.gases = c_data.get("gases", cert.gases)
-            cert.max_oxygen_percent = c_data.get("max_oxygen_percent", cert.max_oxygen_percent)
-            cert.min_oxygen_percent = c_data.get("min_oxygen_percent", cert.min_oxygen_percent)
+            cert.max_oxygen_percent = c_data.get(
+                "max_oxygen_percent", cert.max_oxygen_percent
+            )
+            cert.min_oxygen_percent = c_data.get(
+                "min_oxygen_percent", cert.min_oxygen_percent
+            )
             cert.max_deco_stages = c_data.get("max_deco_stages", cert.max_deco_stages)
-            cert.bailout_cylinders = c_data.get("bailout_cylinders", cert.bailout_cylinders)
+            cert.bailout_cylinders = c_data.get(
+                "bailout_cylinders", cert.bailout_cylinders
+            )
             cert.tanks = c_data.get("tanks", cert.tanks)
-            cert.allowed_configurations = c_data.get("allowed_configurations", cert.allowed_configurations)
+            cert.allowed_configurations = c_data.get(
+                "allowed_configurations", cert.allowed_configurations
+            )
             cert.mandatory_rig = c_data.get("mandatory_rig", cert.mandatory_rig)
             cert.min_age = c_data.get("min_age", cert.min_age)
-            cert.min_logged_dives = c_data.get("min_logged_dives", cert.min_logged_dives)
+            cert.min_logged_dives = c_data.get(
+                "min_logged_dives", cert.min_logged_dives
+            )
             cert.min_ccr_hours = c_data.get("min_ccr_hours", cert.min_ccr_hours)
-            cert.dive_experience_conditions = c_data.get("dive_experience_conditions", cert.dive_experience_conditions)
-            cert.special_entry_requirements = c_data.get("special_entry_requirements", cert.special_entry_requirements)
+            cert.dive_experience_conditions = c_data.get(
+                "dive_experience_conditions", cert.dive_experience_conditions
+            )
+            cert.special_entry_requirements = c_data.get(
+                "special_entry_requirements", cert.special_entry_requirements
+            )
             cert.prerequisites = c_data.get("prerequisites", cert.prerequisites)
-            cert.unsupervised_buddy_diving = c_data.get("unsupervised_buddy_diving", cert.unsupervised_buddy_diving)
-            cert.qualifications_summary = c_data.get("qualifications_summary", cert.qualifications_summary)
-            cert.dive_center_notes = c_data.get("dive_center_notes", cert.dive_center_notes)
+            cert.unsupervised_buddy_diving = c_data.get(
+                "unsupervised_buddy_diving", cert.unsupervised_buddy_diving
+            )
+            cert.qualifications_summary = c_data.get(
+                "qualifications_summary", cert.qualifications_summary
+            )
+            cert.dive_center_notes = c_data.get(
+                "dive_center_notes", cert.dive_center_notes
+            )
             cert.course_duration = c_data.get("course_duration", cert.course_duration)
             cert.min_training_dives = c_data.get("min_training_dives", 0)
             cert.classroom_hours = c_data.get("classroom_hours", cert.classroom_hours)
             cert.course_summary = c_data.get("course_summary", cert.course_summary)
             cert.iso_standard = c_data.get("iso_standard", cert.iso_standard)
-            cert.equivalency_tier = c_data.get("equivalency_tier", cert.equivalency_tier)
-            cert.equivalency_summary = c_data.get("equivalency_summary", cert.equivalency_summary)
+            cert.equivalency_tier = c_data.get(
+                "equivalency_tier", cert.equivalency_tier
+            )
+            cert.equivalency_summary = c_data.get(
+                "equivalency_summary", cert.equivalency_summary
+            )
+
+            stripped_name = re.sub(r"\s+", " ", re.sub(r"\([^\)]*\)", "", name)).strip()
+            stripped_slug = slugify(stripped_name)
 
             created_or_updated_certs[(org.id, name.lower())] = cert
             created_or_updated_certs[(org.id, slug)] = cert
             created_or_updated_certs[(org.id, clean_name)] = cert
             created_or_updated_certs[(org.id, clean_slug)] = cert
+            created_or_updated_certs[(org.id, stripped_name.lower())] = cert
+            created_or_updated_certs[(org.id, stripped_slug)] = cert
             cert_data_map[cert.id] = (org.id, c_data)
             stats["certifications_upserted"] += 1
 
@@ -191,7 +273,7 @@ def populate_certifications(db: Session, curriculum_path: Path | str | None = No
 
     # Pass 2: Establish prerequisite links and superseded references accurately with pruning
     certs_by_clean_name = {}
-    for (o_id, key_name), c_obj in created_or_updated_certs.items():
+    for (_o_id, key_name), c_obj in created_or_updated_certs.items():
         if isinstance(key_name, str):
             certs_by_clean_name.setdefault(key_name.lower(), []).append(c_obj)
 
@@ -208,6 +290,12 @@ def populate_certifications(db: Session, curriculum_path: Path | str | None = No
         for prereq_name in c_data.get("upstream_prerequisite_names", []):
             clean_prereq = normalize_name(prereq_name).lower()
             clean_prereq_slug = slugify(clean_prereq)
+            stripped_prereq = (
+                re.sub(r"\s+", " ", re.sub(r"\([^\)]*\)", "", prereq_name))
+                .strip()
+                .lower()
+            )
+            stripped_prereq_slug = slugify(stripped_prereq)
 
             # 1. Exact match within same organization
             same_org_prereq = (
@@ -215,46 +303,26 @@ def populate_certifications(db: Session, curriculum_path: Path | str | None = No
                 or created_or_updated_certs.get((org_id, slugify(prereq_name)))
                 or created_or_updated_certs.get((org_id, clean_prereq))
                 or created_or_updated_certs.get((org_id, clean_prereq_slug))
+                or created_or_updated_certs.get((org_id, stripped_prereq))
+                or created_or_updated_certs.get((org_id, stripped_prereq_slug))
             )
 
             if same_org_prereq and same_org_prereq.id != cert.id:
                 desired_prereq_pairs.add((cert.id, same_org_prereq.id))
 
             # 2. Cross-agency equivalents
-            candidates = certs_by_clean_name.get(clean_prereq, []) + certs_by_clean_name.get(clean_prereq_slug, [])
+            candidates = (
+                certs_by_clean_name.get(clean_prereq, [])
+                + certs_by_clean_name.get(clean_prereq_slug, [])
+                + certs_by_clean_name.get(stripped_prereq, [])
+                + certs_by_clean_name.get(stripped_prereq_slug, [])
+            )
             for cand in candidates:
                 if cand.diving_organization_id != org_id and cand.id != cert.id:
                     cand_order = cand.progression_order or 100
                     # Sanity check: precursor cannot have much higher order
                     if cand_order <= cert_order + 50:
                         desired_prereq_pairs.add((cert.id, cand.id))
-
-        # Downstream unlocked links: unlocked requires cert
-        for unlocked_name in c_data.get("downstream_unlocked_names", []):
-            clean_unlocked = normalize_name(unlocked_name).lower()
-            clean_unlocked_slug = slugify(clean_unlocked)
-
-            # 1. Exact match within same organization
-            same_org_unlocked = (
-                created_or_updated_certs.get((org_id, unlocked_name.lower()))
-                or created_or_updated_certs.get((org_id, slugify(unlocked_name)))
-                or created_or_updated_certs.get((org_id, clean_unlocked))
-                or created_or_updated_certs.get((org_id, clean_unlocked_slug))
-            )
-
-            if same_org_unlocked and same_org_unlocked.id != cert.id:
-                # Sanity: Unlocked cannot be instructor if cert is recreational <= 400
-                unlocked_order = same_org_unlocked.progression_order or 100
-                if not (cert_order <= 400 and unlocked_order >= 700):
-                    desired_prereq_pairs.add((same_org_unlocked.id, cert.id))
-
-            # 2. Cross-agency equivalents
-            candidates = certs_by_clean_name.get(clean_unlocked, []) + certs_by_clean_name.get(clean_unlocked_slug, [])
-            for cand in candidates:
-                if cand.diving_organization_id != org_id and cand.id != cert.id:
-                    cand_order = cand.progression_order or 100
-                    if cand_order >= cert_order and not (cert_order <= 400 and cand_order >= 700):
-                        desired_prereq_pairs.add((cand.id, cert.id))
 
         # Superseded references
         superseded_by_name = c_data.get("superseded_by_name")
@@ -268,6 +336,28 @@ def populate_certifications(db: Session, curriculum_path: Path | str | None = No
             )
             if repl_cert:
                 cert.superseded_by_id = repl_cert.id
+
+    # Pass 2.5: Apply transitive reduction on same-agency prerequisite edges
+    cert_org_map = {cid: oid for cid, (oid, _) in cert_data_map.items()}
+    same_org_edges_by_org = {}
+    cross_org_pairs = set()
+
+    for cert_id, prereq_id in desired_prereq_pairs:
+        cert_org = cert_org_map.get(cert_id)
+        prereq_org = cert_org_map.get(prereq_id)
+        if cert_org and prereq_org and cert_org == prereq_org:
+            # Directed edge is prereq_id -> cert_id
+            same_org_edges_by_org.setdefault(cert_org, set()).add((prereq_id, cert_id))
+        else:
+            cross_org_pairs.add((cert_id, prereq_id))
+
+    reduced_prereq_pairs = set(cross_org_pairs)
+    for _org_id, org_edges in same_org_edges_by_org.items():
+        reduced_edges = compute_transitive_reduction(org_edges)
+        for prereq_id, cert_id in reduced_edges:
+            reduced_prereq_pairs.add((cert_id, prereq_id))
+
+    desired_prereq_pairs = reduced_prereq_pairs
 
     # Synchronize with database: delete stale links and insert new links
     existing_links = {

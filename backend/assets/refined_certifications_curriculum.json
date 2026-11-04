@@ -278,9 +278,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Open Water Diver (OWD)"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -338,7 +336,7 @@
         "iso_standard": null,
         "equivalency_tier": "rescue_safety",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Open Water Diver (AOWD)"
         ],
         "downstream_unlocked_names": [
           "Master Scuba Diver",
@@ -485,7 +483,7 @@
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "AOWD + Enriched Air Nitrox + Deep Diver + 30 logged dives",
+        "prerequisites": "Advanced Open Water Diver + Enriched Air Nitrox + Deep Diver + Rescue Diver + 30 logged dives (min 50 for certification)",
         "dive_center_notes": null,
         "course_duration": "3 to 4 Days",
         "min_training_dives": 4,
@@ -499,14 +497,13 @@
         "iso_standard": null,
         "equivalency_tier": "entry_technical_nitrox",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver",
+          "Advanced Open Water Diver (AOWD)",
           "Enriched Air Diver (Nitrox)",
-          "Deep Diver"
+          "Deep Diver",
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec 45",
-          "Extended Range (XR)",
-          "Decompression Procedures Diver"
+          "Tec 45"
         ]
       },
       {
@@ -559,11 +556,10 @@
         "equivalency_tier": "technical_decompression",
         "upstream_prerequisite_names": [
           "Tec 40",
-          "Advanced Nitrox Diver"
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec 50",
-          "Extended Range (XR)"
+          "Tec 50"
         ]
       },
       {
@@ -617,12 +613,10 @@
         "equivalency_tier": "extended_range_deco",
         "upstream_prerequisite_names": [
           "Tec 45",
-          "Decompression Procedures Diver"
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Trimix Diver"
+          "Tec Trimix 65"
         ]
       },
       {
@@ -675,11 +669,10 @@
         "equivalency_tier": "normoxic_trimix",
         "upstream_prerequisite_names": [
           "Tec 50",
-          "Extended Range (XR)"
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix Diver",
-          "Hypoxic Trimix"
+          "Tec Trimix Diver"
         ]
       },
       {
@@ -732,8 +725,7 @@
         "equivalency_tier": "hypoxic_trimix",
         "upstream_prerequisite_names": [
           "Tec Trimix 65",
-          "Technical Extended Range",
-          "Normoxic Trimix"
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": []
       },
@@ -766,8 +758,8 @@
           "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -817,7 +809,7 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
+        "min_age": 18,
         "min_logged_dives": 0,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
@@ -918,17 +910,17 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
         "prerequisites": "PADI Rebreather Diver + 30 logged dives",
         "dive_center_notes": null,
-        "course_duration": "5 Days",
-        "min_training_dives": 6,
-        "classroom_hours": 16,
-        "course_summary": "Unit-specific rebreather qualification. Covers loop sanitization, scrubber packing, pre-dive checklists, diluent flushes, manual setpoint control, and open-circuit bailout procedures.",
+        "course_duration": "4 to 5 Days",
+        "min_training_dives": 5,
+        "classroom_hours": 14,
+        "course_summary": "Advanced recreational rebreather qualification to 30-40m using Type R eCCR units. Covers off-board bailout cylinders, manual diluent injection, and extended depth envelope within recreational limits.",
         "qualifications_summary": [
           "Deep recreational eCCR diving to 40m with off-board bailout."
         ],
@@ -938,8 +930,7 @@
           "Rebreather Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec 40 CCR",
-          "Tec 60 CCR"
+          "Tec 40 CCR"
         ]
       },
       {
@@ -957,9 +948,9 @@
         "max_depth": "40m (130ft)",
         "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
-        "max_deco_time_minutes": null,
-        "deco_time_limit": "No decompression",
+        "deco_regime": "limited_decompression",
+        "max_deco_time_minutes": 10,
+        "deco_time_limit": "Max 10 min",
         "bottom_gas_type": "air",
         "gases": "Air Diluent + Oxygen + Bailout",
         "max_oxygen_percent": 21,
@@ -971,25 +962,29 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "AOWD + Enriched Air + 50 logged dives",
+        "prerequisites": "Advanced Open Water Diver + Enriched Air Diver + Deep Diver + Rescue Diver + 30 logged dives (min 50 for certification) OR Advanced Rebreather Diver on unit (20 dives / 20 hours)",
         "dive_center_notes": null,
-        "course_duration": "3 to 4 Days",
+        "course_duration": "4 to 5 Days",
         "min_training_dives": 4,
-        "classroom_hours": 12,
-        "course_summary": "Entry into technical open circuit diving. Covers technical gear configuration, gas management, and planning up to 10-15 minutes of staged decompression using a single stage bottle up to 50% O2.",
+        "classroom_hours": 14,
+        "course_summary": "Entry into technical closed circuit rebreather diving on Type T units. Covers assembly, pre-dive checklists, gas planning, diluent flushes, cell validation, manual setpoint control, unit diagnostics, off-board bailout management, and planning up to 10 minutes of decompression.",
         "qualifications_summary": [
-          "Limited decompression technical CCR diving to 40m on certified unit."
+          "Limited decompression technical CCR diving to 40m on certified unit.",
+          "Manage off-board open-circuit bailout system.",
+          "Perform manual setpoint control, loop flushes, and cell diagnostics."
         ],
         "iso_standard": null,
         "equivalency_tier": "ccr_air_diluent",
         "upstream_prerequisite_names": [
           "Advanced Open Water Diver",
-          "Enriched Air Diver (Nitrox)"
+          "Enriched Air Diver (Nitrox)",
+          "Deep Diver",
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": [
           "Tec 60 CCR"
@@ -1041,11 +1036,9 @@
         "iso_standard": null,
         "equivalency_tier": "ccr_mixed_gas",
         "upstream_prerequisite_names": [
-          "CCR Extended Range",
           "Tec 40 CCR"
         ],
         "downstream_unlocked_names": [
-          "CCR Hypoxic Trimix",
           "Tec 100 CCR"
         ]
       },
@@ -1095,8 +1088,7 @@
         "iso_standard": null,
         "equivalency_tier": "ccr_hypoxic",
         "upstream_prerequisite_names": [
-          "Tec 60 CCR",
-          "CCR Technical Extended Range"
+          "Tec 60 CCR"
         ],
         "downstream_unlocked_names": []
       },
@@ -1146,7 +1138,7 @@
         "iso_standard": null,
         "equivalency_tier": "cavern",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Open Water Diver (AOWD)"
         ],
         "downstream_unlocked_names": [
           "Intro to Cave Diver",
@@ -1159,7 +1151,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 110,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -1201,7 +1193,7 @@
         "iso_standard": "ISO 11107",
         "equivalency_tier": "nitrox_specialty",
         "upstream_prerequisite_names": [
-          "Open Water Diver"
+          "Open Water Diver (OWD)"
         ],
         "downstream_unlocked_names": []
       },
@@ -1211,7 +1203,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 220,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -1252,7 +1244,7 @@
         "iso_standard": null,
         "equivalency_tier": "deep_specialty",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Open Water Diver (AOWD)"
         ],
         "downstream_unlocked_names": []
       },
@@ -2002,8 +1994,7 @@
         "iso_standard": "ISO 24801-3",
         "equivalency_tier": "dive_leader",
         "upstream_prerequisite_names": [
-          "Rescue Diver",
-          "Diver Stress & Rescue"
+          "Rescue Diver"
         ],
         "downstream_unlocked_names": [
           "Assistant Instructor"
@@ -2654,9 +2645,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Open Water Diver (OWD)"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -2714,7 +2703,8 @@
         "iso_standard": null,
         "equivalency_tier": "rescue_safety",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Open Water Diver (OWD)",
+          "Advanced Adventurer"
         ],
         "downstream_unlocked_names": [
           "Master Scuba Diver",
@@ -2928,14 +2918,11 @@
         "iso_standard": null,
         "equivalency_tier": "entry_technical_nitrox",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver",
-          "Enriched Air Diver (Nitrox)",
-          "Deep Diver"
+          "Deep Diving",
+          "Enriched Air Nitrox"
         ],
         "downstream_unlocked_names": [
-          "Tec 45",
-          "Extended Range (XR)",
-          "Decompression Procedures Diver"
+          "Extended Range (XR)"
         ]
       },
       {
@@ -2988,13 +2975,11 @@
         "iso_standard": null,
         "equivalency_tier": "extended_range_deco",
         "upstream_prerequisite_names": [
-          "Tec 45",
-          "Decompression Procedures Diver"
+          "XR Nitrox",
+          "Deep Diving"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Trimix Diver"
+          "Technical Extended Range"
         ]
       },
       {
@@ -3046,11 +3031,9 @@
         "iso_standard": null,
         "equivalency_tier": "normoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec 50",
           "Extended Range (XR)"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix Diver",
           "Hypoxic Trimix"
         ]
       },
@@ -3103,9 +3086,7 @@
         "iso_standard": null,
         "equivalency_tier": "hypoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Normoxic Trimix"
+          "Technical Extended Range"
         ],
         "downstream_unlocked_names": []
       },
@@ -3138,8 +3119,8 @@
           "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -3240,8 +3221,8 @@
           "scr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 24,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -3293,8 +3274,8 @@
           "scr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 50,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -3343,8 +3324,8 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 24,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -3414,11 +3395,10 @@
         "equivalency_tier": "ccr_helitrox_deco",
         "upstream_prerequisite_names": [
           "CCR Diving",
-          "CCR Air Diluent"
+          "Deep Diving"
         ],
         "downstream_unlocked_names": [
-          "CCR Technical Extended Range",
-          "Mixed Gas CCR Diver"
+          "CCR Technical Extended Range"
         ]
       },
       {
@@ -3467,12 +3447,10 @@
         "iso_standard": null,
         "equivalency_tier": "ccr_mixed_gas",
         "upstream_prerequisite_names": [
-          "CCR Extended Range",
-          "Tec 40 CCR"
+          "CCR Extended Range"
         ],
         "downstream_unlocked_names": [
-          "CCR Hypoxic Trimix",
-          "Tec 100 CCR"
+          "CCR Hypoxic Trimix"
         ]
       },
       {
@@ -3511,17 +3489,16 @@
         "unsupervised_buddy_diving": true,
         "prerequisites": "CCR Technical Extended Range on unit + 100 logged dives (min 100 hours on unit)",
         "dive_center_notes": null,
-        "course_duration": "5 to 7 Days",
+        "course_duration": "6 to 8 Days",
         "min_training_dives": 6,
         "classroom_hours": 20,
-        "course_summary": "Apex open circuit deep exploration. Trains divers to manage hypoxic mixtures (<18% O2) that cannot be breathed at the surface, dedicated travel gases, and 3+ deco stages to 75-100m+.",
+        "course_summary": "Apex technical rebreather exploration diving to 100m+. Deep hypoxic trimix diluents, multi-gas bailout stages, off-board gas switches, and team decompression schedules.",
         "qualifications_summary": [
           "Deep hypoxic mixed gas CCR exploration diving to 100m+."
         ],
         "iso_standard": null,
         "equivalency_tier": "ccr_hypoxic",
         "upstream_prerequisite_names": [
-          "Tec 60 CCR",
           "CCR Technical Extended Range"
         ],
         "downstream_unlocked_names": []
@@ -3572,7 +3549,7 @@
         "iso_standard": null,
         "equivalency_tier": "cavern",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Open Water Diver (OWD)"
         ],
         "downstream_unlocked_names": [
           "Intro to Cave Diver",
@@ -3626,10 +3603,11 @@
         "iso_standard": null,
         "equivalency_tier": "intro_cave",
         "upstream_prerequisite_names": [
-          "Cavern Diver"
+          "Cavern Diving",
+          "XR Foundations"
         ],
         "downstream_unlocked_names": [
-          "Full Cave Diver"
+          "Full Cave Diving"
         ]
       },
       {
@@ -3679,8 +3657,7 @@
         "iso_standard": null,
         "equivalency_tier": "full_cave",
         "upstream_prerequisite_names": [
-          "Cave Diving",
-          "Intro to Cave Diver"
+          "Cave Diving"
         ],
         "downstream_unlocked_names": []
       },
@@ -3779,7 +3756,8 @@
         "iso_standard": null,
         "equivalency_tier": "full_cave",
         "upstream_prerequisite_names": [
-          "Limited Mine Diving"
+          "XR Wreck Diving",
+          "Extended Range (XR)"
         ],
         "downstream_unlocked_names": []
       },
@@ -3878,7 +3856,8 @@
         "iso_standard": null,
         "equivalency_tier": "full_cave",
         "upstream_prerequisite_names": [
-          "XR Wreck Diving"
+          "XR Wreck Diving",
+          "Extended Range (XR)"
         ],
         "downstream_unlocked_names": []
       },
@@ -3888,7 +3867,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 110,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -3930,7 +3909,7 @@
         "iso_standard": "ISO 11107",
         "equivalency_tier": "nitrox_specialty",
         "upstream_prerequisite_names": [
-          "Open Water Diver"
+          "Open Water Diver (OWD)"
         ],
         "downstream_unlocked_names": []
       },
@@ -3940,7 +3919,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 220,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -3981,7 +3960,7 @@
         "iso_standard": null,
         "equivalency_tier": "deep_specialty",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Adventurer"
         ],
         "downstream_unlocked_names": []
       },
@@ -4723,7 +4702,6 @@
         "iso_standard": null,
         "equivalency_tier": "dive_guide",
         "upstream_prerequisite_names": [
-          "Rescue Diver",
           "Diver Stress & Rescue"
         ],
         "downstream_unlocked_names": [
@@ -4778,8 +4756,7 @@
         "iso_standard": "ISO 24801-3",
         "equivalency_tier": "dive_leader",
         "upstream_prerequisite_names": [
-          "Rescue Diver",
-          "Diver Stress & Rescue"
+          "Dive Guide"
         ],
         "downstream_unlocked_names": [
           "Assistant Instructor"
@@ -5202,9 +5179,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Open Water Diver (OWD)"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -5217,21 +5192,21 @@
       {
         "name": "Advanced Wreck Diving",
         "slug": "advanced-wreck-diving",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 350,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
-        "overhead_environment": "open_water",
-        "max_depth": "30m (100ft)",
-        "max_depth_meters": 30,
+        "overhead_environment": "wreck_penetration",
+        "max_depth": "40m",
+        "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
-        "deco_time_limit": "No decompression",
+        "deco_time_limit": "Unlimited accelerated deco",
         "bottom_gas_type": "air",
         "gases": "Air / Nitrox",
         "max_oxygen_percent": 21,
@@ -5243,8 +5218,8 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 50,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -5256,8 +5231,10 @@
         "course_summary": "Explores shipwrecks, aircraft, and artificial reefs. Focuses on hazard mapping, survey techniques, reel deployment, and safe limited penetration within the daylight zone.",
         "qualifications_summary": [],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
+        "equivalency_tier": "full_cave",
+        "upstream_prerequisite_names": [
+          "Advanced Adventurer"
+        ],
         "downstream_unlocked_names": []
       }
     ]
@@ -5486,9 +5463,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Recreational 1"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -5962,7 +5937,7 @@
         "iso_standard": null,
         "equivalency_tier": "rescue_safety",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Recreational 1"
         ],
         "downstream_unlocked_names": [
           "Master Scuba Diver",
@@ -6019,13 +5994,12 @@
         "iso_standard": null,
         "equivalency_tier": "extended_range_deco",
         "upstream_prerequisite_names": [
-          "Tec 45",
-          "Decompression Procedures Diver"
+          "Fundamentals (Tec Pass)",
+          "Rescue Primer"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Trimix Diver"
+          "Tech 60",
+          "Technical Diver 2"
         ]
       },
       {
@@ -6076,12 +6050,10 @@
         "iso_standard": null,
         "equivalency_tier": "normoxic_trimix",
         "upstream_prerequisite_names": [
-          "Technical Diver 1",
-          "Extended Range (XR)"
+          "Technical Diver 1"
         ],
         "downstream_unlocked_names": [
-          "Technical Diver 2",
-          "Hypoxic Trimix"
+          "Technical Diver 2"
         ]
       },
       {
@@ -6133,11 +6105,11 @@
         "iso_standard": null,
         "equivalency_tier": "hypoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Normoxic Trimix"
+          "Technical Diver 1"
         ],
-        "downstream_unlocked_names": []
+        "downstream_unlocked_names": [
+          "Technical Diver 3"
+        ]
       },
       {
         "name": "Technical Diver 3",
@@ -6216,8 +6188,8 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 100,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -6269,8 +6241,8 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 100,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -6324,8 +6296,8 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 100,
         "min_ccr_hours": 0,
         "special_entry_requirements": "CCR Fundamentals + 50 non-training dives in GUE CCR configuration.",
         "unsupervised_buddy_diving": true,
@@ -6376,8 +6348,8 @@
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 21,
+        "min_logged_dives": 150,
         "min_ccr_hours": 0,
         "special_entry_requirements": "CCR Technical Level 1 + 100 logged CCR hours (25 deep deco on unit).",
         "unsupervised_buddy_diving": true,
@@ -6444,10 +6416,10 @@
         "iso_standard": null,
         "equivalency_tier": "intro_cave",
         "upstream_prerequisite_names": [
-          "Cavern Diver"
+          "Fundamentals (Tec Pass)"
         ],
         "downstream_unlocked_names": [
-          "Full Cave Diver"
+          "Cave Diver 2"
         ]
       },
       {
@@ -6497,10 +6469,11 @@
         "iso_standard": null,
         "equivalency_tier": "full_cave",
         "upstream_prerequisite_names": [
-          "Cave Diving",
-          "Intro to Cave Diver"
+          "Cave Diver 1"
         ],
-        "downstream_unlocked_names": []
+        "downstream_unlocked_names": [
+          "Cave Diver 3"
+        ]
       },
       {
         "name": "Cave Diver 3",
@@ -6549,8 +6522,7 @@
         "iso_standard": null,
         "equivalency_tier": "full_cave",
         "upstream_prerequisite_names": [
-          "Cave Diving",
-          "Intro to Cave Diver"
+          "Cave Diver 2"
         ],
         "downstream_unlocked_names": []
       },
@@ -6976,7 +6948,7 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
+        "min_age": 18,
         "min_logged_dives": 0,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
@@ -7066,7 +7038,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 110,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -7161,59 +7133,68 @@
         "iso_standard": null,
         "equivalency_tier": "technical_decompression",
         "upstream_prerequisite_names": [
-          "Tec 40",
           "Advanced Nitrox Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec 50",
-          "Extended Range (XR)"
+          "Extended Range Diver",
+          "Trimix Diver"
         ]
       },
       {
         "name": "Extended Range Diver",
         "slug": "extended-range-diver",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 400,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
         "overhead_environment": "open_water",
-        "max_depth": "55m",
+        "max_depth": "55m (180ft)",
         "max_depth_meters": 55,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
         "deco_time_limit": "Unlimited (gas limited)",
-        "bottom_gas_type": "air",
+        "bottom_gas_type": "air_or_trimix",
         "gases": "Air or Nitrox",
-        "max_oxygen_percent": 21,
+        "max_oxygen_percent": 100,
         "min_oxygen_percent": 21,
-        "max_deco_stages": 0,
+        "max_deco_stages": 2,
         "bailout_cylinders": 0,
         "tanks": "Double + Stages",
         "allowed_configurations": [
-          "single_cylinder"
+          "twinset",
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 100,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
+        "prerequisites": "Min age 18, 100 logged dives",
         "dive_center_notes": null,
         "course_duration": "4 to 6 Days",
         "min_training_dives": 6,
         "classroom_hours": 16,
         "course_summary": "Full accelerated technical deep diver qualification. Manages manifolded twinsets and multiple stage cylinders (e.g. EAN50 + 100% O2) to depths of 50-51m with team bailout protocols.",
-        "qualifications_summary": [],
+        "qualifications_summary": [
+          "Conduct staged decompression dives to 55m using air or trimix.",
+          "Deploy multiple decompression stages with up to 100% Oxygen."
+        ],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "extended_range_deco",
+        "upstream_prerequisite_names": [
+          "Decompression Procedures Diver",
+          "Advanced Nitrox Diver"
+        ],
+        "downstream_unlocked_names": [
+          "Trimix Diver",
+          "Advanced Trimix Diver"
+        ]
       },
       {
         "name": "Trimix Diver",
@@ -7264,12 +7245,11 @@
         "iso_standard": null,
         "equivalency_tier": "normoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec 50",
-          "Extended Range (XR)"
+          "Decompression Procedures Diver",
+          "Advanced Nitrox Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix Diver",
-          "Hypoxic Trimix"
+          "Advanced Trimix Diver"
         ]
       },
       {
@@ -7321,9 +7301,7 @@
         "iso_standard": null,
         "equivalency_tier": "hypoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Normoxic Trimix"
+          "Trimix Diver"
         ],
         "downstream_unlocked_names": []
       },
@@ -7419,29 +7397,28 @@
         "iso_standard": null,
         "equivalency_tier": "ccr_hypoxic",
         "upstream_prerequisite_names": [
-          "Tec 60 CCR",
-          "CCR Technical Extended Range"
+          "Tec 60 CCR"
         ],
         "downstream_unlocked_names": []
       },
       {
         "name": "Advanced Wreck",
         "slug": "advanced-wreck",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 350,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
-        "overhead_environment": "open_water",
-        "max_depth": "30m",
-        "max_depth_meters": 30,
+        "overhead_environment": "wreck_penetration",
+        "max_depth": "40m",
+        "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
-        "deco_time_limit": "No decompression",
+        "deco_time_limit": "Unlimited accelerated deco",
         "bottom_gas_type": "air",
         "gases": "Air",
         "max_oxygen_percent": 21,
@@ -7453,12 +7430,12 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 50,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
+        "prerequisites": "Min age 18, 50 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 Days",
         "min_training_dives": 4,
@@ -7466,8 +7443,11 @@
         "course_summary": "Explores shipwrecks, aircraft, and artificial reefs. Focuses on hazard mapping, survey techniques, reel deployment, and safe limited penetration within the daylight zone.",
         "qualifications_summary": [],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
+        "equivalency_tier": "full_cave",
+        "upstream_prerequisite_names": [
+          "Advanced Nitrox Diver",
+          "Decompression Procedures Diver"
+        ],
         "downstream_unlocked_names": []
       },
       {
@@ -7526,17 +7506,17 @@
       {
         "name": "Technical Sidemount",
         "slug": "technical-sidemount",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 250,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
         "overhead_environment": "open_water",
-        "max_depth": "30m",
-        "max_depth_meters": 30,
+        "max_depth": "40m",
+        "max_depth_meters": 40,
         "depth_conditions": null,
         "deco_regime": "no_decompression",
         "max_deco_time_minutes": null,
@@ -7549,15 +7529,15 @@
         "bailout_cylinders": 0,
         "tanks": "2+ Sidemount",
         "allowed_configurations": [
-          "single_cylinder"
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
+        "prerequisites": "Min age 18, 30 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
@@ -7565,9 +7545,14 @@
         "course_summary": null,
         "qualifications_summary": [],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "technical_foundation",
+        "upstream_prerequisite_names": [
+          "Intro to Tech",
+          "Advanced Nitrox Diver"
+        ],
+        "downstream_unlocked_names": [
+          "Decompression Procedures Diver"
+        ]
       }
     ]
   },
@@ -7584,10 +7569,10 @@
       {
         "name": "Open Water Scuba Diver",
         "slug": "open-water-scuba-diver",
-        "category": "Specialties",
+        "category": "Recreational Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 100,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -7611,29 +7596,42 @@
         ],
         "mandatory_rig": null,
         "min_age": 15,
-        "min_logged_dives": 5,
+        "min_logged_dives": 0,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
-        "dive_center_notes": null,
+        "prerequisites": "Min age 15",
+        "dive_center_notes": "The global benchmark autonomous diver license. 4 open water dives, confined skills, swim test, and theory.",
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
-        "course_summary": null,
-        "qualifications_summary": [],
-        "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "course_summary": "The global benchmark autonomous diver license. 4 open water dives, confined skills, swim test, and theory.",
+        "qualifications_summary": [
+          "Autonomous diving with a certified buddy to a maximum depth of 18m.",
+          "No-decompression open water diving during daylight hours.",
+          "Obtain air fills, scuba equipment, and book guided diving worldwide."
+        ],
+        "iso_standard": "ISO 24801-2",
+        "equivalency_tier": "entry_recreational",
+        "upstream_prerequisite_names": [
+          "Scuba Diver"
+        ],
+        "downstream_unlocked_names": [
+          "Adventure Diver",
+          "Advanced Open Water Diver",
+          "Advanced Adventurer",
+          "Sports Diver",
+          "Explorer 30",
+          "Enriched Air Diver (Nitrox)"
+        ]
       },
       {
         "name": "Advanced Adventure Diver",
         "slug": "advanced-adventure-diver",
-        "category": "Specialties",
+        "category": "Recreational Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 200,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -7662,16 +7660,28 @@
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
         "prerequisites": "Min age 15, 5 logged dives",
-        "dive_center_notes": null,
+        "dive_center_notes": "Extends depth to 30m with core navigation and deep adventure dives. Gateway to liveaboards and technical tracks.",
         "course_duration": "1 to 2 Days",
         "min_training_dives": 3,
         "classroom_hours": 4,
         "course_summary": "A flexible intermediate milestone consisting of any 3 Adventure Dives. Builds confidence and practical experience with direct credit toward Advanced Open Water Diver.",
-        "qualifications_summary": [],
+        "qualifications_summary": [
+          "Conduct no-decompression dives with a buddy to depths up to 30m.",
+          "Navigate underwater using compass and natural landmarks.",
+          "Participate in night, drift, and boat diving activities."
+        ],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "advanced_recreational",
+        "upstream_prerequisite_names": [
+          "Open Water Scuba Diver"
+        ],
+        "downstream_unlocked_names": [
+          "Rescue Diver",
+          "Deep Diver",
+          "Diver Stress & Rescue",
+          "Tec 40",
+          "XR Nitrox"
+        ]
       },
       {
         "name": "Rescue Diver",
@@ -7721,7 +7731,7 @@
         "iso_standard": null,
         "equivalency_tier": "rescue_safety",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Adventure Diver"
         ],
         "downstream_unlocked_names": [
           "Master Scuba Diver",
@@ -7838,7 +7848,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 110,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -7890,7 +7900,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 220,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -7931,7 +7941,7 @@
         "iso_standard": null,
         "equivalency_tier": "deep_specialty",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Adventure Diver"
         ],
         "downstream_unlocked_names": []
       },
@@ -8327,10 +8337,10 @@
       {
         "name": "Advanced Scuba Diver",
         "slug": "advanced-scuba-diver",
-        "category": "Specialties",
+        "category": "Recreational Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 200,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -8359,16 +8369,28 @@
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
         "prerequisites": "Min age 15, 5 logged dives",
-        "dive_center_notes": null,
+        "dive_center_notes": "Extends depth to 30m with core navigation and deep adventure dives. Gateway to liveaboards and technical tracks.",
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
-        "course_summary": null,
-        "qualifications_summary": [],
+        "course_summary": "Extends depth to 30m with core navigation and deep adventure dives. Gateway to liveaboards and technical tracks.",
+        "qualifications_summary": [
+          "Conduct no-decompression dives with a buddy to depths up to 40m.",
+          "Navigate underwater using compass and natural landmarks.",
+          "Participate in night, drift, and boat diving activities."
+        ],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "advanced_recreational",
+        "upstream_prerequisite_names": [
+          "Scuba Diver"
+        ],
+        "downstream_unlocked_names": [
+          "Rescue Diver",
+          "Deep Diver",
+          "Diver Stress & Rescue",
+          "Tec 40",
+          "XR Nitrox"
+        ]
       },
       {
         "name": "Rescue Scuba Diver",
@@ -8418,7 +8440,7 @@
         "iso_standard": null,
         "equivalency_tier": "rescue_safety",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Scuba Diver"
         ],
         "downstream_unlocked_names": [
           "Master Scuba Diver",
@@ -8529,7 +8551,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 220,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -8570,7 +8592,7 @@
         "iso_standard": null,
         "equivalency_tier": "deep_specialty",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Scuba Diver"
         ],
         "downstream_unlocked_names": []
       },
@@ -8923,9 +8945,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Ocean Diver"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -8983,8 +9003,7 @@
         "iso_standard": "ISO 24801-3",
         "equivalency_tier": "dive_leader",
         "upstream_prerequisite_names": [
-          "Rescue Diver",
-          "Diver Stress & Rescue"
+          "Sports Diver"
         ],
         "downstream_unlocked_names": [
           "Assistant Instructor"
@@ -9431,9 +9450,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Open Water 20"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -9449,7 +9466,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 220,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -9490,7 +9507,7 @@
         "iso_standard": null,
         "equivalency_tier": "deep_specialty",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Explorer 30"
         ],
         "downstream_unlocked_names": []
       },
@@ -9595,14 +9612,11 @@
         "iso_standard": null,
         "equivalency_tier": "entry_technical_nitrox",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver",
-          "Enriched Air Diver (Nitrox)",
-          "Deep Diver"
+          "Explorer 30",
+          "Deep 40"
         ],
         "downstream_unlocked_names": [
-          "Tec 45",
-          "Extended Range (XR)",
-          "Decompression Procedures Diver"
+          "Deco 50"
         ]
       },
       {
@@ -9655,14 +9669,9 @@
         "iso_standard": null,
         "equivalency_tier": "extended_range_deco",
         "upstream_prerequisite_names": [
-          "Tec 45",
-          "Decompression Procedures Diver"
+          "Deco 40"
         ],
-        "downstream_unlocked_names": [
-          "Tec Trimix 65",
-          "Technical Extended Range",
-          "Trimix Diver"
-        ]
+        "downstream_unlocked_names": []
       },
       {
         "name": "Sidemount / Twinset",
@@ -9851,21 +9860,21 @@
       {
         "name": "Wreck / Advanced Wreck",
         "slug": "wreck-advanced-wreck",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 350,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
-        "overhead_environment": "open_water",
-        "max_depth": "30m",
-        "max_depth_meters": 30,
+        "overhead_environment": "wreck_penetration",
+        "max_depth": "40m",
+        "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
-        "deco_time_limit": "No decompression",
+        "deco_time_limit": "Unlimited accelerated deco",
         "bottom_gas_type": "air",
         "gases": "Air",
         "max_oxygen_percent": 21,
@@ -9877,12 +9886,12 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 50,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
+        "prerequisites": "Min age 18, 50 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 Days",
         "min_training_dives": 4,
@@ -9890,8 +9899,10 @@
         "course_summary": "Explores shipwrecks, aircraft, and artificial reefs. Focuses on hazard mapping, survey techniques, reel deployment, and safe limited penetration within the daylight zone.",
         "qualifications_summary": [],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
+        "equivalency_tier": "full_cave",
+        "upstream_prerequisite_names": [
+          "Advanced Open Water Diver"
+        ],
         "downstream_unlocked_names": []
       },
       {
@@ -9941,11 +9952,9 @@
         "iso_standard": null,
         "equivalency_tier": "intro_cave",
         "upstream_prerequisite_names": [
-          "Cavern Diver"
+          "Explorer 30"
         ],
-        "downstream_unlocked_names": [
-          "Full Cave Diver"
-        ]
+        "downstream_unlocked_names": []
       },
       {
         "name": "Rebreather (CCR) Levels",
@@ -9957,7 +9966,7 @@
         "superseded_by_name": null,
         "apparatus_type": "closed_circuit_rebreather",
         "is_unit_specific": true,
-        "diluent_type": null,
+        "diluent_type": "air",
         "overhead_environment": "open_water",
         "max_depth": "30m (100ft)",
         "max_depth_meters": 30,
@@ -9970,24 +9979,26 @@
         "max_oxygen_percent": 21,
         "min_oxygen_percent": 21,
         "max_deco_stages": 0,
-        "bailout_cylinders": 0,
+        "bailout_cylinders": 1,
         "tanks": "CCR + Bailout",
         "allowed_configurations": [
           "ccr_rebreather"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 20,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15",
+        "prerequisites": "Min age 18, 20 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
         "course_summary": null,
-        "qualifications_summary": [],
+        "qualifications_summary": [
+          "Closed-circuit rebreather diving to 30m on certified unit."
+        ],
         "iso_standard": null,
         "equivalency_tier": "ccr_air_diluent",
         "upstream_prerequisite_names": [],
@@ -10112,9 +10123,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "One Star Diver (*)"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -10310,7 +10319,7 @@
         "iso_standard": null,
         "equivalency_tier": "rescue_safety",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Two Star Diver (**)"
         ],
         "downstream_unlocked_names": [
           "Master Scuba Diver",
@@ -10411,11 +10420,9 @@
         "iso_standard": null,
         "equivalency_tier": "intro_cave",
         "upstream_prerequisite_names": [
-          "Cavern Diver"
+          "Two Star Diver (**)"
         ],
-        "downstream_unlocked_names": [
-          "Full Cave Diver"
-        ]
+        "downstream_unlocked_names": []
       },
       {
         "name": "Marine Biology",
@@ -10524,10 +10531,10 @@
       {
         "name": "Open Water",
         "slug": "open-water",
-        "category": "Specialties",
+        "category": "Recreational Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 100,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -10551,21 +10558,34 @@
         ],
         "mandatory_rig": null,
         "min_age": 15,
-        "min_logged_dives": 5,
+        "min_logged_dives": 0,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
-        "dive_center_notes": null,
+        "prerequisites": "Min age 15",
+        "dive_center_notes": "The global benchmark autonomous diver license. 4 open water dives, confined skills, swim test, and theory.",
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
-        "course_summary": null,
-        "qualifications_summary": [],
-        "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "course_summary": "The global benchmark autonomous diver license. 4 open water dives, confined skills, swim test, and theory.",
+        "qualifications_summary": [
+          "Autonomous diving with a certified buddy to a maximum depth of 18m.",
+          "No-decompression open water diving during daylight hours.",
+          "Obtain air fills, scuba equipment, and book guided diving worldwide."
+        ],
+        "iso_standard": "ISO 24801-2",
+        "equivalency_tier": "entry_recreational",
+        "upstream_prerequisite_names": [
+          "Scuba Diver"
+        ],
+        "downstream_unlocked_names": [
+          "Adventure Diver",
+          "Advanced Open Water Diver",
+          "Advanced Adventurer",
+          "Sports Diver",
+          "Explorer 30",
+          "Enriched Air Diver (Nitrox)"
+        ]
       },
       {
         "name": "Advanced Open Water",
@@ -10615,9 +10635,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Open Water"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -10685,10 +10703,10 @@
       {
         "name": "Deep DECO Diver",
         "slug": "deep-deco-diver",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 300,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -10697,41 +10715,44 @@
         "max_depth": "40m (130ft)",
         "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
-        "max_deco_time_minutes": null,
+        "deco_regime": "limited_decompression",
+        "max_deco_time_minutes": 15,
         "deco_time_limit": "10 minutes",
         "bottom_gas_type": "air",
         "gases": "Air",
         "max_oxygen_percent": 21,
         "min_oxygen_percent": 21,
-        "max_deco_stages": 0,
+        "max_deco_stages": 1,
         "bailout_cylinders": 0,
         "tanks": "Single + Stage or Double",
         "allowed_configurations": [
-          "single_cylinder"
+          "twinset",
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 10,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 10 logged dives",
+        "prerequisites": "Min age 18, 30 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 Days",
         "min_training_dives": 4,
         "classroom_hours": 6,
         "course_summary": "Extends recreational limits to 40m. Covers narcosis recognition, managing rapid gas consumption at depth, redundant air sources, and executing simulated emergency decompression stops.",
         "qualifications_summary": [
-          "Plan and conduct recreational no-decompression dives to the absolute limit of 40m.",
-          "Manage nitrogen narcosis, rapid gas consumption, and emergency pony bottles."
+          "Limited staged decompression to 40m with technical nitrox stage."
         ],
         "iso_standard": null,
-        "equivalency_tier": "deep_specialty",
+        "equivalency_tier": "entry_technical_nitrox",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Deep Diver",
+          "Advanced Nitrox"
         ],
-        "downstream_unlocked_names": []
+        "downstream_unlocked_names": [
+          "Technical Diver"
+        ]
       },
       {
         "name": "Advanced Nitrox",
@@ -10739,7 +10760,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 110,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -10788,48 +10809,57 @@
       {
         "name": "Technical Diver",
         "slug": "technical-diver",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 400,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
         "overhead_environment": "open_water",
-        "max_depth": "54m",
+        "max_depth": "54m (180ft)",
         "max_depth_meters": 54,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
         "deco_time_limit": "Unlimited (gas limited)",
-        "bottom_gas_type": "air",
+        "bottom_gas_type": "air_or_trimix",
         "gases": "Air/Nitrox/O2",
         "max_oxygen_percent": 21,
         "min_oxygen_percent": 21,
-        "max_deco_stages": 0,
+        "max_deco_stages": 2,
         "bailout_cylinders": 0,
         "tanks": "Double + Stages",
         "allowed_configurations": [
-          "single_cylinder"
+          "twinset",
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 50,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15, 5 logged dives",
+        "prerequisites": "Min age 18, 50 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
         "course_summary": null,
-        "qualifications_summary": [],
+        "qualifications_summary": [
+          "Conduct deep technical staged decompression dives to 54m."
+        ],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "technical_decompression",
+        "upstream_prerequisite_names": [
+          "Deep DECO Diver",
+          "Advanced Nitrox"
+        ],
+        "downstream_unlocked_names": [
+          "Normoxic Trimix",
+          "Trimix Diver"
+        ]
       },
       {
         "name": "Normoxic Trimix",
@@ -10880,12 +10910,10 @@
         "iso_standard": null,
         "equivalency_tier": "normoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec 50",
-          "Extended Range (XR)"
+          "Technical Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix Diver",
-          "Hypoxic Trimix"
+          "Trimix Diver"
         ]
       },
       {
@@ -10937,12 +10965,10 @@
         "iso_standard": null,
         "equivalency_tier": "normoxic_trimix",
         "upstream_prerequisite_names": [
-          "Tec 50",
-          "Extended Range (XR)"
+          "Technical Diver"
         ],
         "downstream_unlocked_names": [
-          "Tec Trimix Diver",
-          "Hypoxic Trimix"
+          "Trimix Diver"
         ]
       },
       {
@@ -10951,7 +10977,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 220,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -10992,7 +11018,7 @@
         "iso_standard": null,
         "equivalency_tier": "deep_specialty",
         "upstream_prerequisite_names": [
-          "Advanced Open Water Diver"
+          "Advanced Open Water"
         ],
         "downstream_unlocked_names": []
       },
@@ -11172,12 +11198,12 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
+        "min_age": 18,
         "min_logged_dives": 0,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Min age 15",
+        "prerequisites": "Min age 18",
         "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
@@ -11310,9 +11336,7 @@
         "iso_standard": null,
         "equivalency_tier": "advanced_recreational",
         "upstream_prerequisite_names": [
-          "Open Water Diver",
-          "Adventure Diver",
-          "Recreational Diver 1 (Open Water)"
+          "Open Water Diver"
         ],
         "downstream_unlocked_names": [
           "Rescue Diver",
@@ -11381,54 +11405,55 @@
       {
         "name": "Limited SafeAir User (LSU) / SafeAir Diver",
         "slug": "limited-safeair-user-lsu-safeair-diver",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 300,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
         "overhead_environment": "open_water",
-        "max_depth": "40m (training dependent)",
+        "max_depth": "40m (130ft)",
         "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
-        "max_deco_time_minutes": null,
+        "deco_regime": "limited_decompression",
+        "max_deco_time_minutes": 15,
         "deco_time_limit": "No decompression",
-        "bottom_gas_type": "nitrox",
+        "bottom_gas_type": "air",
         "gases": "SafeAir (Nitrox) 22-40%",
-        "max_oxygen_percent": 40,
+        "max_oxygen_percent": 21,
         "min_oxygen_percent": 21,
-        "max_deco_stages": 0,
+        "max_deco_stages": 1,
         "bailout_cylinders": 0,
         "tanks": "Single",
         "allowed_configurations": [
-          "single_cylinder"
+          "twinset",
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 12,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
         "prerequisites": "OWD",
-        "dive_center_notes": "The single most popular and practical specialty worldwide. Essential for liveaboard diving to maximize bottom time.",
+        "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
-        "course_summary": "The single most popular and practical specialty worldwide. Essential for liveaboard diving to maximize bottom time.",
+        "course_summary": null,
         "qualifications_summary": [
-          "Plan and dive with Enriched Air Nitrox mixtures from 22% to 40% Oxygen.",
-          "Analyze cylinder oxygen percentage and set dive computer Maximum Operating Depth (MOD).",
-          "Extend allowable no-decompression bottom time safely."
+          "Limited staged decompression to 40m with technical nitrox stage."
         ],
-        "iso_standard": "ISO 11107",
-        "equivalency_tier": "nitrox_specialty",
+        "iso_standard": null,
+        "equivalency_tier": "entry_technical_nitrox",
         "upstream_prerequisite_names": [
-          "Open Water Diver"
+          "Complete SafeAir User (CSU) (L2)"
         ],
-        "downstream_unlocked_names": []
+        "downstream_unlocked_names": [
+          "Technical Tri-Mix Diver (TTM) (L3)"
+        ]
       },
       {
         "name": "Complete SafeAir User (CSU)",
@@ -11436,7 +11461,7 @@
         "category": "Specialties",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 110,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -11485,62 +11510,63 @@
       {
         "name": "Technical SafeAir Diver (TSD) (L3)",
         "slug": "technical-safeair-diver-tsd-l3",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 1,
+        "progression_order": 300,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
         "overhead_environment": "open_water",
-        "max_depth": "40m",
+        "max_depth": "40m (130ft)",
         "max_depth_meters": 40,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
-        "max_deco_time_minutes": null,
+        "deco_regime": "limited_decompression",
+        "max_deco_time_minutes": 15,
         "deco_time_limit": "30 minutes",
-        "bottom_gas_type": "nitrox",
+        "bottom_gas_type": "air",
         "gases": "3 mixtures",
-        "max_oxygen_percent": 40,
+        "max_oxygen_percent": 21,
         "min_oxygen_percent": 21,
-        "max_deco_stages": 0,
+        "max_deco_stages": 1,
         "bailout_cylinders": 0,
         "tanks": "Double + Stage",
         "allowed_configurations": [
-          "single_cylinder"
+          "twinset",
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 12,
-        "min_logged_dives": 0,
+        "min_age": 18,
+        "min_logged_dives": 30,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
         "prerequisites": "CSU + Deep + Rescue",
-        "dive_center_notes": "The single most popular and practical specialty worldwide. Essential for liveaboard diving to maximize bottom time.",
+        "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
         "classroom_hours": 6,
-        "course_summary": "The single most popular and practical specialty worldwide. Essential for liveaboard diving to maximize bottom time.",
+        "course_summary": null,
         "qualifications_summary": [
-          "Plan and dive with Enriched Air Nitrox mixtures from 22% to 40% Oxygen.",
-          "Analyze cylinder oxygen percentage and set dive computer Maximum Operating Depth (MOD).",
-          "Extend allowable no-decompression bottom time safely."
+          "Limited staged decompression to 40m with technical nitrox stage."
         ],
-        "iso_standard": "ISO 11107",
-        "equivalency_tier": "nitrox_specialty",
+        "iso_standard": null,
+        "equivalency_tier": "entry_technical_nitrox",
         "upstream_prerequisite_names": [
-          "Open Water Diver"
+          "Complete SafeAir User (CSU) (L2)"
         ],
-        "downstream_unlocked_names": []
+        "downstream_unlocked_names": [
+          "Technical Tri-Mix Diver (TTM) (L3)"
+        ]
       },
       {
         "name": "Technical Tri-Mix Diver (TTM) (L3)",
         "slug": "technical-tri-mix-diver-ttm-l3",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 400,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
@@ -11549,10 +11575,10 @@
         "max_depth": "50m",
         "max_depth_meters": 50,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
         "deco_time_limit": "Unlimited (gas limited)",
-        "bottom_gas_type": "air",
+        "bottom_gas_type": "normoxic_trimix",
         "gases": "Trimix (min 16% O2)",
         "max_oxygen_percent": 21,
         "min_oxygen_percent": 21,
@@ -11563,8 +11589,8 @@
           "single_cylinder"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 50,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -11576,41 +11602,46 @@
         "course_summary": null,
         "qualifications_summary": [],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "normoxic_trimix",
+        "upstream_prerequisite_names": [
+          "Technical SafeAir Diver (TSD) (L3)"
+        ],
+        "downstream_unlocked_names": [
+          "Extended Range Diver (ERD) (L4)"
+        ]
       },
       {
         "name": "Extended Range Diver (ERD) (L4)",
         "slug": "extended-range-diver-erd-l4",
-        "category": "Specialties",
+        "category": "Technical Track",
         "status": "active",
         "version_year": 2024,
-        "progression_order": 2,
+        "progression_order": 400,
         "superseded_by_name": null,
         "apparatus_type": "open_circuit",
         "is_unit_specific": false,
         "diluent_type": null,
         "overhead_environment": "open_water",
-        "max_depth": "50m",
-        "max_depth_meters": 50,
+        "max_depth": "55m (180ft)",
+        "max_depth_meters": 55,
         "depth_conditions": null,
-        "deco_regime": "no_decompression",
+        "deco_regime": "unlimited_decompression",
         "max_deco_time_minutes": null,
         "deco_time_limit": "Unlimited (gas limited)",
-        "bottom_gas_type": "air",
+        "bottom_gas_type": "air_or_trimix",
         "gases": "Multiple mixtures",
-        "max_oxygen_percent": 21,
+        "max_oxygen_percent": 100,
         "min_oxygen_percent": 21,
-        "max_deco_stages": 0,
+        "max_deco_stages": 2,
         "bailout_cylinders": 0,
         "tanks": "Double + Stages",
         "allowed_configurations": [
-          "single_cylinder"
+          "twinset",
+          "sidemount"
         ],
         "mandatory_rig": null,
-        "min_age": 15,
-        "min_logged_dives": 5,
+        "min_age": 18,
+        "min_logged_dives": 100,
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
@@ -11620,11 +11651,19 @@
         "min_training_dives": 6,
         "classroom_hours": 16,
         "course_summary": "Full accelerated technical deep diver qualification. Manages manifolded twinsets and multiple stage cylinders (e.g. EAN50 + 100% O2) to depths of 50-51m with team bailout protocols.",
-        "qualifications_summary": [],
+        "qualifications_summary": [
+          "Conduct staged decompression dives to 55m using air or trimix.",
+          "Deploy multiple decompression stages with up to 100% Oxygen."
+        ],
         "iso_standard": null,
-        "equivalency_tier": "specialty",
-        "upstream_prerequisite_names": [],
-        "downstream_unlocked_names": []
+        "equivalency_tier": "extended_range_deco",
+        "upstream_prerequisite_names": [
+          "Technical Tri-Mix Diver (TTM) (L3)"
+        ],
+        "downstream_unlocked_names": [
+          "Trimix Diver",
+          "Advanced Trimix Diver"
+        ]
       },
       {
         "name": "Tri-Mix Exploration Diver (TMD) (L5)",

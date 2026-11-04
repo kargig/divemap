@@ -164,7 +164,7 @@ export default function NearbyCertificationsNav({ orgSlug, nearbyData, currentCe
 
       <div className='grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch'>
         {/* 1. Precursor Inflow */}
-        <div className='p-3 rounded-xl bg-gray-50 dark:bg-slate-750 border border-gray-200 dark:border-slate-700 flex flex-col justify-between'>
+        <div className='p-3 rounded-xl bg-gray-50 dark:bg-slate-750 border border-gray-200 dark:border-slate-700 flex flex-col'>
           <div>
             <div className='text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center justify-between'>
               <span className='flex items-center gap-1'>
@@ -181,13 +181,19 @@ export default function NearbyCertificationsNav({ orgSlug, nearbyData, currentCe
                 <span className='font-bold flex items-center gap-1.5'>
                   <span className='w-1.5 h-1.5 rounded-full bg-rose-500 inline-block shrink-0' />
                   <span>
-                    {displayedPrecursors.length === 1
-                      ? 'Mandatory Precursor:'
-                      : 'Fulfill ANY 1 Option:'}
+                    {showCrossOrg
+                      ? 'Cross-Agency Equivalents:'
+                      : displayedPrecursors.length === 1
+                        ? 'Mandatory Precursor:'
+                        : 'Core Prerequisites:'}
                   </span>
                 </span>
                 <span className='text-[9px] uppercase tracking-wider text-rose-600 dark:text-rose-400 font-semibold'>
-                  {displayedPrecursors.length === 1 ? '1 Required' : 'Alternative Paths'}
+                  {showCrossOrg
+                    ? 'Alternative Options'
+                    : displayedPrecursors.length === 1
+                      ? '1 Required'
+                      : `${displayedPrecursors.length} Required`}
                 </span>
               </div>
             )}
@@ -306,7 +312,7 @@ export default function NearbyCertificationsNav({ orgSlug, nearbyData, currentCe
         </div>
 
         {/* 3. Downstream Outflow */}
-        <div className='p-3 rounded-xl bg-gray-50 dark:bg-slate-750 border border-gray-200 dark:border-slate-700 flex flex-col justify-between'>
+        <div className='p-3 rounded-xl bg-gray-50 dark:bg-slate-750 border border-gray-200 dark:border-slate-700 flex flex-col'>
           <div>
             <div className='text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center justify-between'>
               <span className='flex items-center gap-1'>

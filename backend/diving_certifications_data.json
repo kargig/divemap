@@ -73,7 +73,7 @@
         "max_depth": "40m (130ft)",
         "gases": "Air / Nitrox up to 50% O2",
         "tanks": "Single + pony, Twinset, or Sidemount",
-        "prerequisites": "AOWD + Enriched Air Nitrox + Deep Diver + 30 logged dives"
+        "prerequisites": "Advanced Open Water Diver + Enriched Air Nitrox + Deep Diver + Rescue Diver + 30 logged dives (min 50 for certification)"
       },
       {
         "name": "Tec 45",
@@ -145,7 +145,7 @@
         "max_depth": "40m (130ft)",
         "gases": "Air Diluent + Oxygen + Bailout",
         "tanks": "Type T Technical CCR unit + 1 Bailout cylinder",
-        "prerequisites": "AOWD + Enriched Air + 50 logged dives"
+        "prerequisites": "Advanced Open Water Diver + Enriched Air Diver + Deep Diver + Rescue Diver + 30 logged dives (min 50 for certification) OR Advanced Rebreather Diver on unit (20 dives / 20 hours)"
       },
       {
         "name": "Tec 60 CCR",

@@ -29,7 +29,7 @@ def extract_depth_meters(depth_str: str | None) -> int | None:
         return int(matches[0])
     num_matches = re.findall(r"(\d+)", depth_str)
     if num_matches:
-        if "ft" in depth_str.lower() and not ("m" in depth_str.lower()):
+        if "ft" in depth_str.lower() and "m" not in depth_str.lower():
             return round(int(num_matches[0]) * 0.3048)
         return int(num_matches[0])
     return None
@@ -106,7 +106,12 @@ def determine_training_metrics(norm_name: str, category: str, acronym: str, dept
         dives = 2
         classroom = 6
         summary = "A targeted, skill-specific workshop designed to introduce standardized GUE equipment configurations, protocols, and diving techniques without full course commitment."
-    elif any(k in norm_name for k in ["tec 40", "xr nitrox", "deco 40", "decompression diving"]):
+    elif "tec 40 ccr" in norm_name:
+        duration = "4 to 5 Days"
+        dives = 4
+        classroom = 14
+        summary = "Entry into technical closed circuit rebreather diving on Type T units. Covers assembly, pre-dive checklists, gas planning, diluent flushes, cell validation, manual setpoint control, unit diagnostics, off-board bailout management, and planning up to 10 minutes of decompression."
+    elif any(k in norm_name for k in ["tec 40", "xr nitrox", "deco 40", "decompression diving"]) and "ccr" not in norm_name:
         duration = "3 to 4 Days"
         dives = 4
         classroom = 12
@@ -126,12 +131,17 @@ def determine_training_metrics(norm_name: str, category: str, acronym: str, dept
         dives = 5
         classroom = 16
         summary = "Normoxic trimix technical deep diving to 60-65m. Uses helium mixtures (minimum 18% O2) to completely eliminate nitrogen narcosis while executing multi-stage decompression."
-    elif any(k in norm_name for k in ["tec trimix diver", "technical diver 2", "hypoxic trimix"]):
+    elif any(k in norm_name for k in ["tec trimix diver", "technical diver 2", "hypoxic trimix"]) and "ccr" not in norm_name:
         duration = "5 to 7 Days"
         dives = 6
         classroom = 20
         summary = "Apex open circuit deep exploration. Trains divers to manage hypoxic mixtures (<18% O2) that cannot be breathed at the surface, dedicated travel gases, and 3+ deco stages to 75-100m+."
-    elif any(k in norm_name for k in ["ccr fundamentals", "ccr diving", "rebreather diver", "tec 40 ccr", "scr diving"]):
+    elif "advanced rebreather" in norm_name:
+        duration = "4 to 5 Days"
+        dives = 5
+        classroom = 14
+        summary = "Advanced recreational rebreather qualification to 30-40m using Type R eCCR units. Covers off-board bailout cylinders, manual diluent injection, and extended depth envelope within recreational limits."
+    elif any(k in norm_name for k in ["ccr fundamentals", "ccr diving", "rebreather diver", "scr diving"]):
         duration = "5 Days"
         dives = 6
         classroom = 16
@@ -221,7 +231,7 @@ base_dir = Path(__file__).resolve().parent.parent
 input_file = base_dir / "diving_certifications_data.json"
 output_file = base_dir / "assets" / "refined_certifications_curriculum.json"
 
-with open(input_file, "r", encoding="utf-8") as f:
+with open(input_file, encoding="utf-8") as f:
     raw_orgs = json.load(f)
 
 # Ensure extra certifications known in database are included
@@ -339,10 +349,12 @@ for org in raw_orgs:
                 depth_m = 40
                 max_depth = "40m (130ft)"
                 diluent = "air"
+                min_age = 18
+                min_dives = 30
                 bailout_cyls = 1
                 quals = ["Deep recreational eCCR diving to 40m with off-board bailout."]
                 upstream = ["Rebreather Diver"]
-                downstream = ["Tec 40 CCR", "Tec 60 CCR"]
+                downstream = ["Tec 40 CCR"]
 
             elif "scr diving" in norm_name and "extended" not in norm_name:
                 equiv_tier = "ccr_air_diluent"
@@ -350,6 +362,8 @@ for org in raw_orgs:
                 depth_m = 30
                 max_depth = "30m"
                 diluent = "nitrox"
+                min_age = 18
+                min_dives = 24
                 bailout_cyls = 1
                 quals = ["No-decompression semi-closed rebreather diving to 30m."]
                 upstream = ["Open Water Diver", "Enriched Air Nitrox"]
@@ -361,6 +375,8 @@ for org in raw_orgs:
                 depth_m = 40
                 max_depth = "40m"
                 diluent = "nitrox"
+                min_age = 18
+                min_dives = 50
                 deco_regime = "limited_decompression"
                 max_deco_min = 25
                 bailout_cyls = 1
@@ -373,9 +389,18 @@ for org in raw_orgs:
                 depth_m = 40
                 max_depth = "40m (130ft)"
                 diluent = "air"
+                min_age = 18
+                min_dives = 30
                 bailout_cyls = 1
-                quals = ["Limited decompression technical CCR diving to 40m on certified unit."]
-                upstream = ["Advanced Open Water Diver", "Enriched Air Diver (Nitrox)"]
+                deco_regime = "limited_decompression"
+                max_deco_min = 10
+                deco_time_limit = "Max 10 min decompression"
+                quals = [
+                    "Limited decompression technical CCR diving to 40m on certified unit.",
+                    "Manage off-board open-circuit bailout system.",
+                    "Perform manual setpoint control, loop flushes, and cell diagnostics."
+                ]
+                upstream = ["Advanced Open Water Diver", "Enriched Air Diver (Nitrox)", "Deep Diver", "Rescue Diver"]
                 downstream = ["Tec 60 CCR"]
 
             elif "ccr diving" in norm_name and "extended" not in norm_name and "technical" not in norm_name:
@@ -384,6 +409,8 @@ for org in raw_orgs:
                 depth_m = 30
                 max_depth = "30m"
                 diluent = "air"
+                min_age = 18
+                min_dives = 24
                 bailout_cyls = 1
                 quals = ["No-decompression CCR diving to 30m on certified unit."]
                 upstream = ["Open Water Diver", "Enriched Air Nitrox"]
@@ -395,6 +422,8 @@ for org in raw_orgs:
                 depth_m = 30
                 max_depth = "30m"
                 diluent = "air"
+                min_age = 18
+                min_dives = 100
                 bailout_cyls = 1
                 dive_center_notes = "GUE entry rebreather qualification on Halcyon Symbios / JJ-CCR. Focuses on diluent flushes, ADV execution, and open-circuit bailout."
                 quals = ["No-decompression CCR diving to 30m in GUE base configuration.", "Diluent flushes and team bailout ascents."]
@@ -410,6 +439,8 @@ for org in raw_orgs:
                 depth_m = 51
                 max_depth = "51m (or OC qualified)"
                 diluent = "trimix"
+                min_age = 18
+                min_dives = 100
                 bailout_cyls = 1
                 dive_center_notes = "Halcyon RB80 passive-addition semi-closed rebreather. Extends gas duration by 8-10x using standard GUE trimix diluent and open-circuit bailout."
                 quals = ["Operate Halcyon RB80 pSCR rebreather.", "Switch loop to open circuit bailout, manage gas volume fractions."]
@@ -423,6 +454,8 @@ for org in raw_orgs:
                 max_depth = "51m (170ft)"
                 diluent = "normoxic_trimix"
                 min_o2 = 18
+                min_age = 18
+                min_dives = 100
                 bailout_cyls = 2
                 deco_regime = "unlimited_decompression"
                 special_reqs = "CCR Fundamentals + 50 non-training dives in GUE CCR configuration."
@@ -437,6 +470,8 @@ for org in raw_orgs:
                 max_depth = "75m+ (245ft+)"
                 diluent = "hypoxic_trimix"
                 min_o2 = 10
+                min_age = 21
+                min_dives = 150
                 bailout_cyls = 3
                 deco_regime = "unlimited_decompression"
                 special_reqs = "CCR Technical Level 1 + 100 logged CCR hours (25 deep deco on unit)."
@@ -457,8 +492,12 @@ for org in raw_orgs:
                 bailout_cyls = 2
                 deco_regime = "unlimited_decompression"
                 quals = ["Trimix CCR decompression diving to 60m with multi-gas bailout."]
-                upstream = ["CCR Extended Range", "Tec 40 CCR"]
-                downstream = ["CCR Hypoxic Trimix", "Tec 100 CCR"]
+                if "ssi" in acronym.lower():
+                    upstream = ["CCR Extended Range"]
+                    downstream = ["CCR Hypoxic Trimix"]
+                else:
+                    upstream = ["Tec 40 CCR"]
+                    downstream = ["Tec 100 CCR"]
 
             elif "tec 100 ccr" in norm_name or "ccr hypoxic trimix" in norm_name or ("ccr" in norm_name and "hypoxic" in norm_name):
                 equiv_tier = "ccr_hypoxic"
@@ -473,7 +512,11 @@ for org in raw_orgs:
                 bailout_cyls = 3
                 deco_regime = "unlimited_decompression"
                 quals = ["Deep hypoxic mixed gas CCR exploration diving to 100m+."]
-                upstream = ["Tec 60 CCR", "CCR Technical Extended Range"]
+                if "ssi" in acronym.lower():
+                    upstream = ["CCR Technical Extended Range"]
+                else:
+                    upstream = ["Tec 60 CCR"]
+                downstream = []
 
             elif "ccr extended range" in norm_name or "helitrox" in norm_name or "deco" in norm_name:
                 equiv_tier = "ccr_helitrox_deco"
@@ -488,14 +531,23 @@ for org in raw_orgs:
                 min_ccr_hours = 30
                 bailout_cyls = 1
                 quals = ["Staged decompression CCR diving to 45m with Helitrox/Trimix diluent."]
-                upstream = ["CCR Diving", "CCR Air Diluent"]
-                downstream = ["CCR Technical Extended Range", "Mixed Gas CCR Diver"]
+                if "ssi" in acronym.lower():
+                    upstream = ["CCR Diving", "Deep Diving"]
+                    downstream = ["CCR Technical Extended Range"]
+                else:
+                    upstream = ["CCR Diving", "CCR Air Diluent"]
+                    downstream = ["CCR Technical Extended Range", "Mixed Gas CCR Diver"]
 
             else:
                 equiv_tier = "ccr_air_diluent"
                 progression_order = 100
                 depth_m = 30
                 max_depth = "30m (100ft)"
+                diluent = "air"
+                min_age = 18
+                min_dives = 20
+                bailout_cyls = 1
+                quals = ["Closed-circuit rebreather diving to 30m on certified unit."]
 
         # ==========================================
         # 2. OVERHEAD CAVE, CAVERN, MINE & WRECK TRACK
@@ -511,7 +563,12 @@ for org in raw_orgs:
                 min_dives = 25
                 dive_center_notes = "Conducted strictly within daylight zone (within 60m of surface entrance). Focus on frog kicks, guideline reel handling, and Rule of Sixths."
                 quals = ["Daylight zone cavern diving under continuous guideline."]
-                upstream = ["Advanced Open Water Diver"]
+                if "padi" in acronym.lower():
+                    upstream = ["Advanced Open Water Diver (AOWD)"]
+                elif "ssi" in acronym.lower():
+                    upstream = ["Open Water Diver (OWD)"]
+                else:
+                    upstream = ["Advanced Open Water Diver"]
                 downstream = ["Intro to Cave Diver", "Cave Diving"]
 
             elif "limited mine" in norm_name or "xr wreck" in norm_name:
@@ -534,7 +591,10 @@ for org in raw_orgs:
                 min_age = 18
                 min_dives = 75
                 deco_regime = "unlimited_decompression"
-                upstream = ["Limited Mine Diving" if "mine" in norm_name else "XR Wreck Diving"]
+                if "ssi" in acronym.lower():
+                    upstream = ["XR Wreck Diving", "Extended Range (XR)"]
+                else:
+                    upstream = ["Limited Mine Diving" if "mine" in norm_name else "XR Wreck Diving"]
 
             elif "cave sidemount" in norm_name:
                 overhead = "cave"
@@ -568,8 +628,21 @@ for org in raw_orgs:
                 rigs = ["twinset", "sidemount"]
                 dive_center_notes = "Beyond daylight zone along a single continuous guideline without jumps, gaps, or traverses. Rule of Thirds gas management. No decompression."
                 quals = ["Single line cave penetration without jumps or decompression."]
-                upstream = ["Cavern Diver"]
-                downstream = ["Full Cave Diver"]
+                if "gue" in acronym.lower():
+                    upstream = ["Fundamentals (Tec Pass)"]
+                    downstream = ["Cave Diver 2"]
+                elif "ssi" in acronym.lower():
+                    upstream = ["Cavern Diving", "XR Foundations"]
+                    downstream = ["Full Cave Diving"]
+                elif "raid" in acronym.lower():
+                    upstream = ["Explorer 30"]
+                    downstream = []
+                elif "cmas" in acronym.lower():
+                    upstream = ["Two Star Diver (**)"]
+                    downstream = []
+                else:
+                    upstream = ["Cavern Diver"]
+                    downstream = ["Full Cave Diver"]
 
             else:
                 overhead = "cave"
@@ -583,7 +656,18 @@ for org in raw_orgs:
                 deco_regime = "unlimited_decompression"
                 dive_center_notes = "Full complex cave navigation: jumps, gaps, traverses, circuits, and planned decompression. Strict team protocol."
                 quals = ["Unrestricted full cave navigation, stage cylinder penetration, and decompression."]
-                upstream = ["Cave Diving", "Intro to Cave Diver"]
+                if "gue" in acronym.lower():
+                    if "cave diver 3" in norm_name:
+                        upstream = ["Cave Diver 2"]
+                        downstream = []
+                    else:
+                        upstream = ["Cave Diver 1"]
+                        downstream = ["Cave Diver 3"]
+                elif "ssi" in acronym.lower():
+                    upstream = ["Cave Diving"]
+                    downstream = []
+                else:
+                    upstream = ["Cave Diving", "Intro to Cave Diver"]
 
         # ==========================================
         # 3. PROFESSIONAL LEADERSHIP TRACK
@@ -599,7 +683,10 @@ for org in raw_orgs:
                 min_age = 18
                 min_dives = 40
                 quals = ["Guide certified divers on recreational dives."]
-                upstream = ["Rescue Diver", "Diver Stress & Rescue"]
+                if "ssi" in acronym.lower():
+                    upstream = ["Diver Stress & Rescue"]
+                else:
+                    upstream = ["Rescue Diver", "Diver Stress & Rescue"]
                 downstream = ["Divemaster"]
 
             elif "divemaster instructor" in norm_name:
@@ -620,7 +707,34 @@ for org in raw_orgs:
                 upstream = ["Divemaster Instructor", "Master Scuba Diver Trainer (MSDT)"]
                 downstream = ["Instructor Trainer"]
 
-            elif "divemaster" in norm_name or "dive leader" in norm_name or "three star diver (***)" in norm_name:
+            elif "four star diver" in norm_name:
+                equiv_tier = "master_instructor"
+                progression_order = 600
+                min_age = 21
+                min_dives = 100
+                quals = ["Senior CMAS diver leadership and expedition organizer."]
+                upstream = ["Three Star Diver (***)"]
+                downstream = []
+
+            elif "advanced diver" in norm_name and "bsac" in acronym.lower():
+                equiv_tier = "dive_leader"
+                progression_order = 600
+                min_age = 18
+                min_dives = 100
+                quals = ["Plan and lead club expeditions and advanced dives in diverse conditions."]
+                upstream = ["Dive Leader"]
+                downstream = ["First Class Diver"]
+
+            elif "first class diver" in norm_name and "bsac" in acronym.lower():
+                equiv_tier = "instructor_trainer_specialist"
+                progression_order = 700
+                min_age = 21
+                min_dives = 200
+                quals = ["Highest BSAC diver distinction: exceptional leadership, project management, and seamanship."]
+                upstream = ["Advanced Diver"]
+                downstream = []
+
+            elif "divemaster" in norm_name or "dive leader" in norm_name or "three star diver" in norm_name:
                 equiv_tier = "dive_leader"
                 iso = "ISO 24801-3"
                 progression_order = 500
@@ -632,7 +746,18 @@ for org in raw_orgs:
                     "Assist instructors during training courses.",
                     "Conduct refresher programs independently."
                 ]
-                upstream = ["Rescue Diver", "Diver Stress & Rescue"]
+                if "padi" in acronym.lower():
+                    upstream = ["Rescue Diver"]
+                elif "ssi" in acronym.lower():
+                    upstream = ["Dive Guide"]
+                elif "cmas" in acronym.lower():
+                    upstream = ["Two Star Diver (**)"]
+                elif "bsac" in acronym.lower():
+                    upstream = ["Sports Diver"]
+                elif "naui" in acronym.lower():
+                    upstream = ["Rescue Scuba Diver"]
+                else:
+                    upstream = ["Rescue Diver", "Diver Stress & Rescue"]
                 downstream = ["Assistant Instructor"]
 
             elif "assistant instructor" in norm_name:
@@ -757,7 +882,7 @@ for org in raw_orgs:
             upstream = ["Open Water Diver"]
             downstream = ["Advanced Open Water Diver", "Deep Diver", "Wreck Diver", "Search and Recovery Diver"]
 
-        elif any(k in norm_name for k in ["advanced open water", "advanced adventurer", "sports diver", "two star diver (**)", "explorer 30", "recreational 2", "recreational diver 2"]):
+        elif any(k in norm_name for k in ["advanced open water", "advanced adventurer", "sports diver", "two star diver (**)", "explorer 30", "recreational 2", "recreational diver 2", "advanced scuba diver", "advanced adventure diver"]):
             category = "Recreational Track"
             equiv_tier = "advanced_recreational"
             progression_order = 200
@@ -771,10 +896,29 @@ for org in raw_orgs:
                 "Navigate underwater using compass and natural landmarks.",
                 "Participate in night, drift, and boat diving activities."
             ]
-            upstream = ["Open Water Diver", "Adventure Diver", "Recreational Diver 1 (Open Water)"]
+            if "padi" in acronym.lower():
+                upstream = ["Open Water Diver (OWD)"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Open Water Diver (OWD)"]
+            elif "naui" in acronym.lower():
+                upstream = ["Scuba Diver"]
+            elif "sdi" in acronym.lower():
+                upstream = ["Open Water Scuba Diver"]
+            elif "bsac" in acronym.lower():
+                upstream = ["Ocean Diver"]
+            elif "cmas" in acronym.lower():
+                upstream = ["One Star Diver (*)"]
+            elif "raid" in acronym.lower():
+                upstream = ["Open Water 20"]
+            elif "iantd" in acronym.lower():
+                upstream = ["Open Water"]
+            elif "gue" in acronym.lower():
+                upstream = ["Recreational 1"]
+            else:
+                upstream = ["Open Water Diver"]
             downstream = ["Rescue Diver", "Deep Diver", "Diver Stress & Rescue", "Tec 40", "XR Nitrox"]
 
-        elif any(k in norm_name for k in ["open water diver", "ocean diver", "one star diver (*)", "open water 20", "recreational 1", "recreational diver 1", "open water sport diver (l1)"]):
+        elif any(k in norm_name for k in ["open water diver", "ocean diver", "one star diver (*)", "open water 20", "recreational 1", "recreational diver 1", "open water sport diver (l1)", "open water scuba diver"]) or norm_name == "open water":
             category = "Recreational Track"
             equiv_tier = "entry_recreational"
             progression_order = 100
@@ -806,7 +950,20 @@ for org in raw_orgs:
                 "Perform in-water diver rescues, search patterns, and surface resuscitation.",
                 "Administer emergency oxygen to an injured diver."
             ]
-            upstream = ["Advanced Open Water Diver"]
+            if "padi" in acronym.lower():
+                upstream = ["Advanced Open Water Diver (AOWD)"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Open Water Diver (OWD)", "Advanced Adventurer"]
+            elif "naui" in acronym.lower():
+                upstream = ["Advanced Scuba Diver"]
+            elif "sdi" in acronym.lower():
+                upstream = ["Advanced Adventure Diver"]
+            elif "cmas" in acronym.lower():
+                upstream = ["Two Star Diver (**)"]
+            elif "gue" in acronym.lower():
+                upstream = ["Recreational 1"]
+            else:
+                upstream = ["Advanced Open Water Diver"]
             downstream = ["Master Scuba Diver", "Divemaster", "Dive Guide"]
 
         elif "recreational 3" in norm_name or "recreational diver 3" in norm_name:
@@ -934,6 +1091,8 @@ for org in raw_orgs:
             category = c.get("category") or "Technical Track (Tecrec)"
             equiv_tier = "technical_foundation"
             progression_order = 250
+            min_age = 18
+            min_dives = 30
             depth_m = 40
             max_depth = "Varies by qualification"
             rigs = ["sidemount"]
@@ -944,9 +1103,120 @@ for org in raw_orgs:
             category = "Specialties"
             equiv_tier = "specialty"
             progression_order = 150
+            min_age = 18
             depth_m = 0
             max_depth = "N/A (Surface)"
             upstream = ["Enriched Air Diver (Nitrox)"]
+
+        elif "extended range diver" in norm_name or "erd" in norm_name:
+            category = "Technical Track"
+            equiv_tier = "extended_range_deco"
+            progression_order = 400
+            min_age = 18
+            min_dives = 100
+            depth_m = 55
+            max_depth = "55m (180ft)"
+            deco_regime = "unlimited_decompression"
+            bottom_gas = "air_or_trimix"
+            max_o2 = 100
+            max_stages = 2
+            rigs = ["twinset", "sidemount"]
+            quals = [
+                "Conduct staged decompression dives to 55m using air or trimix.",
+                "Deploy multiple decompression stages with up to 100% Oxygen."
+            ]
+            if "tdi" in acronym.lower():
+                upstream = ["Decompression Procedures Diver", "Advanced Nitrox Diver"]
+            elif "andi" in acronym.lower():
+                upstream = ["Technical Tri-Mix Diver (TTM) (L3)"]
+            else:
+                upstream = ["Tec 45", "Decompression Procedures Diver"]
+            downstream = ["Trimix Diver", "Advanced Trimix Diver"]
+
+        elif "technical diver" in norm_name and "gue" not in acronym.lower() and "3" not in norm_name and "2" not in norm_name and "1" not in norm_name:
+            category = "Technical Track"
+            equiv_tier = "technical_decompression"
+            progression_order = 400
+            min_age = 18
+            min_dives = 50
+            depth_m = 54
+            max_depth = "54m (180ft)"
+            deco_regime = "unlimited_decompression"
+            bottom_gas = "air_or_trimix"
+            max_stages = 2
+            rigs = ["twinset", "sidemount"]
+            quals = ["Conduct deep technical staged decompression dives to 54m."]
+            if "iantd" in acronym.lower():
+                upstream = ["Deep DECO Diver", "Advanced Nitrox"]
+                downstream = ["Normoxic Trimix", "Trimix Diver"]
+            else:
+                upstream = ["Decompression Procedures Diver"]
+                downstream = ["Trimix Diver"]
+
+        elif "deep deco" in norm_name or "safeair diver" in norm_name:
+            category = "Technical Track"
+            equiv_tier = "entry_technical_nitrox"
+            progression_order = 300
+            min_age = 18
+            min_dives = 30
+            depth_m = 40
+            max_depth = "40m (130ft)"
+            deco_regime = "limited_decompression"
+            max_deco_min = 15
+            max_stages = 1
+            rigs = ["twinset", "sidemount"]
+            quals = ["Limited staged decompression to 40m with technical nitrox stage."]
+            if "iantd" in acronym.lower():
+                upstream = ["Deep Diver", "Advanced Nitrox"]
+                downstream = ["Technical Diver"]
+            elif "andi" in acronym.lower():
+                upstream = ["Complete SafeAir User (CSU) (L2)"]
+                downstream = ["Technical Tri-Mix Diver (TTM) (L3)"]
+            else:
+                upstream = ["Deep Diver", "Advanced Nitrox Diver"]
+                downstream = ["Extended Range Diver"]
+
+        elif "technical tri-mix" in norm_name or "ttm" in norm_name:
+            category = "Technical Track"
+            equiv_tier = "normoxic_trimix"
+            progression_order = 400
+            min_age = 18
+            min_dives = 50
+            depth_m = 50
+            max_depth = "50m"
+            deco_regime = "unlimited_decompression"
+            bottom_gas = "normoxic_trimix"
+            upstream = ["Technical SafeAir Diver (TSD) (L3)"]
+            downstream = ["Extended Range Diver (ERD) (L4)"]
+
+        elif "technical sidemount" in norm_name and "tdi" in acronym.lower():
+            category = "Technical Track"
+            equiv_tier = "technical_foundation"
+            progression_order = 250
+            min_age = 18
+            min_dives = 30
+            depth_m = 40
+            max_depth = "40m"
+            rigs = ["sidemount"]
+            upstream = ["Intro to Tech", "Advanced Nitrox Diver"]
+            downstream = ["Decompression Procedures Diver"]
+
+        elif "advanced wreck" in norm_name:
+            category = "Technical Track"
+            equiv_tier = "full_cave"
+            progression_order = 350
+            min_age = 18
+            min_dives = 50
+            depth_m = 40
+            max_depth = "40m"
+            overhead = "wreck_penetration"
+            deco_regime = "unlimited_decompression"
+            if "tdi" in acronym.lower():
+                upstream = ["Advanced Nitrox Diver", "Decompression Procedures Diver"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Advanced Adventurer"]
+            else:
+                upstream = ["Advanced Open Water Diver"]
 
         elif "tec 40" in norm_name or "xr nitrox" in norm_name or "deco 40" in norm_name:
             category = c.get("category") or "Technical Track (Tecrec)"
@@ -967,8 +1237,18 @@ for org in raw_orgs:
                 "Use a single decompression gas up to 50% Enriched Air Nitrox for accelerated safety decompression.",
                 "Operate technical dive equipment (manifolded doubles or sidemount with SPG redundancy)."
             ]
-            upstream = ["Advanced Open Water Diver", "Enriched Air Diver (Nitrox)", "Deep Diver"]
-            downstream = ["Tec 45", "Extended Range (XR)", "Decompression Procedures Diver"]
+            if "padi" in acronym.lower():
+                upstream = ["Advanced Open Water Diver (AOWD)", "Enriched Air Diver (Nitrox)", "Deep Diver", "Rescue Diver"]
+                downstream = ["Tec 45"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Deep Diving", "Enriched Air Nitrox"]
+                downstream = ["Extended Range (XR)"]
+            elif "raid" in acronym.lower():
+                upstream = ["Explorer 30", "Deep 40"]
+                downstream = ["Deco 50"]
+            else:
+                upstream = ["Advanced Open Water Diver", "Enriched Air Diver (Nitrox)", "Deep Diver"]
+                downstream = ["Tec 45", "Extended Range (XR)", "Decompression Procedures Diver"]
 
         elif "tec 45" in norm_name or "decompression procedures" in norm_name:
             category = c.get("category") or "Technical Track (Tecrec)"
@@ -989,8 +1269,15 @@ for org in raw_orgs:
                 "Deploy a single decompression stage cylinder filled with up to 100% Oxygen.",
                 "Execute gas switching procedures and manage emergency stage failures."
             ]
-            upstream = ["Tec 40", "Advanced Nitrox Diver"]
-            downstream = ["Tec 50", "Extended Range (XR)"]
+            if "padi" in acronym.lower():
+                upstream = ["Tec 40", "Rescue Diver"]
+                downstream = ["Tec 50"]
+            elif "tdi" in acronym.lower():
+                upstream = ["Advanced Nitrox Diver"]
+                downstream = ["Extended Range Diver", "Trimix Diver"]
+            else:
+                upstream = ["Tec 40", "Advanced Nitrox Diver"]
+                downstream = ["Tec 50", "Extended Range (XR)"]
 
         elif "tec 50" in norm_name or norm_name == "extended range (xr)" or norm_name == "extended range" or "technical diver 1" in norm_name or "deco 50" in norm_name:
             category = c.get("category") or "Technical Track (Tecrec)"
@@ -1014,8 +1301,21 @@ for org in raw_orgs:
                 "Use helium mixtures (Trimix/Triox) or air/nitrox to manage equivalent narcotic depth.",
                 "Execute full team bailouts, manifold isolations, and lost deco gas protocols."
             ]
-            upstream = ["Tec 45", "Decompression Procedures Diver"]
-            downstream = ["Tec Trimix 65", "Technical Extended Range", "Trimix Diver"]
+            if "gue" in acronym.lower():
+                upstream = ["Fundamentals (Tec Pass)", "Rescue Primer"]
+                downstream = ["Tech 60", "Technical Diver 2"]
+            elif "padi" in acronym.lower():
+                upstream = ["Tec 45", "Rescue Diver"]
+                downstream = ["Tec Trimix 65"]
+            elif "ssi" in acronym.lower():
+                upstream = ["XR Nitrox", "Deep Diving"]
+                downstream = ["Technical Extended Range"]
+            elif "raid" in acronym.lower():
+                upstream = ["Deco 40"]
+                downstream = []
+            else:
+                upstream = ["Tec 45", "Decompression Procedures Diver"]
+                downstream = ["Tec Trimix 65", "Technical Extended Range", "Trimix Diver"]
 
         elif "tech 60" in norm_name or "technical extended range" in norm_name or "tec trimix 65" in norm_name or "tec 65" in norm_name or "normoxic trimix" in norm_name or norm_name == "trimix diver":
             category = c.get("category") or "Technical Track (Tecrec)"
@@ -1038,8 +1338,24 @@ for org in raw_orgs:
                 "Breathe normoxic trimix (minimum 18% Oxygen) to eliminate nitrogen narcosis at depth.",
                 "Manage multiple stage cylinders (bottom stage, travel gas, oxygen deco stage)."
             ]
-            upstream = ["Technical Diver 1" if "gue" in acronym.lower() else "Tec 50", "Extended Range (XR)"]
-            downstream = ["Technical Diver 2" if "gue" in acronym.lower() else "Tec Trimix Diver", "Hypoxic Trimix"]
+            if "gue" in acronym.lower():
+                upstream = ["Technical Diver 1"]
+                downstream = ["Technical Diver 2"]
+            elif "padi" in acronym.lower():
+                upstream = ["Tec 50", "Rescue Diver"]
+                downstream = ["Tec Trimix Diver"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Extended Range (XR)"]
+                downstream = ["Hypoxic Trimix"]
+            elif "tdi" in acronym.lower():
+                upstream = ["Decompression Procedures Diver", "Advanced Nitrox Diver"]
+                downstream = ["Advanced Trimix Diver"]
+            elif "iantd" in acronym.lower():
+                upstream = ["Technical Diver"]
+                downstream = ["Trimix Diver"]
+            else:
+                upstream = ["Technical Diver 1" if "gue" in acronym.lower() else "Tec 50", "Extended Range (XR)"]
+                downstream = ["Technical Diver 2" if "gue" in acronym.lower() else "Tec Trimix Diver", "Hypoxic Trimix"]
 
         elif any(k in norm_name for k in ["hypoxic", "tec trimix diver", "technical diver 2", "advanced trimix", "tri-mix exploration"]):
             category = c.get("category") or "Technical Track (Tecrec)"
@@ -1062,7 +1378,23 @@ for org in raw_orgs:
                 "Deploy and manage hypoxic gas mixtures (<18% Oxygen) requiring travel gases.",
                 "Coordinate surface support teams, habitat decompressions, and deep multi-gas schedules."
             ]
-            upstream = ["Tec Trimix 65", "Technical Extended Range", "Normoxic Trimix"]
+            if "gue" in acronym.lower():
+                upstream = ["Technical Diver 1"]
+                downstream = ["Technical Diver 3"]
+            elif "padi" in acronym.lower():
+                upstream = ["Tec Trimix 65", "Rescue Diver"]
+                downstream = []
+            elif "ssi" in acronym.lower():
+                upstream = ["Technical Extended Range"]
+                downstream = []
+            elif "tdi" in acronym.lower():
+                upstream = ["Trimix Diver"]
+                downstream = []
+            elif "iantd" in acronym.lower():
+                upstream = ["Normoxic Trimix"]
+                downstream = []
+            else:
+                upstream = ["Tec Trimix 65", "Technical Extended Range", "Normoxic Trimix"]
 
         elif "technical diver 3" in norm_name:
             category = c.get("category") or "Technical Track"
@@ -1078,7 +1410,7 @@ for org in raw_orgs:
         elif "enriched air" in norm_name or "nitrox" in norm_name or "safeair" in norm_name:
             category = "Specialties"
             equiv_tier = "nitrox_specialty"
-            progression_order = 1
+            progression_order = 110
             iso = "ISO 11107"
             min_age = 12
             min_dives = 0
@@ -1091,12 +1423,19 @@ for org in raw_orgs:
                 "Analyze cylinder oxygen percentage and set dive computer Maximum Operating Depth (MOD).",
                 "Extend allowable no-decompression bottom time safely."
             ]
-            upstream = ["Open Water Diver"]
+            if "padi" in acronym.lower():
+                upstream = ["Open Water Diver (OWD)"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Open Water Diver (OWD)"]
+            elif "raid" in acronym.lower():
+                upstream = ["Open Water 20"]
+            else:
+                upstream = ["Open Water Diver"]
 
         elif "deep" in norm_name:
             category = "Specialties"
             equiv_tier = "deep_specialty"
-            progression_order = 2
+            progression_order = 220
             min_age = 15
             min_dives = 10
             depth_m = 40
@@ -1105,7 +1444,20 @@ for org in raw_orgs:
                 "Plan and conduct recreational no-decompression dives to the absolute limit of 40m.",
                 "Manage nitrogen narcosis, rapid gas consumption, and emergency pony bottles."
             ]
-            upstream = ["Advanced Open Water Diver"]
+            if "padi" in acronym.lower():
+                upstream = ["Advanced Open Water Diver (AOWD)"]
+            elif "ssi" in acronym.lower():
+                upstream = ["Advanced Adventurer"]
+            elif "naui" in acronym.lower():
+                upstream = ["Advanced Scuba Diver"]
+            elif "sdi" in acronym.lower():
+                upstream = ["Advanced Adventure Diver"]
+            elif "raid" in acronym.lower():
+                upstream = ["Explorer 30"]
+            elif "iantd" in acronym.lower():
+                upstream = ["Advanced Open Water"]
+            else:
+                upstream = ["Advanced Open Water Diver"]
 
         elif "solo" in norm_name or "self-reliant" in norm_name:
             category = "Specialties"

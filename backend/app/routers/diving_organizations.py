@@ -537,13 +537,67 @@ async def get_nearby_certifications(
     if not cert:
         raise HTTPException(status_code=404, detail="Certification level not found")
 
+    # Filter precursors to only immediate predecessors
+    raw_precursors = cert.prerequisite_courses
+    if len(raw_precursors) > 1:
+        prec_map = {p.id: p for p in raw_precursors}
+        redundant_precursors = set()
+        for p1_id in prec_map:
+            for p2_id, p2 in prec_map.items():
+                if p1_id != p2_id:
+                    stack = [anc.id for anc in p2.prerequisite_courses]
+                    seen = set(stack)
+                    while stack:
+                        curr = stack.pop()
+                        if curr == p1_id:
+                            redundant_precursors.add(p1_id)
+                            break
+                        c_obj = db.get(CertificationLevel, curr)
+                        if c_obj:
+                            for parent in c_obj.prerequisite_courses:
+                                if parent.id not in seen:
+                                    seen.add(parent.id)
+                                    stack.append(parent.id)
+                    if p1_id in redundant_precursors:
+                        break
+        immediate_precursors = [
+            p for p in raw_precursors if p.id not in redundant_precursors
+        ]
+    else:
+        immediate_precursors = raw_precursors
+
+    # Filter unlocked to only immediate successors
+    raw_unlocked = cert.unlocked_courses
+    if len(raw_unlocked) > 1:
+        unlocked_map = {u.id: u for u in raw_unlocked}
+        redundant_unlocked = set()
+        for u1_id in unlocked_map:
+            for u2_id, u2 in unlocked_map.items():
+                if u1_id != u2_id:
+                    stack = [desc.id for desc in u2.unlocked_courses]
+                    seen = set(stack)
+                    while stack:
+                        curr = stack.pop()
+                        if curr == u1_id:
+                            redundant_unlocked.add(u1_id)
+                            break
+                        c_obj = db.get(CertificationLevel, curr)
+                        if c_obj:
+                            for child in c_obj.unlocked_courses:
+                                if child.id not in seen:
+                                    seen.add(child.id)
+                                    stack.append(child.id)
+                    if u1_id in redundant_unlocked:
+                        break
+        immediate_unlocked = [u for u in raw_unlocked if u.id not in redundant_unlocked]
+    else:
+        immediate_unlocked = raw_unlocked
+
     precursors = [
-        CertificationLevelSummary.model_validate(p) for p in cert.prerequisite_courses
+        CertificationLevelSummary.model_validate(p) for p in immediate_precursors
     ]
 
-    unlocked = [
-        CertificationLevelSummary.model_validate(u) for u in cert.unlocked_courses
-    ]
+    unlocked = [CertificationLevelSummary.model_validate(u) for u in immediate_unlocked]
 
     return NearbyCertificationsResponse(
         precursors=precursors,
