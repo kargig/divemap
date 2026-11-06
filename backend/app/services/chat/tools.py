@@ -125,26 +125,71 @@ class CalculateDivingPhysicsTool(BaseModel):
 
 
 class CompareCertificationsTool(BaseModel):
-    """Compare the technical specifications, depths, and prerequisites of two or more diving certifications."""
+    """Compare technical specifications, depth limits, decompression regimes, gases, and prerequisites of 2 to 4 diving certifications."""
 
     courses_to_compare: list[str] = Field(
         ...,
-        description="The names of the courses to compare (e.g. ['Tec 45', 'XR Extended Range'])",
+        description="List of 2 to 4 course names or identifiers to compare (e.g., ['PADI Tec 40', 'SSI Extended Range Nitrox']).",
     )
 
 
-class GetCertificationPathTool(BaseModel):
-    """Get the prerequisites or the next steps for a specific certification, or view an agency's entire career path."""
+class GetCertificationProgressionTool(BaseModel):
+    """Explore scuba diving certification progression, prerequisites, unlocked next steps, and roadmaps.
+    Can resolve from the logged-in user's profile certifications or a named current certification."""
 
-    course_name: str | None = Field(
+    current_course_name: str | None = Field(
         None,
-        description="The specific course the user is asking about (e.g., 'Rescue Diver')",
+        description="Current certification held (e.g., 'Open Water Diver', 'Rescue Diver'). If omitted, uses the logged-in user's active certifications.",
+    )
+    target_course_name: str | None = Field(
+        None,
+        description="Target aspirational course (e.g., 'Tec 45', 'Full Cave', 'Divemaster') to find the full prerequisite path for.",
     )
     organization: str | None = Field(
-        None, description="The agency (e.g., 'PADI', 'SSI')"
+        None,
+        description="Filter to a specific agency (e.g., 'PADI', 'SSI', 'TDI', 'GUE').",
     )
-    path_direction: str | None = Field(
-        "full", description="'prerequisites', 'next_steps', or 'full'"
+    include_cross_agency: bool = Field(
+        True,
+        description="Whether to suggest equivalent courses in other agencies. Set to False if user asks only for their current/specified agency.",
+    )
+
+
+class FindCertificationsForDiveTool(BaseModel):
+    """Find the diving certifications required or qualified to perform a dive with specific operational constraints (depth, decompression, gas, apparatus, environment), or for a specific named dive site in Divemap.
+    Surfaces the minimum qualifying certification, checks user eligibility if logged in, and notes modular alternatives when applicable."""
+
+    dive_site_name: str | None = Field(
+        None,
+        description="Name or partial name of a specific dive site in Divemap (e.g. 'Zenobia Wreck', 'HMHS Britannic', 'Elephant Cave'). When provided, automatically resolves depth, difficulty, and environmental constraints.",
+    )
+    target_depth_meters: float | None = Field(
+        None,
+        description="Target maximum depth of the dive in meters (e.g., 18, 30, 42, 60). Optional if dive_site_name is provided.",
+    )
+    requires_decompression: bool = Field(
+        False,
+        description="Whether the dive requires planned stage decompression stops (beyond standard safety stops).",
+    )
+    planned_deco_minutes: int | None = Field(
+        None,
+        description="Planned total decompression stop runtime in minutes (e.g., 10, 15, 25).",
+    )
+    gas_type: str | None = Field(
+        None,
+        description="Breathing gas planned: 'air', 'nitrox', 'trimix', 'helitrox', or 'oxygen'.",
+    )
+    apparatus_type: str | None = Field(
+        "open_circuit",
+        description="Diving apparatus: 'open_circuit', 'closed_circuit_rebreather', or 'semi_closed'.",
+    )
+    overhead_environment: str | None = Field(
+        None,
+        description="Overhead environment type if applicable: 'open_water', 'cavern', 'cave', or 'wreck_penetration'.",
+    )
+    organization: str | None = Field(
+        None,
+        description="Optional agency filter (e.g., 'PADI', 'SSI', 'TDI', 'GUE').",
     )
 
 
@@ -266,9 +311,17 @@ CHAT_TOOLS = [
     {
         "type": "function",
         "function": {
-            "name": "get_certification_path",
-            "description": GetCertificationPathTool.__doc__,
-            "parameters": GetCertificationPathTool.model_json_schema(),
+            "name": "get_certification_progression",
+            "description": GetCertificationProgressionTool.__doc__,
+            "parameters": GetCertificationProgressionTool.model_json_schema(),
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_certifications_for_dive",
+            "description": FindCertificationsForDiveTool.__doc__,
+            "parameters": FindCertificationsForDiveTool.model_json_schema(),
         },
     },
     {

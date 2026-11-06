@@ -144,6 +144,19 @@ const ChatWidget = () => {
 
   const { messages, sendMessage, isLoading, giveFeedback, clearChat } = useChat(context);
 
+  // Handle external triggers to open chat or ask questions
+  useEffect(() => {
+    const handleOpenChat = event => {
+      setIsOpen(true);
+      const prompt = event.detail?.prompt;
+      if (prompt) {
+        sendMessage(prompt);
+      }
+    };
+    window.addEventListener('divemap:open-ai-chat', handleOpenChat);
+    return () => window.removeEventListener('divemap:open-ai-chat', handleOpenChat);
+  }, [sendMessage]);
+
   const handlePointerDown = e => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     if (isOpen) return; // Disable dragging when chat is open

@@ -546,6 +546,16 @@
         "prerequisites": "CCR Technical Extended Range on unit + 100 logged dives (min 100 hours on unit)"
       },
       {
+        "name": "XR Cavern / Cave / Wreck",
+        "category": "Extended Range (Xr) / Technical",
+        "status": "superseded",
+        "superseded_by_name": "Cavern Diving",
+        "max_depth": "30m",
+        "gases": "Air / Nitrox",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Min age 18, 25 logged dives"
+      },
+      {
         "name": "Cavern Diving",
         "category": "Overhead / Cave",
         "max_depth": "40m (Daylight zone)",
@@ -572,10 +582,18 @@
       {
         "name": "Limited Mine Diving",
         "category": "Overhead / Cave",
+        "max_depth": "30m",
+        "gases": "Air / Nitrox",
+        "tanks": "Twinset or Sidemount",
+        "prerequisites": "Open Water Diver + 24 logged dives"
+      },
+      {
+        "name": "Mine Diving",
+        "category": "Overhead / Cave",
         "max_depth": "40m",
         "gases": "Air / Nitrox",
         "tanks": "Twinset or Sidemount",
-        "prerequisites": "Cavern Diving or Cave Diving + 24 logged dives"
+        "prerequisites": "Limited Mine Diving or Cavern Diving + 50 logged dives"
       },
       {
         "name": "Full Mine Diving",
@@ -583,7 +601,15 @@
         "max_depth": "40m+",
         "gases": "Air / Trimix",
         "tanks": "Twinset or Sidemount + Stages",
-        "prerequisites": "Limited Mine Diving or Cave Diving + 100 logged dives"
+        "prerequisites": "Mine Diving or Cave Diving + 75 logged dives"
+      },
+      {
+        "name": "Gas Blender (Nitrox & Trimix)",
+        "category": "Specialties",
+        "max_depth": null,
+        "gases": "Nitrox / Trimix",
+        "tanks": null,
+        "prerequisites": "Open Water Diver or 18 years old"
       },
       {
         "name": "XR Wreck Diving",

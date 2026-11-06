@@ -48,7 +48,7 @@ FastAPI application handling business logic, API, and database.
 - `services/`: Specialized business logic:
   - `email_service.py` & `ses_service.py`: SES-based email handling and verification.
   - `r2_storage_service.py`: Cloudflare R2 (S3-compatible) file storage.
-  - `chat/`: Specialized logic for message handling and encryption.
+  - `chat/`: AI Assistant and live chat orchestration, function calling tools, context enrichment, and specialized executors (certifications, discovery, calculators, reviews).
   - `notification_service.py`: Dispatching Web Push and Email notifications.
   - `openai_service.py`: Integration with OpenAI for newsletter extraction and AI features.
   - `dive_profile_parser.py`: Complex parsing of dive computer log files.

@@ -3504,6 +3504,59 @@
         "downstream_unlocked_names": []
       },
       {
+        "name": "XR Cavern / Cave / Wreck",
+        "slug": "xr-cavern-cave-wreck",
+        "category": "Extended Range (Xr) / Technical",
+        "status": "superseded",
+        "version_year": 2024,
+        "progression_order": 100,
+        "superseded_by_name": "Cavern Diving",
+        "apparatus_type": "open_circuit",
+        "is_unit_specific": false,
+        "diluent_type": null,
+        "overhead_environment": "cavern",
+        "max_depth": "40m",
+        "max_depth_meters": 40,
+        "depth_conditions": null,
+        "deco_regime": "no_decompression",
+        "max_deco_time_minutes": null,
+        "deco_time_limit": "No decompression",
+        "bottom_gas_type": "air",
+        "gases": "Air / Nitrox",
+        "max_oxygen_percent": 21,
+        "min_oxygen_percent": 21,
+        "max_deco_stages": 0,
+        "bailout_cylinders": 0,
+        "tanks": "Twinset or Sidemount",
+        "allowed_configurations": [
+          "single_cylinder"
+        ],
+        "mandatory_rig": null,
+        "min_age": 18,
+        "min_logged_dives": 25,
+        "min_ccr_hours": 0,
+        "special_entry_requirements": null,
+        "unsupervised_buddy_diving": true,
+        "prerequisites": "Min age 18, 25 logged dives",
+        "dive_center_notes": "Conducted strictly within daylight zone (within 60m of surface entrance). Focus on frog kicks, guideline reel handling, and Rule of Sixths.",
+        "course_duration": "2 Days",
+        "min_training_dives": 4,
+        "classroom_hours": 8,
+        "course_summary": "Daylight zone overhead environment diving within 60m of surface entrance. Covers guideline reel deployment, frog kicks to prevent silt-outs, gas management (Rule of Sixths), and emergency light-failure drills.",
+        "qualifications_summary": [
+          "Daylight zone cavern diving under continuous guideline."
+        ],
+        "iso_standard": null,
+        "equivalency_tier": "cavern",
+        "upstream_prerequisite_names": [
+          "Open Water Diver (OWD)"
+        ],
+        "downstream_unlocked_names": [
+          "Intro to Cave Diver",
+          "Cave Diving"
+        ]
+      },
+      {
         "name": "Cavern Diving",
         "slug": "cavern-diving",
         "category": "Overhead / Cave",
@@ -3695,7 +3748,7 @@
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Cavern Diving or Cave Diving + 24 logged dives",
+        "prerequisites": "Open Water Diver + 24 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
@@ -3707,6 +3760,60 @@
         "upstream_prerequisite_names": [
           "Advanced Open Water Diver",
           "Advanced Adventurer"
+        ],
+        "downstream_unlocked_names": [
+          "Mine Diving"
+        ]
+      },
+      {
+        "name": "Mine Diving",
+        "slug": "mine-diving",
+        "category": "Overhead / Cave",
+        "status": "active",
+        "version_year": 2024,
+        "progression_order": 220,
+        "superseded_by_name": null,
+        "apparatus_type": "open_circuit",
+        "is_unit_specific": false,
+        "diluent_type": null,
+        "overhead_environment": "mine",
+        "max_depth": "40m",
+        "max_depth_meters": 40,
+        "depth_conditions": null,
+        "deco_regime": "no_decompression",
+        "max_deco_time_minutes": null,
+        "deco_time_limit": "No decompression",
+        "bottom_gas_type": "air",
+        "gases": "Air / Nitrox",
+        "max_oxygen_percent": 21,
+        "min_oxygen_percent": 21,
+        "max_deco_stages": 0,
+        "bailout_cylinders": 0,
+        "tanks": "Twinset or Sidemount",
+        "allowed_configurations": [
+          "twinset",
+          "sidemount"
+        ],
+        "mandatory_rig": null,
+        "min_age": 18,
+        "min_logged_dives": 50,
+        "min_ccr_hours": 0,
+        "special_entry_requirements": null,
+        "unsupervised_buddy_diving": true,
+        "prerequisites": "Limited Mine Diving or Cavern Diving + 50 logged dives",
+        "dive_center_notes": "Beyond daylight zone along a single continuous guideline in flooded mines without jumps, tees, or complex navigation. Rule of Thirds.",
+        "course_duration": "2 to 3 Days",
+        "min_training_dives": 2,
+        "classroom_hours": 6,
+        "course_summary": "Beyond daylight zone along a single continuous guideline in flooded mines without jumps, tees, or complex navigation. Rule of Thirds.",
+        "qualifications_summary": [
+          "Single line mine penetration without complex navigation."
+        ],
+        "iso_standard": null,
+        "equivalency_tier": "intro_cave",
+        "upstream_prerequisite_names": [
+          "Limited Mine Diving",
+          "Cavern Diving"
         ],
         "downstream_unlocked_names": [
           "Full Mine Diving"
@@ -3746,7 +3853,7 @@
         "min_ccr_hours": 0,
         "special_entry_requirements": null,
         "unsupervised_buddy_diving": true,
-        "prerequisites": "Limited Mine Diving or Cave Diving + 100 logged dives",
+        "prerequisites": "Mine Diving or Cave Diving + 75 logged dives",
         "dive_center_notes": null,
         "course_duration": "2 to 3 Days",
         "min_training_dives": 2,
@@ -3756,8 +3863,56 @@
         "iso_standard": null,
         "equivalency_tier": "full_cave",
         "upstream_prerequisite_names": [
-          "XR Wreck Diving",
-          "Extended Range (XR)"
+          "Mine Diving",
+          "Cave Diving"
+        ],
+        "downstream_unlocked_names": []
+      },
+      {
+        "name": "Gas Blender (Nitrox & Trimix)",
+        "slug": "gas-blender-nitrox-trimix",
+        "category": "Specialties",
+        "status": "active",
+        "version_year": 2024,
+        "progression_order": 150,
+        "superseded_by_name": null,
+        "apparatus_type": "open_circuit",
+        "is_unit_specific": false,
+        "diluent_type": null,
+        "overhead_environment": "open_water",
+        "max_depth": "N/A (Surface)",
+        "max_depth_meters": 0,
+        "depth_conditions": null,
+        "deco_regime": "no_decompression",
+        "max_deco_time_minutes": null,
+        "deco_time_limit": "No decompression",
+        "bottom_gas_type": "air",
+        "gases": "Nitrox / Trimix",
+        "max_oxygen_percent": 21,
+        "min_oxygen_percent": 21,
+        "max_deco_stages": 0,
+        "bailout_cylinders": 0,
+        "tanks": "Single cylinder",
+        "allowed_configurations": [
+          "single_cylinder"
+        ],
+        "mandatory_rig": null,
+        "min_age": 18,
+        "min_logged_dives": 0,
+        "min_ccr_hours": 0,
+        "special_entry_requirements": null,
+        "unsupervised_buddy_diving": true,
+        "prerequisites": "Open Water Diver or 18 years old",
+        "dive_center_notes": null,
+        "course_duration": "1 Day (or Half Day)",
+        "min_training_dives": 2,
+        "classroom_hours": 4,
+        "course_summary": "The world's most popular scuba specialty. Teaches analyzing cylinder oxygen percentages, setting dive computer MODs, managing oxygen exposure, and extending no-decompression bottom limits.",
+        "qualifications_summary": [],
+        "iso_standard": null,
+        "equivalency_tier": "specialty",
+        "upstream_prerequisite_names": [
+          "Enriched Air Diver (Nitrox)"
         ],
         "downstream_unlocked_names": []
       },

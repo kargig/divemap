@@ -326,24 +326,41 @@ def execute_other_intents(
             if org not in org_certs:
                 org_certs[org] = []
 
+            cert_slug = cert.slug or quote(cert.name)
+            org_slug = cert.organization_slug or (
+                cert.diving_organization.acronym.lower()
+                if cert.diving_organization and cert.diving_organization.acronym
+                else "organizations"
+            )
             cert_info = {
                 "name": cert.name,
                 "category": cert.category,
                 "max_depth": cert.max_depth,
                 "prerequisites": cert.prerequisites,
                 "order_hint": 0,
-                "route_path": f"/resources/diving-organizations?org={quote(cert.diving_organization.acronym or cert.diving_organization.name)}&course={quote(cert.name)}",
+                "route_path": f"/resources/diving-organizations/{org_slug}/certifications/{cert_slug}",
             }
             org_certs[org].append(cert_info)
 
         for org, cert_list in org_certs.items():
-            org_acronym = next(
+            matching_cert = next(
                 (
-                    c.diving_organization.acronym
+                    c
                     for c in certs
-                    if c.diving_organization.name == org
+                    if c.diving_organization and c.diving_organization.name == org
                 ),
-                org,
+                None,
+            )
+            org_slug = (
+                matching_cert.organization_slug
+                if matching_cert and matching_cert.organization_slug
+                else (
+                    matching_cert.diving_organization.acronym.lower()
+                    if matching_cert
+                    and matching_cert.diving_organization
+                    and matching_cert.diving_organization.acronym
+                    else "organizations"
+                )
             )
             results.append(
                 {
@@ -353,7 +370,7 @@ def execute_other_intents(
                     "organization": org,
                     "courses": [c["name"] for c in cert_list],
                     "details": cert_list,
-                    "route_path": f"/resources/diving-organizations?org={quote(org_acronym)}",
+                    "route_path": f"/resources/diving-organizations/{org_slug}",
                 }
             )
 

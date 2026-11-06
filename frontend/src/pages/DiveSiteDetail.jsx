@@ -51,6 +51,7 @@ import 'yet-another-react-lightbox/plugins/counter.css';
 import api from '../api';
 import Breadcrumbs from '../components/Breadcrumbs';
 import CommunityVerdict from '../components/CommunityVerdict';
+import DiveSiteCertificationBanner from '../components/DiveSiteCertificationBanner';
 import DiveSiteMediaPreview from '../components/DiveSiteMediaPreview';
 import DiveSiteRoutes from '../components/DiveSiteRoutes';
 import DiveSiteSidebar from '../components/DiveSiteSidebar';
@@ -977,6 +978,9 @@ const DiveSiteDetail = () => {
       <div className='grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8'>
         {/* Main Content */}
         <div className='lg:col-span-2 space-y-4 sm:space-y-6'>
+          {/* Registered User Certification Eligibility AI Banner */}
+          <DiveSiteCertificationBanner diveSite={diveSite} />
+
           {/* Description, Access Instructions, Marine Life & Media Showcase */}
           {(diveSite.description ||
             diveSite.access_instructions ||

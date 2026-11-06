@@ -280,11 +280,14 @@ for org in raw_orgs:
         
         depth_m = extract_depth_meters(max_depth)
         norm_name = name.lower()
-        
+
         # Defaults
-        status = "active"
-        version_year = 2024
-        superseded_by = None
+        status = c.get("status", "active")
+        version_year = c.get("version_year", 2024)
+        superseded_by = c.get("superseded_by_name")
+        if "xr cavern / cave / wreck" in norm_name or "xr cavern" in norm_name:
+            status = "superseded"
+            superseded_by = "Cavern Diving"
         apparatus = "open_circuit"
         is_unit_specific = False
         diluent = None
@@ -571,7 +574,7 @@ for org in raw_orgs:
                     upstream = ["Advanced Open Water Diver"]
                 downstream = ["Intro to Cave Diver", "Cave Diving"]
 
-            elif "limited mine" in norm_name or "xr wreck" in norm_name:
+            elif "limited mine" in norm_name or "xr wreck" in norm_name or "extended range wreck" in norm_name:
                 overhead = "mine" if "mine" in norm_name else "wreck_penetration"
                 equiv_tier = "cavern"
                 progression_order = 150
@@ -580,7 +583,21 @@ for org in raw_orgs:
                 min_age = 18
                 min_dives = 24
                 upstream = ["Advanced Open Water Diver", "Advanced Adventurer"]
-                downstream = ["Full Mine Diving" if "mine" in norm_name else "Technical Wreck"]
+                downstream = ["Mine Diving" if "mine" in norm_name else "Technical Wreck"]
+
+            elif norm_name == "mine diving":
+                overhead = "mine"
+                equiv_tier = "intro_cave"
+                progression_order = 220
+                depth_m = 40
+                max_depth = "40m"
+                min_age = 18
+                min_dives = 50
+                rigs = ["twinset", "sidemount"]
+                dive_center_notes = "Beyond daylight zone along a single continuous guideline in flooded mines without jumps, tees, or complex navigation. Rule of Thirds."
+                quals = ["Single line mine penetration without complex navigation."]
+                upstream = ["Limited Mine Diving", "Cavern Diving"]
+                downstream = ["Full Mine Diving"]
 
             elif "full mine" in norm_name or "technical wreck" in norm_name:
                 overhead = "mine" if "mine" in norm_name else "wreck_penetration"
@@ -591,10 +608,12 @@ for org in raw_orgs:
                 min_age = 18
                 min_dives = 75
                 deco_regime = "unlimited_decompression"
-                if "ssi" in acronym.lower():
+                if "mine" in norm_name:
+                    upstream = ["Mine Diving", "Cave Diving"]
+                elif "ssi" in acronym.lower():
                     upstream = ["XR Wreck Diving", "Extended Range (XR)"]
                 else:
-                    upstream = ["Limited Mine Diving" if "mine" in norm_name else "XR Wreck Diving"]
+                    upstream = ["XR Wreck Diving"]
 
             elif "cave sidemount" in norm_name:
                 overhead = "cave"
