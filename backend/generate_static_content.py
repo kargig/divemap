@@ -704,11 +704,11 @@ def generate_content(db: Session, r2_client=None):
 
     # Canonical cross-agency comparisons
     canonical_comparisons = [
-        "tec-50,extended-range,technical-diver-1",
-        "open-water-diver-owd,ocean-diver,recreational-1",
-        "advanced-open-water-diver-aowd,sports-diver,recreational-2",
+        "tec-50,extended-range-xr,technical-diver-1",
+        "open-water-diver-owd,ocean-diver,recreational-diver-1-open-water",
+        "advanced-open-water-diver-aowd,sports-diver,recreational-diver-2-advanced-open-water",
         "rescue-diver,diver-stress-rescue",
-        "ccr-air-diluent,air-diluent-ccr",
+        "tec-40,xr-nitrox,deco-40",
     ]
     for comp in canonical_comparisons:
         comp_url = f"{BASE_URL}/resources/certifications/compare?certs={comp}"

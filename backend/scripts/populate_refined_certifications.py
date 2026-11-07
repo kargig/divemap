@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Populate and synchronize diving organizations and refined certification levels.
-Reads backend/assets/refined_certifications_curriculum.json and idempotently
+Reads modular curriculum JSON files from backend/assets/curriculum/ and idempotently
 upserts organizations, certifications, operational envelopes, and prerequisite edges.
 """
 
@@ -90,20 +90,34 @@ def compute_transitive_reduction(edges: set[tuple[int, int]]) -> set[tuple[int, 
 def populate_certifications(
     db: Session, curriculum_path: Path | str | None = None
 ) -> dict:
-    if curriculum_path is None:
-        curriculum_path = (
-            Path(__file__).resolve().parent.parent
-            / "assets"
-            / "refined_certifications_curriculum.json"
-        )
+    assets_dir = Path(__file__).resolve().parent.parent / "assets"
+    curriculum_dir = assets_dir / "curriculum"
+    single_file = assets_dir / "refined_certifications_curriculum.json"
+
+    if curriculum_path is not None:
+        target_path = Path(curriculum_path)
+        if target_path.is_dir():
+            curriculum_data = []
+            for f in sorted(target_path.glob("*.json")):
+                with open(f, encoding="utf-8") as json_f:
+                    curriculum_data.append(json.load(json_f))
+        elif target_path.is_file():
+            with open(target_path, encoding="utf-8") as json_f:
+                curriculum_data = json.load(json_f)
+        else:
+            raise FileNotFoundError(f"Curriculum path not found: {target_path}")
+    elif curriculum_dir.is_dir() and list(curriculum_dir.glob("*.json")):
+        curriculum_data = []
+        for f in sorted(curriculum_dir.glob("*.json")):
+            with open(f, encoding="utf-8") as json_f:
+                curriculum_data.append(json.load(json_f))
+    elif single_file.is_file():
+        with open(single_file, encoding="utf-8") as json_f:
+            curriculum_data = json.load(json_f)
     else:
-        curriculum_path = Path(curriculum_path)
-
-    if not curriculum_path.exists():
-        raise FileNotFoundError(f"Curriculum file not found: {curriculum_path}")
-
-    with open(curriculum_path, encoding="utf-8") as f:
-        curriculum_data = json.load(f)
+        raise FileNotFoundError(
+            f"No curriculum data found in {curriculum_dir} or {single_file}"
+        )
 
     stats = {
         "organizations_upserted": 0,

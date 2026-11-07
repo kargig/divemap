@@ -67,27 +67,83 @@ def determine_training_metrics(norm_name: str, category: str, acronym: str, dept
         dives = 3
         classroom = 4
         summary = "A flexible intermediate milestone consisting of any 3 Adventure Dives. Builds confidence and practical experience with direct credit toward Advanced Open Water Diver."
-    elif any(k in norm_name for k in ["open water diver", "ocean diver", "recreational 1", "recreational diver 1"]):
-        duration = "3 to 4 Days"
+    elif "recreational diver 1" in norm_name or "recreational 1" in norm_name:
+        duration = "5 to 6 Days"
+        dives = 6
+        classroom = 40
+        summary = "The most rigorous entry-level scuba course in diving. Delivers 40+ hours of training across 10 confined sessions and 6 open water dives on Nitrox 32, building DIR trim, buoyancy, propulsion, and gas management from day one to 21m."
+    elif "ocean diver" in norm_name:
+        duration = "4 to 5 Days"
         dives = 4
-        classroom = 12
-        summary = "The global benchmark autonomous diver license. Combines theory, confined pool skills, and 4 open water qualifying dives to certify divers for independent buddy diving to 18-21m."
+        classroom = 18
+        summary = "BSAC's flagship entry course emphasizing progressive club-based safety and temperate water readiness. Covers 7 theory lectures, 5 sheltered pool sessions, and 4 open water qualifying dives to 20m."
+    elif "open water diver" in norm_name or "open water scuba diver" in norm_name or norm_name == "open water":
+        if "ssi" in acronym.lower():
+            duration = "3 to 4 Days"
+            dives = 4
+            classroom = 16
+            summary = "SSI's premier foundational autonomous diver program. Integrates the 80-minute in-water rule across 6 pool skill sessions and 4 open water dives, prioritizing the Diver Diamond (Knowledge, Skills, Equipment, Experience) to 18m."
+        else:
+            duration = "3 to 4 Days"
+            dives = 4
+            classroom = 14
+            summary = "The world's most recognized entry-level scuba certification. Combines 5 knowledge sections, 5 confined pool skill sessions, and 4 open water qualifying ocean dives certifying divers to 18m with an independent buddy."
     elif "rescue" in norm_name or "stress & rescue" in norm_name:
         if "gue" in acronym.lower():
-            duration = "Normally 2 Days"
+            duration = "2 Days"
             dives = 3
             classroom = 16
-            summary = "A focused safety program designed to help divers recognize and manage in-water emergencies. Builds confidence for managing stressed, missing, or injured teammates, unconscious-diver recoveries, and surface resuscitation."
+            summary = "A dedicated skills clinic focused on diving emergency prevention, scene assessment, in-water casualty management, and incident response. Encompasses at least 16 instructional hours over 4 in-water sessions and 3 open water training dives addressing panic, missing diver searches, and unconscious victim extraction."
+        elif "ssi" in acronym.lower():
+            duration = "2 to 3 Days"
+            dives = 3
+            classroom = 12
+            summary = "A specialized safety and emergency program focused on identifying diving stress, preventing panic before it develops, and executing emergency interventions. Consists of 6 academic modules, a minimum of 3 pool/confined water training sessions, and 3 open water rescue scenario dives."
+        elif "cmas" in acronym.lower():
+            duration = "3 to 4 Days"
+            dives = 4
+            classroom = 8
+            summary = "The CMAS Rescue Diver course is an intensive emergency response and diver assistance certification designed to prepare recreational divers to manage panicked, unresponsive, or missing divers. The curriculum combines accident prevention theory, psychological stress recognition, search algorithms, and hands-on extrication techniques from depths down to 30 meters."
+        elif "sdi" in acronym.lower():
+            duration = "3 to 4 Days"
+            dives = 4
+            classroom = 12
+            summary = "SDI Rescue Diver shifts the diver's mindset from self-awareness to proactive buddy monitoring, accident prevention, and emergency response management. The curriculum covers self-rescue techniques, panicked diver intervention, missing diver search grids, and complex surface resuscitation protocols."
+        elif "naui" in acronym.lower():
+            duration = "2 to 3 Days"
+            dives = 2
+            classroom = 9
+            summary = "NAUI Rescue Scuba Diver trains divers to identify stress indicators, anticipate and prevent diving emergencies, and coordinate complex in-water rescues. The academic curriculum analyzes accident epidemiology, rescue physiology, and legal considerations, while practical sessions train both skin and scuba emergency handling."
+        elif "andi" in acronym.lower():
+            duration = "3 Days"
+            dives = 4
+            classroom = 6
+            summary = "ANDI Rescue Diver (Level 2) delivers intensive emergency management and diver rescue training with an emphasis on physiological stress prevention and redundant system management under pressure. Divers master self-rescue, assistance of panicked divers at surface and depth, and rapid unconscious diver evacuation."
+        elif "iantd" in acronym.lower():
+            duration = "3 Days"
+            dives = 4
+            classroom = 12
+            summary = "IANTD Rescue Diver develops proactive diver risk awareness, emergency prevention, and rigorous rescue skills within recreational limits. Candidates are trained to recognize subtle physiological and psychological stressors, execute rapid underwater problem-solving, and coordinate surface extraction."
         else:
             duration = "2 to 3 Days"
             dives = 4
-            classroom = 10
-            summary = "A demanding and rewarding safety course focusing on accident prevention, emergency management, missing-diver search patterns, in-water resuscitation, and emergency oxygen administration."
-    elif "master" in norm_name or "recreational 3" in norm_name or "recreational diver 3" in norm_name:
-        duration = "Cumulative Experience Milestone"
-        dives = 50
-        classroom = 20
-        summary = "The pinnacle non-professional recreational certification. Recognizes broad diving mastery, requiring Rescue Diver certification, 4-5 recognized specialties, and 50+ logged dives."
+            classroom = 12
+            summary = "A rigorous, transformative safety program focusing on accident prevention, diver stress recognition, and emergency management. The curriculum covers 5 Knowledge Development sections, 10 structured in-water Rescue Exercises, and 2 realistic Open Water Rescue Scenarios."
+    elif "recreational 3" in norm_name or "recreational diver 3" in norm_name:
+        duration = "5 Days"
+        dives = 8
+        classroom = 40
+        summary = "GUE's pinnacle recreational certification preparing divers for deep exploration to 39m using manifolded twin cylinders, single decompression bottles, and helium-rich trimix mixtures. Integrates advanced decompression theory, gradient factor modeling, and limited staged decompression obligations capped at 15 minutes."
+    elif "master" in norm_name and "naui" in acronym.lower():
+        duration = "5 to 7 Days"
+        dives = 8
+        classroom = 23
+        summary = "Unlike other agencies where Master Diver is a recognition card, the NAUI Master Scuba Diver is a formal, demanding 23-hour academic and 8-dive field curriculum that serves as the non-leadership academic equivalent to the NAUI Divemaster course. It covers advanced physics, physiology, navigation, marine science, and decompression calculations in depth."
+    elif "master" in norm_name:
+        duration = "Experience Rating / Milestone"
+        dives = 0
+        classroom = 0
+        summary = "The pinnacle non-professional recreational diver rating denoting an elite level of experience and diverse scuba proficiency. Rather than being an instructional course with an exam, it is an earned recognition rating awarded upon verifying comprehensive continuing education and extensive logged bottom time."
     elif "performance diver" in norm_name:
         duration = "3 Days"
         dives = 4
@@ -121,12 +177,27 @@ def determine_training_metrics(norm_name: str, category: str, acronym: str, dept
         dives = 4
         classroom = 14
         summary = "The cornerstone technical decompression course. Equips divers to plan and execute unlimited staged decompression dives to 45m using 100% pure oxygen for accelerated safety decompression."
-    elif any(k in norm_name for k in ["tec 50", "technical diver 1", "extended range (xr)", "extended range"]):
-        duration = "4 to 6 Days"
+    elif "technical diver 1" in norm_name:
+        duration = "6 Days"
+        dives = 7
+        classroom = 48
+        summary = "GUE's gateway technical qualification, training divers to 51 meters (170 feet) using standardized Trimix bottom gas (TriOx 30/30 or Trimix 21/35) and a single Nitrox 50 decompression stage. Strictly enforces the Doing It Right (DIR) system, complete avoidance of deep air (mandating helium to cap END at 24-30m), and disciplined decompression management capped at 30 minutes unadjusted obligation."
+    elif "tec 50" in norm_name:
+        duration = "3 to 4 Days"
+        dives = 4
+        classroom = 12
+        summary = "Completes the entry-level PADI TecRec sequence, certifying divers to conduct technical deep dives to 50 meters (165 feet). Divers learn to plan and execute multi-stop decompression dives using two stage/decompression cylinders (typically enriched air and pure oxygen) to accelerate decompression stops, using either air, EANx, or optional normoxic trimix bottom gas."
+    elif "extended range (xr)" in norm_name or norm_name == "extended range":
+        duration = "4 to 5 Days"
         dives = 6
-        classroom = 16
-        summary = "Full accelerated technical deep diver qualification. Manages manifolded twinsets and multiple stage cylinders (e.g. EAN50 + 100% O2) to depths of 50-51m with team bailout protocols."
-    elif any(k in norm_name for k in ["tech 60", "tec trimix 65", "tec 65", "technical extended range"]):
+        classroom = 18
+        summary = "The foundation of SSI's technical curriculum, qualifying divers to 45 meters (145 feet) with an accumulated decompression ceiling capped at 25 minutes. Divers train on an Extended Range Total Diving System (twinset or sidemount) with one stage cylinder carrying up to 100% oxygen for accelerated decompression, using air, nitrox, or Extended Range Trimix bottom gas."
+    elif "technical extended range" in norm_name:
+        duration = "4 to 5 Days"
+        dives = 6
+        classroom = 18
+        summary = "SSI's apex open-circuit decompression rating, qualifying divers to 60 meters (200 feet) using Normoxic Trimix (or 50m with air) with unlimited decompression obligations. Divers utilize a manifolded twinset or technical sidemount system and two stage cylinders (typically EAN50 and 100% O2) for multi-stage accelerated decompression."
+    elif any(k in norm_name for k in ["tech 60", "tec trimix 65", "tec 65"]):
         duration = "4 to 5 Days"
         dives = 5
         classroom = 16
@@ -229,7 +300,7 @@ def determine_training_metrics(norm_name: str, category: str, acronym: str, dept
 
 base_dir = Path(__file__).resolve().parent.parent
 input_file = base_dir / "diving_certifications_data.json"
-output_file = base_dir / "assets" / "refined_certifications_curriculum.json"
+output_dir = base_dir / "assets" / "curriculum"
 
 with open(input_file, encoding="utf-8") as f:
     raw_orgs = json.load(f)
@@ -946,7 +1017,14 @@ for org in raw_orgs:
             min_dives = 0
             depth_m = depth_m or 18
             max_depth = max_depth or f"{depth_m}m"
-            dive_center_notes = "The global benchmark autonomous diver license. 4 open water dives, confined skills, swim test, and theory."
+            if "gue" in acronym.lower():
+                dive_center_notes = "Requires GUE-standard gear (backplate, harness, 2m primary long hose, necklace backup, primary light). Zero-tolerance horizontal trim and buoyancy evaluation (within 1m) and non-silting frog kick techniques practiced over 5 to 6 intensive days."
+            elif "bsac" in acronym.lower():
+                dive_center_notes = "Frequently delivered in UK club branches over several weeks or intensively in 4 to 5 days at overseas dive centers. Emphasizes cold-water equipment familiarity, buddy rescue lifts, and basic underwater navigation."
+            elif "ssi" in acronym.lower():
+                dive_center_notes = "Dive centers mandate at least 80 minutes total open water runtime. Focuses on continuous comfort in water through repetition of the 6 pool modules and digital theory exams before ocean dives."
+            else:
+                dive_center_notes = "Delivered in 3 to 4 days (or via referral). Focuses on mastery of mask clearing, regulator recovery, alternate air source buddy breathing, controlled emergency swimming ascents (CESA), and DSMB deployment."
             quals = [
                 f"Autonomous diving with a certified buddy to a maximum depth of {depth_m}m.",
                 "No-decompression open water diving during daylight hours.",
@@ -963,7 +1041,20 @@ for org in raw_orgs:
             min_dives = 20
             depth_m = depth_m or 30
             special_reqs = "Proof of current CPR/First Aid training within 24 months."
-            dive_center_notes = "Universally praised as the most demanding and rewarding recreational course. Focus on accident prevention and in-water resuscitation."
+            if "padi" in acronym.lower():
+                dive_center_notes = "Delivery features intensive role-playing with instructors and divemasters acting as distressed, panicking, or unresponsive divers. Students are assessed on continuous in-water rescue breaths while removing both victim and rescuer equipment during an active tow, followed by boat or shoreline extraction and emergency coordination."
+            elif "ssi" in acronym.lower():
+                dive_center_notes = "Taught as a standalone specialty course required for Master Diver and Dive Guide ratings. Practical scenarios emphasize rapid assessment of anxiety symptoms and flawless in-water resuscitation technique, with training capped at 18 meters (and 9 meters for unconscious diver recovery drills)."
+            elif "cmas" in acronym.lower():
+                dive_center_notes = "Dive centers stage complex, unannounced scenario-based emergencies encompassing lost diver grid searches, panicked diver restraint, unconscious diver ascents from depth, and in-water mouth-to-mouth resuscitation. Candidates must demonstrate physical endurance during open water towing, equipment egress onto boats or rocky shorelines, and integration with emergency medical oxygen systems."
+            elif "sdi" in acronym.lower():
+                dive_center_notes = "Instructors require minimum 12 hours total instruction with at least 8 hours conducted directly in open water conditions. Scenarios demand unassisted unconscious diver recovery from depth, continuous in-water rescue breathing while towing, equipment stripping, and emergency oxygen kit administration."
+            elif "naui" in acronym.lower():
+                dive_center_notes = "Centers conduct dedicated open water rescue scenario sessions covering surface panicked diver management, unconscious diver recovery from the bottom, emergency egress across shore and boat platforms, and post-rescue neuro checks and O2 administration."
+            elif "gue" in acronym.lower():
+                dive_center_notes = "Centers conduct high-fidelity rescue scenarios including controlled buoyant ascents of non-breathing divers while maintaining exact team ascent rates. Practical workshops drill surface rescue breathing with pocket masks, rapid equipment stripping at the surface, boat/shore extrication, and oxygen administration."
+            else:
+                dive_center_notes = "Practical rescue scenario sessions covering surface panicked diver management, unconscious diver recovery from depth, continuous in-water rescue breathing, emergency extraction, and emergency oxygen administration."
             quals = [
                 "Manage and prevent dive emergencies in open water.",
                 "Perform in-water diver rescues, search patterns, and surface resuscitation.",
@@ -1313,7 +1404,16 @@ for org in raw_orgs:
             rigs = ["twinset", "sidemount"] if "gue" not in acronym.lower() else ["twinset"]
             mandatory_rig = "DIR Manifolded Twinset" if "gue" in acronym.lower() else None
             special_reqs = "GUE Fundamentals (Technical Pass) + 100 dives" if "gue" in acronym.lower() else "Tec 45 + 100 logged dives (20 deep, 20 EANx)"
-            dive_center_notes = "Full accelerated technical decompression diver. Manages twinset and 1-2 stage cylinders (e.g., EAN50 + 100% O2). GUE strictly mandates Trimix/Triox."
+            if "gue" in acronym.lower():
+                dive_center_notes = "An intensive 6-day curriculum comprising 7 dives (minimum 3 on Trimix) and 48 hours of instruction. Prerequisites require GUE Fundamentals with a Technical Pass rating in manifolded doubles and 100 non-training logged dives. Drills include blind gas-sharing ascents, valve isolation shutdowns, mid-water SMB deployment, and managing a failed decompression bottle contingency within 1m depth tolerance."
+            elif "padi" in acronym.lower():
+                dive_center_notes = "Requires at least 4 open water training dives (minimum 3 deeper than 30m) over 3-4 days. Prerequisites are PADI Tec 45, Rescue Diver, and minimum 100 logged dives (20 on Nitrox, 25 deeper than 18m, 20 deeper than 30m). Practical emphasis centers on desktop decompression software planning, mission-critical gas switches, lost-gas contingency protocols, and managing two distinct stage cylinders alongside manifolded doubles or technical sidemount."
+            elif "ssi" in acronym.lower():
+                dive_center_notes = "Requires 6 open water training dives (at least 240 minutes in-water runtime) and academic workshops. Prerequisites include Deep Diving, Enriched Air Nitrox 40%, and at least 50 logged open water dives. Enforces the 25-minute decompression limit as a safety buffer before stepping up to unlimited decompression. Focuses on disciplined team communication, stage rigging, gas switches, and gas reserves calculated with the Rule of Thirds."
+            elif "raid" in acronym.lower():
+                dive_center_notes = "Focuses on advanced gas planning and trimix decompression profiles. Divers must maintain buoyancy within strict tolerances and demonstrate flawless gas-switch protocols with multiple deco stages."
+            else:
+                dive_center_notes = "Full accelerated technical decompression diving qualification with multi-stage gas management."
             quals = [
                 f"Execute technical decompression dives to {depth_m}m.",
                 "Accelerate decompression using one or two stage cylinders up to 100% Oxygen.",
@@ -1611,8 +1711,12 @@ for org in raw_orgs:
         "certifications": enriched_certs,
     })
 
-output_file.parent.mkdir(parents=True, exist_ok=True)
-with open(output_file, "w", encoding="utf-8") as f:
-    json.dump(refined_data, f, indent=2, ensure_ascii=False)
+output_dir.mkdir(parents=True, exist_ok=True)
+for org in refined_data:
+    acronym_slug = (org.get("acronym") or "unknown").lower()
+    with open(output_dir / f"{acronym_slug}.json", "w", encoding="utf-8") as f:
+        json.dump(org, f, indent=2, ensure_ascii=False)
 
-print(f"Successfully compiled refined curriculum to {output_file} ({len(refined_data)} orgs, {sum(len(o['certifications']) for o in refined_data)} certs)")
+print(
+    f"Successfully compiled refined curriculum to {output_dir} ({len(refined_data)} orgs, {sum(len(o['certifications']) for o in refined_data)} certs)"
+)

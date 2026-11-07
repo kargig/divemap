@@ -3,8 +3,72 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.models import CertificationComparisonCache, CertificationLevel
+from app.utils import slugify
 
 logger = logging.getLogger(__name__)
+
+DEPTH_FEET_MAP = {
+    5: 16,
+    6: 20,
+    10: 33,
+    12: 40,
+    18: 60,
+    20: 65,
+    21: 70,
+    30: 100,
+    39: 130,
+    40: 130,
+    42: 140,
+    45: 145,
+    48: 160,
+    50: 165,
+    51: 170,
+    60: 200,
+    75: 245,
+    100: 330,
+}
+
+TRACK_NAMES = {
+    "recreational": "Recreational Core",
+    "foundations": "Foundations & Primers",
+    "specialty": "Specialties & Skills",
+    "technical": "Technical Open Circuit",
+    "overhead": "Overhead / Cave",
+    "ccr": "Rebreather (CCR & SCR)",
+    "professional": "Professional Leadership",
+}
+
+
+def format_certification_depth(
+    max_depth: str | None, max_depth_meters: int | None
+) -> str:
+    """Format certification depth to always show both meters and feet consistently."""
+    if not max_depth and not max_depth_meters:
+        return "Standard"
+
+    # If already formatted with feet e.g. "18m (60ft)"
+    if max_depth and "ft" in max_depth.lower():
+        return max_depth
+
+    # If special non-depth indicator
+    if max_depth and any(k in max_depth.lower() for k in ["surface", "varies", "n/a"]):
+        return max_depth
+
+    meters = max_depth_meters
+    if meters is None and max_depth:
+        import re
+
+        m = re.search(r"(\d+)", max_depth)
+        if m:
+            meters = int(m.group(1))
+
+    if meters is not None:
+        feet = DEPTH_FEET_MAP.get(meters, round(meters * 3.28084))
+        if max_depth and "pool" in max_depth.lower():
+            return f"{meters}m ({feet}ft / Pool)"
+        return f"{meters}m ({feet}ft)"
+
+    return max_depth or "Standard"
 
 
 def build_cache_key(cert_ids: list[int]) -> str:
@@ -19,7 +83,7 @@ def build_spec_matrix(certs: list[CertificationLevel]) -> dict:
         {
             "id": c.id,
             "name": c.name,
-            "slug": c.slug,
+            "slug": c.slug or slugify(c.name),
             "organization_name": c.diving_organization.name
             if c.diving_organization
             else "",
@@ -30,6 +94,7 @@ def build_spec_matrix(certs: list[CertificationLevel]) -> dict:
             if c.diving_organization
             else None,
             "category": c.category,
+            "track": c.track,
             "status": c.status or "active",
             "version_year": c.version_year,
             "apparatus_type": c.apparatus_type or "open_circuit",
@@ -42,11 +107,16 @@ def build_spec_matrix(certs: list[CertificationLevel]) -> dict:
             "key": "max_depth",
             "label": "Maximum Operating Depth",
             "values": [
-                c.max_depth
-                or (f"{c.max_depth_meters}m" if c.max_depth_meters else "N/A")
+                format_certification_depth(c.max_depth, c.max_depth_meters)
                 for c in certs
             ],
             "highlight_diff": len(set(c.max_depth_meters for c in certs)) > 1,
+        },
+        {
+            "key": "progression_track",
+            "label": "Progression Track / Line",
+            "values": [TRACK_NAMES.get(c.track, "Recreational Core") for c in certs],
+            "highlight_diff": len(set(c.track for c in certs)) > 1,
         },
         {
             "key": "depth_conditions",
@@ -146,9 +216,28 @@ def build_spec_matrix(certs: list[CertificationLevel]) -> dict:
         },
         {
             "key": "iso_standard",
-            "label": "ISO / WRSTC Standard",
-            "values": [c.iso_standard or "Agency Standard" for c in certs],
-            "highlight_diff": len(set(c.iso_standard for c in certs)) > 1,
+            "label": "Governing / ISO Standard",
+            "values": [
+                c.iso_standard
+                or (
+                    f"{c.diving_organization.acronym} Standard"
+                    if c.diving_organization
+                    else "Agency Standard"
+                )
+                for c in certs
+            ],
+            "highlight_diff": len(
+                set(
+                    c.iso_standard
+                    or (
+                        f"{c.diving_organization.acronym} Standard"
+                        if c.diving_organization
+                        else "Agency Standard"
+                    )
+                    for c in certs
+                )
+            )
+            > 1,
         },
         {
             "key": "prerequisites",
@@ -248,7 +337,81 @@ def generate_synthesized_analysis(certs: list[CertificationLevel]) -> str:
     return "\n".join(analysis_paragraphs)
 
 
-def get_or_generate_analysis(db: Session, certs: list[CertificationLevel]) -> str:
+async def generate_agentic_comparison(certs: list[CertificationLevel]) -> str:
+    """Generate high-fidelity qualitative analysis of differences between certifications using the LLM agent."""
+    from app.services.openai_service import openai_service
+
+    names = [
+        f"{c.diving_organization.acronym if c.diving_organization else ''} {c.name}".strip()
+        for c in certs
+    ]
+    title = " vs. ".join(names)
+
+    briefing_items = []
+    for c in certs:
+        agency = c.diving_organization.acronym if c.diving_organization else "Agency"
+        briefing_items.append(
+            f"### {agency} - {c.name}\n"
+            f"- Category: {c.category or 'Technical Track'}\n"
+            f"- Max Operating Depth: {c.max_depth or f'{c.max_depth_meters}m'}\n"
+            f"- Decompression Regime: {c.deco_time_limit or c.deco_regime or 'Standard'}\n"
+            f"- Max Decompression Stages: {c.max_deco_stages} stage(s)\n"
+            f"- Bottom Gas & Limits: {c.bottom_gas_type or c.gases or 'Standard'}\n"
+            f"- Required / Allowed Rig: {c.mandatory_rig or (', '.join(c.allowed_configurations) if c.allowed_configurations else 'Twinset/Sidemount')}\n"
+            f"- Prerequisites: {c.prerequisites or 'None'}\n"
+            f"- Minimum Experience: {c.min_logged_dives} logged dives (Min Age: {c.min_age})\n"
+            f"- Course Duration & In-Water Dives: {c.course_duration or 'Syllabus based'}, {c.min_training_dives} in-water dives, {c.classroom_hours} hours instruction\n"
+            f"- Governing Standard: {c.iso_standard or f'{agency} Standard'}\n"
+            f"- Course Overview & Objectives: {c.course_summary}\n"
+            f"- Dive Center Delivery Notes: {c.dive_center_notes}\n"
+        )
+    briefing_text = "\n".join(briefing_items)
+
+    system_prompt = (
+        "You are an elite technical diving educator and curriculum comparative analyst for global scuba agencies "
+        "(PADI, SSI, GUE, TDI, RAID, CMAS, BSAC, etc.).\n"
+        "Your task is to provide an objective, deeply technical, structured comparative analysis comparing the given certifications.\n"
+        "Focus on:\n"
+        "1. Operational Depth & Gas Strategy (including narcosis management: deep air vs. mandatory helium/trimix, END limits).\n"
+        "2. Decompression Envelope & Acceleration (unlimited decompression vs. capped ceiling times, stages used, multi-gas switches).\n"
+        "3. Equipment & Team Philosophy (standardized DIR backplate/wing vs. modular twinset/sidemount flexibility, team gas-sharing protocols).\n"
+        "4. Prerequisites, Experience Baseline & Training Rigor (entry bar, in-water hours, skill evaluation thresholds).\n\n"
+        "Formatting guidelines:\n"
+        f"- Begin with a short executive summary heading: `### Comparative Analysis: {title}`\n"
+        "- Present clear, numbered markdown sections.\n"
+        "- Be factual, specific, and cite exact numbers and differences.\n"
+        "- Avoid generic marketing fluff; analyze like a senior technical training director."
+    )
+
+    user_prompt = (
+        f"Compare the following certifications based on their verified operational envelopes and syllabi:\n\n"
+        f"{briefing_text}\n\n"
+        f"Generate the comprehensive comparative analysis:"
+    )
+
+    try:
+        content, _ = await openai_service.get_chat_completion(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            max_tokens=1500,
+            temperature=0.4,
+        )
+        if isinstance(content, str) and content.strip():
+            return content.strip()
+    except Exception as e:
+        logger.warning(
+            f"LLM comparative analysis generation failed, using synthesized fallback: {e}"
+        )
+
+    # Fallback to local deterministic synthesized analysis if LLM is unavailable
+    return generate_synthesized_analysis(certs)
+
+
+async def get_or_generate_analysis(
+    db: Session, certs: list[CertificationLevel], force: bool = False
+) -> str:
     """Retrieve cached qualitative comparison analysis or generate and cache a new one."""
     cert_ids = [c.id for c in certs]
     cache_key = build_cache_key(cert_ids)
@@ -256,11 +419,11 @@ def get_or_generate_analysis(db: Session, certs: list[CertificationLevel]) -> st
     cached_entry = (
         db.query(CertificationComparisonCache).filter_by(cache_key=cache_key).first()
     )
-    if cached_entry and cached_entry.agent_analysis:
+    if cached_entry and cached_entry.agent_analysis and not force:
         return cached_entry.agent_analysis
 
-    # Generate analysis
-    analysis = generate_synthesized_analysis(certs)
+    # Generate analysis using LLM agent with deterministic fallback
+    analysis = await generate_agentic_comparison(certs)
     matrix = build_spec_matrix(certs)
 
     if not cached_entry:

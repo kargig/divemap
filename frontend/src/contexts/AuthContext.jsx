@@ -6,7 +6,7 @@ import { extractErrorMessage } from '../utils/apiErrors';
 import googleAuth from '../utils/googleAuth';
 import { isTurnstileEnabled } from '../utils/turnstileConfig';
 
-const AuthContext = createContext();
+export const AuthContext = createContext();
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

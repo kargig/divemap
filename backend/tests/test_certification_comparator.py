@@ -130,3 +130,139 @@ def test_comparison_error_handling(client: TestClient, db_session):
     # Non-existent ID
     res_missing = client.get("/api/v1/certifications/compare?ids=99991,99992")
     assert res_missing.status_code == 404
+
+
+def test_comparison_slug_fallback_resolution(client: TestClient, db_session):
+    padi = DivingOrganization(name="PADI Fallback Test", acronym="PADI_FB")
+    db_session.add(padi)
+    db_session.commit()
+
+    c1 = CertificationLevel(
+        diving_organization_id=padi.id,
+        name="Mock Deep Spec (MDS)",
+        slug="mock-deep-spec-mds",
+        category="Technical Track",
+        max_depth="42m",
+        max_depth_meters=42,
+    )
+    c2 = CertificationLevel(
+        diving_organization_id=padi.id,
+        name="Mock Recreational Diver 1 (Open)",
+        slug="mock-recreational-diver-1-open",
+        category="Recreational Track",
+        max_depth="21m",
+        max_depth_meters=21,
+    )
+    db_session.add_all([c1, c2])
+    db_session.commit()
+
+    # Fallback 1: prefix slug (mock-deep-spec -> mock-deep-spec-mds)
+    # Fallback 2: tokenized slug (mock-recreational-1 -> mock-recreational-diver-1-open)
+    res = client.get(
+        "/api/v1/certifications/compare?certs=mock-deep-spec,mock-recreational-1"
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data["headers"]) == 2
+    assert data["headers"][0]["slug"] == "mock-deep-spec-mds"
+    assert data["headers"][1]["slug"] == "mock-recreational-diver-1-open"
+
+
+def test_comparison_org_prefixed_slugs(client: TestClient, db_session):
+    padi = DivingOrganization(name="PADI Org Prefix Test", acronym="PADI_PREFIX")
+    ssi = DivingOrganization(name="SSI Org Prefix Test", acronym="SSI_PREFIX")
+    db_session.add_all([padi, ssi])
+    db_session.commit()
+
+    c_padi = CertificationLevel(
+        diving_organization_id=padi.id,
+        name="Open Water Diver",
+        slug="shared-owd-slug",
+        category="Recreational Track",
+        max_depth="18m",
+        max_depth_meters=18,
+    )
+    c_ssi = CertificationLevel(
+        diving_organization_id=ssi.id,
+        name="Open Water Diver",
+        slug="shared-owd-slug",
+        category="Recreational Track",
+        max_depth="18m",
+        max_depth_meters=18,
+    )
+    db_session.add_all([c_padi, c_ssi])
+    db_session.commit()
+
+    # Query with org-prefixed slugs: padi_prefix:shared-owd-slug and ssi_prefix:shared-owd-slug
+    res = client.get(
+        "/api/v1/certifications/compare?certs=padi_prefix:shared-owd-slug,ssi_prefix:shared-owd-slug"
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data["headers"]) == 2
+    assert data["headers"][0]["organization_acronym"] == "PADI_PREFIX"
+    assert data["headers"][1]["organization_acronym"] == "SSI_PREFIX"
+    assert data["headers"][0]["id"] == c_padi.id
+    assert data["headers"][1]["id"] == c_ssi.id
+
+
+def test_get_certification_options(client: TestClient, db_session):
+    gue = DivingOrganization(name="GUE Options Test", acronym="GUE_OPT")
+    db_session.add(gue)
+    db_session.commit()
+
+    c = CertificationLevel(
+        diving_organization_id=gue.id,
+        name="Technical Diver 1",
+        slug="technical-diver-1-opt",
+        category="Technical Track",
+        max_depth="51m",
+        max_depth_meters=51,
+        status="active",
+        progression_order=400,
+    )
+    db_session.add(c)
+    db_session.commit()
+
+    res = client.get("/api/v1/certifications/options")
+    assert res.status_code == 200
+    items = res.json()
+    assert isinstance(items, list)
+    assert len(items) >= 1
+    found = [i for i in items if i["slug"] == "technical-diver-1-opt"]
+    assert len(found) == 1
+    assert found[0]["organization_acronym"] == "GUE_OPT"
+    assert found[0]["name"] == "Technical Diver 1"
+
+    # Search filter
+    res_search = client.get("/api/v1/certifications/options?q=Technical Diver 1")
+    assert res_search.status_code == 200
+    search_items = res_search.json()
+    assert any(i["slug"] == "technical-diver-1-opt" for i in search_items)
+
+
+def test_force_analysis_regeneration_admin_only(
+    client: TestClient, db_session, auth_headers, admin_headers
+):
+    # Unauthenticated force should fail with 403
+    res_unauth = client.get(
+        "/api/v1/certifications/compare/analysis?certs=tec-50,extended-range&force=true"
+    )
+    assert res_unauth.status_code == 403
+
+    # Regular user force should fail with 403
+    res_user = client.get(
+        "/api/v1/certifications/compare/analysis?certs=tec-50,extended-range&force=true",
+        headers=auth_headers,
+    )
+    assert res_user.status_code == 403
+
+    # Admin force should succeed with 200
+    res_admin = client.get(
+        "/api/v1/certifications/compare/analysis?certs=tec-50,extended-range&force=true",
+        headers=admin_headers,
+    )
+    assert res_admin.status_code == 200
+    data = res_admin.json()
+    assert "analysis" in data
+    assert "Comparative Analysis" in data["analysis"]

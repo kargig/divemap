@@ -1,16 +1,24 @@
 import re
 import unicodedata
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Query,
+    status,
+)
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.auth import is_admin_or_moderator
+from app.auth import get_current_user_optional, is_admin_or_moderator
 from app.database import get_db
 from app.models import (
     CertificationLevel,
     CertificationPrerequisite,
     DivingOrganization,
+    User,
 )
 from app.schemas import (
     CertificationLevelCreate,
@@ -852,17 +860,78 @@ def resolve_comparison_certs(
                 detail="Maximum 4 certifications can be compared simultaneously",
             )
         for r_slug in raw_slugs:
-            cert = (
-                db.query(CertificationLevel)
-                .options(joinedload(CertificationLevel.diving_organization))
-                .filter(
+            org_prefix = None
+            clean_slug = r_slug
+            if ":" in r_slug:
+                org_prefix, clean_slug = r_slug.split(":", 1)
+            elif "/" in r_slug:
+                org_prefix, clean_slug = r_slug.split("/", 1)
+
+            query = db.query(CertificationLevel).options(
+                joinedload(CertificationLevel.diving_organization)
+            )
+            if org_prefix:
+                query = query.join(CertificationLevel.diving_organization).filter(
                     or_(
-                        CertificationLevel.slug == r_slug,
-                        CertificationLevel.name.ilike(r_slug.replace("-", " ")),
+                        DivingOrganization.acronym.ilike(org_prefix),
+                        DivingOrganization.name.ilike(f"{org_prefix}%"),
                     )
                 )
-                .first()
-            )
+
+            cert = query.filter(
+                or_(
+                    CertificationLevel.slug == clean_slug,
+                    CertificationLevel.name.ilike(clean_slug.replace("-", " ")),
+                )
+            ).first()
+
+            if not cert:
+                # Fallback 1: Prefix/suffix matching (e.g. extended-range -> extended-range-xr)
+                fallback_query = db.query(CertificationLevel).options(
+                    joinedload(CertificationLevel.diving_organization)
+                )
+                if org_prefix:
+                    fallback_query = fallback_query.join(
+                        CertificationLevel.diving_organization
+                    ).filter(
+                        or_(
+                            DivingOrganization.acronym.ilike(org_prefix),
+                            DivingOrganization.name.ilike(f"{org_prefix}%"),
+                        )
+                    )
+                cert = fallback_query.filter(
+                    or_(
+                        CertificationLevel.slug.like(f"{clean_slug}-%"),
+                        CertificationLevel.slug.like(f"%-{clean_slug}"),
+                        CertificationLevel.name.ilike(
+                            f"{clean_slug.replace('-', ' ')}%"
+                        ),
+                    )
+                ).first()
+
+            if not cert:
+                # Fallback 2: Tokenized match across all hyphen-separated parts (e.g. recreational-1 -> recreational-diver-1-open-water)
+                parts = [p for p in clean_slug.split("-") if p]
+                if len(parts) >= 2:
+                    cq = db.query(CertificationLevel).options(
+                        joinedload(CertificationLevel.diving_organization)
+                    )
+                    if org_prefix:
+                        cq = cq.join(CertificationLevel.diving_organization).filter(
+                            or_(
+                                DivingOrganization.acronym.ilike(org_prefix),
+                                DivingOrganization.name.ilike(f"{org_prefix}%"),
+                            )
+                        )
+                    for p in parts:
+                        cq = cq.filter(
+                            or_(
+                                CertificationLevel.slug.like(f"%{p}%"),
+                                CertificationLevel.name.ilike(f"%{p}%"),
+                            )
+                        )
+                    cert = cq.first()
+
             if not cert:
                 raise HTTPException(
                     status_code=404, detail=f"Certification '{r_slug}' not found"
@@ -889,6 +958,50 @@ def resolve_comparison_certs(
     return cert_items
 
 
+@certifications_router.get("", response_model=list[CertificationLevelSummary])
+@certifications_router.get("/options", response_model=list[CertificationLevelSummary])
+async def get_all_certification_options(
+    organization_id: int | None = Query(
+        None, description="Filter by diving organization ID"
+    ),
+    track: str | None = Query(
+        None, description="Filter by track (recreational, technical, freediving, etc.)"
+    ),
+    q: str | None = Query(None, description="Search query by name, slug, or acronym"),
+    db: Session = Depends(get_db),
+):
+    """Return all active certifications with organization details for comparison selectors and dropdowns."""
+    query = (
+        db.query(CertificationLevel)
+        .options(joinedload(CertificationLevel.diving_organization))
+        .filter(CertificationLevel.status == "active")
+    )
+    if organization_id:
+        query = query.filter(
+            CertificationLevel.diving_organization_id == organization_id
+        )
+    if q:
+        search_term = q.strip()
+        query = query.filter(
+            or_(
+                CertificationLevel.name.ilike(f"%{search_term}%"),
+                CertificationLevel.slug.ilike(f"%{search_term}%"),
+            )
+        )
+
+    certs = query.order_by(
+        CertificationLevel.diving_organization_id.asc(),
+        CertificationLevel.progression_order.asc(),
+        CertificationLevel.max_depth_meters.asc(),
+        CertificationLevel.name.asc(),
+    ).all()
+
+    if track:
+        certs = [c for c in certs if c.track == track]
+
+    return [CertificationLevelSummary.model_validate(c) for c in certs]
+
+
 @certifications_router.get("/compare")
 @router.get("/compare/spec-matrix")
 async def compare_certifications_spec_matrix(
@@ -913,6 +1026,10 @@ async def compare_certifications_spec_matrix(
 async def compare_certifications_analysis(
     ids: str | None = Query(None, description="Comma-separated certification IDs"),
     certs: str | None = Query(None, description="Comma-separated certification slugs"),
+    force: bool = Query(
+        False, description="Force re-generation of AI comparative analysis (admin only)"
+    ),
+    current_user: User | None = Depends(get_current_user_optional),
     db: Session = Depends(get_db),
 ):
     """Phase 2: Return asynchronous AI comparative analysis (reading cache or generating)."""
@@ -921,8 +1038,17 @@ async def compare_certifications_analysis(
         get_or_generate_analysis,
     )
 
+    if force:
+        if not current_user or not (
+            current_user.is_admin or getattr(current_user, "role", "") == "admin"
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Admin privileges required to force analysis regeneration",
+            )
+
     cert_items = resolve_comparison_certs(db, ids=ids, certs=certs)
-    analysis = get_or_generate_analysis(db, cert_items)
+    analysis = await get_or_generate_analysis(db, cert_items, force=force)
     return {
         "cache_key": build_cache_key([c.id for c in cert_items]),
         "analysis": analysis,

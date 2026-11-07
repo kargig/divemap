@@ -969,6 +969,24 @@ class CertificationLevelSummary(BaseModel):
     organization_slug: str | None = None
     organization_logo_url: str | None = None
     track: str | None = None
+    equivalency_tier: str | None = None
+
+    @field_validator("slug", mode="before")
+    @classmethod
+    def ensure_slug(cls, v, info):
+        if not v:
+            # Check if object has name attribute or dict has name key
+            data = info.data
+            name = (
+                data.get("name")
+                if isinstance(data, dict)
+                else getattr(data, "name", None)
+            )
+            if name:
+                from app.utils import slugify
+
+                return slugify(name)
+        return v
 
     model_config = ConfigDict(from_attributes=True)
 
