@@ -61,7 +61,8 @@
       "downstream_unlocked_names": [
         "Open Water Diver",
         "Recreational 1"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Advanced Scuba Diver",
@@ -119,7 +120,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Rescue Scuba Diver",
@@ -175,7 +177,8 @@
         "Master Scuba Diver",
         "Divemaster",
         "Dive Guide"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Master Scuba Diver",
@@ -226,7 +229,8 @@
         "Rescue Diver",
         "Diver Stress & Rescue"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "recreational"
     },
     {
       "name": "Underwater Environment",
@@ -272,7 +276,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Deep Diving",
@@ -323,7 +328,8 @@
       "upstream_prerequisite_names": [
         "Advanced Scuba Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Wreck Diving",
@@ -369,7 +375,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Night Diving",
@@ -415,7 +422,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Search and Recovery",
@@ -461,7 +469,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Training for specialized equipment (Sidemount, Drysuit)",
@@ -507,7 +516,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "sidemount"
     },
     {
       "name": "Technical Tracks",
@@ -553,7 +563,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     }
   ]
 }

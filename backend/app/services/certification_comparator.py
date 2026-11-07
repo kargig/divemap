@@ -30,11 +30,14 @@ DEPTH_FEET_MAP = {
 
 TRACK_NAMES = {
     "recreational": "Recreational Core",
-    "foundations": "Foundations & Primers",
-    "specialty": "Specialties & Skills",
     "technical": "Technical Open Circuit",
-    "overhead": "Overhead / Cave",
-    "ccr": "Rebreather (CCR & SCR)",
+    "ccr": "Rebreathers (CCR & SCR)",
+    "overhead": "Overhead Environments",
+    "sidemount": "Sidemount Diving",
+    "foundations": "Foundations & Primers",
+    "first_aid": "Emergency First Response (EFR)",
+    "gas_blending": "Gas Blending & Service",
+    "specialty": "Specialties & Skills",
     "professional": "Professional Leadership",
 }
 
@@ -380,7 +383,8 @@ async def generate_agentic_comparison(certs: list[CertificationLevel]) -> str:
         f"- Begin with a short executive summary heading: `### Comparative Analysis: {title}`\n"
         "- Present clear, numbered markdown sections.\n"
         "- Be factual, specific, and cite exact numbers and differences.\n"
-        "- Avoid generic marketing fluff; analyze like a senior technical training director."
+        "- Avoid generic marketing fluff; analyze like a senior technical training director.\n"
+        "- Ensure all sections, comparisons, and verdicts are fully articulated and concluded. Never terminate mid-sentence."
     )
 
     user_prompt = (
@@ -395,7 +399,7 @@ async def generate_agentic_comparison(certs: list[CertificationLevel]) -> str:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            max_tokens=1500,
+            max_tokens=4000,
             temperature=0.4,
         )
         if isinstance(content, str) and content.strip():

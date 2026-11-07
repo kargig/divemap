@@ -65,7 +65,8 @@
         "Sports Diver",
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Advanced Open Water Diver (L2)",
@@ -123,7 +124,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Rescue Diver (L2)",
@@ -179,7 +181,8 @@
         "Master Scuba Diver",
         "Divemaster",
         "Dive Guide"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Limited SafeAir User (LSU) / SafeAir Diver",
@@ -232,12 +235,13 @@
       ],
       "downstream_unlocked_names": [
         "Technical Tri-Mix Diver (TTM) (L3)"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Complete SafeAir User (CSU)",
       "slug": "complete-safeair-user-csu",
-      "category": "Specialties",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 110,
@@ -249,8 +253,8 @@
       "max_depth": "40m (130ft)",
       "max_depth_meters": 40,
       "depth_conditions": null,
-      "deco_regime": "no_decompression",
-      "max_deco_time_minutes": null,
+      "deco_regime": "limited_decompression",
+      "max_deco_time_minutes": 15,
       "deco_time_limit": "No decompression",
       "bottom_gas_type": "safeair_or_o2",
       "gases": "SafeAir 22 through SafeAir 50, and 100% O2 for accelerated decompression",
@@ -284,7 +288,9 @@
       "upstream_prerequisite_names": [
         "Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "staged_decompression_allowed": true,
+      "track": "technical"
     },
     {
       "name": "Technical SafeAir Diver (TSD) (L3)",
@@ -337,7 +343,8 @@
       ],
       "downstream_unlocked_names": [
         "Technical Tri-Mix Diver (TTM) (L3)"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Technical Tri-Mix Diver (TTM) (L3)",
@@ -387,7 +394,8 @@
       ],
       "downstream_unlocked_names": [
         "Extended Range Diver (ERD) (L4)"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Extended Range Diver (ERD) (L4)",
@@ -442,7 +450,8 @@
       "downstream_unlocked_names": [
         "Trimix Diver",
         "Advanced Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Tri-Mix Exploration Diver (TMD) (L5)",
@@ -497,7 +506,8 @@
         "Technical Extended Range",
         "Normoxic Trimix"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     }
   ]
 }

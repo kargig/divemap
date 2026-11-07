@@ -65,7 +65,8 @@
         "Sports Diver",
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Advanced Open Water",
@@ -123,7 +124,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Rescue / Divemaster",
@@ -178,7 +180,8 @@
       ],
       "downstream_unlocked_names": [
         "Assistant Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Deep DECO Diver",
@@ -232,12 +235,13 @@
       ],
       "downstream_unlocked_names": [
         "Technical Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Advanced Nitrox",
       "slug": "advanced-nitrox",
-      "category": "Specialties",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 110,
@@ -249,8 +253,8 @@
       "max_depth": "42m (140ft)",
       "max_depth_meters": 42,
       "depth_conditions": null,
-      "deco_regime": "no_decompression",
-      "max_deco_time_minutes": null,
+      "deco_regime": "limited_decompression",
+      "max_deco_time_minutes": 15,
       "deco_time_limit": "15 minutes",
       "bottom_gas_type": "nitrox_or_o2",
       "gases": "Nitrox blends up to 40% O2 bottom gas, up to 100% O2 decompression gas",
@@ -284,7 +288,9 @@
       "upstream_prerequisite_names": [
         "Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "staged_decompression_allowed": true,
+      "track": "technical"
     },
     {
       "name": "Technical Diver",
@@ -339,12 +345,13 @@
       "downstream_unlocked_names": [
         "Normoxic Trimix",
         "Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Normoxic Trimix",
       "slug": "normoxic-trimix",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 500,
@@ -394,12 +401,13 @@
       ],
       "downstream_unlocked_names": [
         "Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Trimix Diver",
       "slug": "trimix-diver",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 500,
@@ -449,7 +457,8 @@
       ],
       "downstream_unlocked_names": [
         "Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Deep Diver",
@@ -500,7 +509,8 @@
       "upstream_prerequisite_names": [
         "Advanced Open Water"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Wreck / Technical Wreck",
@@ -548,7 +558,8 @@
       "upstream_prerequisite_names": [
         "XR Wreck Diving"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "Cavern / Cave",
@@ -601,7 +612,8 @@
       "downstream_unlocked_names": [
         "Intro to Cave Diver",
         "Cave Diving"
-      ]
+      ],
+      "track": "overhead"
     },
     {
       "name": "Public Safety Diver",
@@ -647,7 +659,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Gas Blender",
@@ -695,7 +708,8 @@
       "upstream_prerequisite_names": [
         "Enriched Air Diver (Nitrox)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "gas_blending"
     }
   ]
 }

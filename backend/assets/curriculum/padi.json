@@ -58,7 +58,8 @@
         "Scuba Diver",
         "Supervised Diver",
         "Open Water Diver"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Scuba Diver",
@@ -113,7 +114,8 @@
       "downstream_unlocked_names": [
         "Open Water Diver",
         "Recreational 1"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Open Water Diver (OWD)",
@@ -173,7 +175,8 @@
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
       ],
-      "required_rig": "single_cylinder"
+      "required_rig": "single_cylinder",
+      "track": "recreational"
     },
     {
       "name": "Adventure Diver",
@@ -228,7 +231,8 @@
         "Deep Diver",
         "Wreck Diver",
         "Search and Recovery Diver"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Advanced Open Water Diver (AOWD)",
@@ -286,7 +290,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Rescue Diver",
@@ -336,13 +341,16 @@
       "iso_standard": "PADI Standard",
       "equivalency_tier": "rescue_safety",
       "upstream_prerequisite_names": [
-        "Advanced Open Water Diver (AOWD)"
+        "Advanced Open Water Diver (AOWD)",
+        "Emergency Oxygen Provider",
+        "Emergency First Response (EFR) Primary & Secondary Care"
       ],
       "downstream_unlocked_names": [
         "Master Scuba Diver",
         "Divemaster",
         "Dive Guide"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Master Scuba Diver",
@@ -393,7 +401,8 @@
         "Rescue Diver",
         "Diver Stress & Rescue"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "recreational"
     },
     {
       "name": "Discover Technical Diving",
@@ -445,7 +454,8 @@
         "Scuba Diver",
         "Supervised Diver",
         "Open Water Diver"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Tec 40",
@@ -504,7 +514,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec 45"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Tec 45",
@@ -560,7 +571,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec 50"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Tec 50",
@@ -617,7 +629,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec Trimix 65"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Tec Trimix 65",
@@ -673,7 +686,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Tec Trimix Diver",
@@ -727,7 +741,8 @@
         "Tec Trimix 65",
         "Rescue Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     },
     {
       "name": "Tec Sidemount Diver",
@@ -778,7 +793,8 @@
       "downstream_unlocked_names": [
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "sidemount"
     },
     {
       "name": "Tec Gas Blender",
@@ -826,7 +842,8 @@
       "upstream_prerequisite_names": [
         "Enriched Air Diver (Nitrox)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "gas_blending"
     },
     {
       "name": "Rebreather Diver",
@@ -879,7 +896,8 @@
       ],
       "downstream_unlocked_names": [
         "Advanced Rebreather Diver"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "Advanced Rebreather Diver",
@@ -931,7 +949,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec 40 CCR"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "Tec 40 CCR",
@@ -988,7 +1007,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec 60 CCR"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "Tec 60 CCR",
@@ -1040,7 +1060,8 @@
       ],
       "downstream_unlocked_names": [
         "Tec 100 CCR"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "Tec 100 CCR",
@@ -1090,7 +1111,8 @@
       "upstream_prerequisite_names": [
         "Tec 60 CCR"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "ccr"
     },
     {
       "name": "Cavern Diver",
@@ -1143,7 +1165,8 @@
       "downstream_unlocked_names": [
         "Intro to Cave Diver",
         "Cave Diving"
-      ]
+      ],
+      "track": "overhead"
     },
     {
       "name": "Enriched Air Diver (Nitrox)",
@@ -1195,7 +1218,8 @@
       "upstream_prerequisite_names": [
         "Open Water Diver (OWD)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Deep Diver",
@@ -1246,7 +1270,8 @@
       "upstream_prerequisite_names": [
         "Advanced Open Water Diver (AOWD)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Wreck Diver",
@@ -1292,7 +1317,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Night Diver",
@@ -1338,7 +1364,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Peak Performance Buoyancy",
@@ -1384,7 +1411,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Underwater Navigator",
@@ -1430,7 +1458,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Dry Suit Diver",
@@ -1476,7 +1505,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Sidemount Diver",
@@ -1522,7 +1552,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "sidemount"
     },
     {
       "name": "Search and Recovery Diver",
@@ -1568,7 +1599,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Diver Propulsion Vehicle (DPV)",
@@ -1616,7 +1648,8 @@
       "upstream_prerequisite_names": [
         "Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Self-Reliant Diver",
@@ -1668,7 +1701,8 @@
       "upstream_prerequisite_names": [
         "Advanced Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Ice Diver",
@@ -1714,7 +1748,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Public Safety Diver",
@@ -1760,7 +1795,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Full Face Mask Diver",
@@ -1806,7 +1842,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Equipment Specialist",
@@ -1852,12 +1889,13 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Emergency Oxygen Provider",
       "slug": "emergency-oxygen-provider",
-      "category": "Specialties",
+      "category": "Emergency First Response & Medical",
       "status": "active",
       "version_year": 2024,
       "progression_order": 2,
@@ -1866,39 +1904,42 @@
       "is_unit_specific": false,
       "diluent_type": null,
       "overhead_environment": "open_water",
-      "max_depth": "N/A (First Aid)",
-      "max_depth_meters": 30,
+      "max_depth": "N/A (Dry Workshop)",
+      "max_depth_meters": 0,
       "depth_conditions": null,
       "deco_regime": "no_decompression",
       "max_deco_time_minutes": null,
       "deco_time_limit": "No decompression",
-      "bottom_gas_type": "air",
-      "gases": "100% Medical Oxygen",
-      "max_oxygen_percent": 21,
-      "min_oxygen_percent": 21,
+      "bottom_gas_type": "medical_oxygen",
+      "gases": "Medical Oxygen (100% O2) & First Aid equipment",
+      "max_oxygen_percent": 100,
+      "min_oxygen_percent": 100,
       "max_deco_stages": 0,
       "bailout_cylinders": 0,
-      "tanks": "Oxygen kit",
-      "allowed_configurations": [
-        "single_cylinder"
-      ],
+      "tanks": "Emergency Oxygen Unit",
+      "allowed_configurations": [],
       "mandatory_rig": null,
-      "min_age": 15,
-      "min_logged_dives": 5,
+      "min_age": 0,
+      "min_logged_dives": 0,
       "min_ccr_hours": 0,
       "special_entry_requirements": null,
       "unsupervised_buddy_diving": true,
-      "prerequisites": "None (non-divers welcome)",
-      "dive_center_notes": null,
-      "course_duration": "2 to 3 Days",
-      "min_training_dives": 2,
-      "classroom_hours": 6,
-      "course_summary": null,
+      "prerequisites": "No diving certification or minimum age requirement; open to divers and non-divers.",
+      "dive_center_notes": "Conducted entirely as an interactive dry workshop without water sessions, frequently scheduled during surface intervals or evening classroom blocks. Students practice rapid cylinder cracking to clear dust, inspecting Viton O-rings for compatibility, and operating high-pressure regulators under rigorous fire-safety protocols. Practical assessments mandate flawless assembly of constant-flow and demand delivery systems, accompanied by realistic diver-rescue scenario simulations.",
+      "course_duration": "Half Day (3 to 4 hours)",
+      "min_training_dives": 0,
+      "classroom_hours": 4,
+      "course_summary": "The PADI Emergency Oxygen Provider specialty trains candidates to recognize diving injuries and illnesses treatable with 100% normobaric emergency oxygen, specifically Decompression Illness (DCI) and near-drowning events. Divers master the assembly, pre-flight safety check, disassembly, and sanitary maintenance of portable oxygen units. Hands-on skill evaluations cover deploying demand inhalation valves for breathing victims, non-rebreather masks for spontaneous respiration, and pocket masks with supplemental constant-flow oxygen for non-breathing victims.",
       "qualifications_summary": [],
-      "iso_standard": null,
+      "iso_standard": "ILCOR Guidelines / ERC Guidelines / DAN Protocol Compliant",
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [
+        "Rescue Diver",
+        "Divemaster",
+        "Assistant Instructor"
+      ],
+      "track": "first_aid"
     },
     {
       "name": "Adaptive Support Diver",
@@ -1944,7 +1985,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Divemaster",
@@ -1998,7 +2040,8 @@
       ],
       "downstream_unlocked_names": [
         "Assistant Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Assistant Instructor",
@@ -2051,7 +2094,8 @@
       "downstream_unlocked_names": [
         "Open Water Scuba Instructor (OWSI)",
         "Open Water Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Open Water Scuba Instructor (OWSI)",
@@ -2104,7 +2148,8 @@
       "downstream_unlocked_names": [
         "Master Scuba Diver Trainer (MSDT)",
         "Specialty Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Specialty Instructor",
@@ -2158,7 +2203,8 @@
       "downstream_unlocked_names": [
         "Advanced Open Water Instructor",
         "Master Scuba Diver Trainer (MSDT)"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Master Scuba Diver Trainer (MSDT)",
@@ -2210,7 +2256,8 @@
       ],
       "downstream_unlocked_names": [
         "IDC Staff Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "IDC Staff Instructor",
@@ -2262,7 +2309,8 @@
       ],
       "downstream_unlocked_names": [
         "Master Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Master Instructor",
@@ -2314,7 +2362,8 @@
       ],
       "downstream_unlocked_names": [
         "Course Director"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Course Director",
@@ -2365,7 +2414,57 @@
         "Master Instructor",
         "Assistant Instructor Trainer"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "professional"
+    },
+    {
+      "name": "Emergency First Response (EFR) Primary & Secondary Care",
+      "slug": "emergency-first-response-efr",
+      "category": "Emergency First Response & Medical",
+      "track": "first_aid",
+      "status": "active",
+      "version_year": 2024,
+      "progression_order": 1,
+      "superseded_by_name": null,
+      "apparatus_type": "open_circuit",
+      "is_unit_specific": false,
+      "diluent_type": null,
+      "overhead_environment": "open_water",
+      "max_depth": "N/A (Dry Workshop)",
+      "max_depth_meters": 0,
+      "depth_conditions": null,
+      "deco_regime": "no_decompression",
+      "max_deco_time_minutes": null,
+      "deco_time_limit": "No decompression",
+      "bottom_gas_type": "medical_oxygen",
+      "gases": "First Aid Equipment, CPR Manikins & AED Trainers",
+      "max_oxygen_percent": 21,
+      "min_oxygen_percent": 21,
+      "max_deco_stages": 0,
+      "bailout_cylinders": 0,
+      "tanks": "N/A (First Aid / CPR)",
+      "allowed_configurations": [],
+      "mandatory_rig": null,
+      "min_age": 0,
+      "min_logged_dives": 0,
+      "min_ccr_hours": 0,
+      "special_entry_requirements": null,
+      "unsupervised_buddy_diving": true,
+      "prerequisites": "No diving prerequisites or minimum age required; open to divers and non-divers.",
+      "course_duration": "1 to 2 Days",
+      "min_training_dives": 0,
+      "classroom_hours": 8,
+      "iso_standard": "ILCOR Guidelines / ERC Guidelines / AHA CPR Guidelines",
+      "equivalency_tier": "specialty",
+      "upstream_prerequisite_names": [],
+      "downstream_unlocked_names": [
+        "Rescue Diver",
+        "Divemaster",
+        "Assistant Instructor",
+        "Open Water Scuba Instructor (OWSI)"
+      ],
+      "course_summary": "Emergency First Response (EFR) Primary & Secondary Care teaches internationally recognized Basic Life Support (BLS) and CPR protocols alongside injury management. Candidates learn primary assessment, chest compressions, rescue ventilation, automated external defibrillator (AED) deployment, and treatment for severe bleeding, shock, and suspected spinal compromise. Secondary care modules extend competence to illness assessment, injury evaluation, bandaging techniques, and joint splinting.",
+      "dive_center_notes": "Delivered as an active multimedia and scenario-driven workshop utilizing adult and pediatric CPR training manikins with audio-clicker compression feedback. Instructors evaluate students on prompt AED pad placement, airway obstruction clearing, and synchronized dual-rescuer cycles before transitioning into complex unannounced emergency simulations. Fulfills the prerequisite first aid requirement for all PADI Rescue Diver and professional leadership ratings within a 24-month validity window."
     }
   ]
 }

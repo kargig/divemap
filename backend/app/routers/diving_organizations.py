@@ -65,23 +65,38 @@ PROGRESSION_TRACKS = [
         id="recreational", name="Recreational Core", line_color="#0284c7"
     ),
     ProgressionTreeTrack(
+        id="technical", name="Technical Open Circuit", line_color="#dc2626"
+    ),
+    ProgressionTreeTrack(
+        id="ccr", name="Rebreathers (CCR & SCR)", line_color="#8b5cf6"
+    ),
+    ProgressionTreeTrack(
+        id="overhead", name="Overhead Environments", line_color="#d97706"
+    ),
+    ProgressionTreeTrack(id="sidemount", name="Sidemount Diving", line_color="#b45309"),
+    ProgressionTreeTrack(
         id="foundations", name="Foundations & Primers", line_color="#06b6d4"
+    ),
+    ProgressionTreeTrack(
+        id="first_aid", name="Emergency First Response (EFR)", line_color="#e11d48"
+    ),
+    ProgressionTreeTrack(
+        id="gas_blending", name="Gas Blending & Service", line_color="#eab308"
     ),
     ProgressionTreeTrack(
         id="specialty", name="Specialties & Skills", line_color="#64748b"
     ),
     ProgressionTreeTrack(
-        id="technical", name="Technical Open Circuit", line_color="#dc2626"
-    ),
-    ProgressionTreeTrack(
         id="professional", name="Professional Leadership", line_color="#059669"
     ),
-    ProgressionTreeTrack(id="overhead", name="Overhead / Cave", line_color="#d97706"),
-    ProgressionTreeTrack(id="ccr", name="Rebreather (CCR & SCR)", line_color="#8b5cf6"),
 ]
 
 
 def determine_track(cert: CertificationLevel) -> str:
+    # Return authoritative explicit database column if populated
+    if getattr(cert, "track", None):
+        return cert.track
+
     cat = (cert.category or "").lower()
     name = (cert.name or "").lower()
 
@@ -133,35 +148,70 @@ def determine_track(cert: CertificationLevel) -> str:
     ):
         return "professional"
 
-    # 4. Foundations & Primers Gateway Track (e.g. GUE Fundamentals, Performance Diver, Primers)
+    # 4. Foundations & Primers Gateway Track (e.g. GUE Fundamentals, Performance Diver, Primers, Intro to Tech)
     if "gas blender" not in name and (
         any(k in cat for k in ["foundation", "primer"])
-        or any(k in name for k in ["fundamentals", "performance diver", "primer"])
+        or any(
+            k in name
+            for k in ["fundamentals", "performance diver", "primer", "intro to tech"]
+        )
     ):
         return "foundations"
 
     # 5. Technical Open Circuit Track
-    if any(k in cat for k in ["technical", "tec", "extended range", "trimix"]) or any(
-        k in name for k in ["tec ", "trimix", "decompression", "xr ", "tech 60"]
+    # Any course allowing staged/planned decompression, using trimix/helitrox, or named deco/tec/xr
+    regime = (cert.deco_regime or "").lower()
+    is_deco = (
+        (regime != "" and regime != "no_decompression")
+        or (getattr(cert, "max_deco_stages", 0) or 0) > 0
+        or (getattr(cert, "max_deco_time_minutes", 0) or 0) > 0
+    )
+
+    if (
+        is_deco
+        or any(k in cat for k in ["technical", "tec", "extended range", "trimix"])
+        or any(
+            k in name
+            for k in [
+                "tec ",
+                "tec4",
+                "tec5",
+                "trimix",
+                "decompression",
+                "deco ",
+                "deco4",
+                "deco5",
+                "xr ",
+                "tech 60",
+                "helitrox",
+                "extended range",
+            ]
+        )
     ):
         return "technical"
 
-    # 6. Recreational Core (Explicit name match e.g. Recreational 1, 2, 3, Open Water, Discover, Supervised)
+    # 6. Recreational Core (Strictly no-decompression autonomous entry/core courses)
     if any(
         k in name
         for k in [
-            "recreational",
             "open water",
             "ocean diver",
             "scuba diver",
             "discover",
             "supervised",
+            "adventure diver",
+            "advanced adventurer",
+            "stress & rescue",
+            "stress and rescue",
+            "rescue diver",
+            "master scuba diver",
+            "master diver",
         ]
-    ):
+    ) or ("recreational" in name and not is_deco):
         return "recreational"
 
     # 7. Specialties & Skills
-    if any(k in cat for k in ["specialt"]):
+    if any(k in cat for k in ["specialt"]) or "specialty" in name:
         return "specialty"
 
     # 8. Recreational Fallback

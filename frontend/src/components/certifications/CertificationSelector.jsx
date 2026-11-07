@@ -8,61 +8,64 @@ import {
   Compass,
   Cpu,
   Flame,
+  FlaskConical,
+  HeartPulse,
   Layers,
   Milestone,
   Plus,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
 import PropTypes from 'prop-types';
 import React, { useId, useMemo, useRef, useState } from 'react';
 
+export const LEFT_TRACKS = [
+  { id: 'recreational', name: 'Recreational Core', color: '#0284c7', icon: Anchor },
+  { id: 'technical', name: 'Technical Open Circuit', color: '#dc2626', icon: Flame },
+  { id: 'ccr', name: 'Rebreathers (CCR & SCR)', color: '#8b5cf6', icon: Cpu },
+  { id: 'overhead', name: 'Overhead Environments', color: '#d97706', icon: Milestone },
+  { id: 'sidemount', name: 'Sidemount Diving', color: '#b45309', icon: SlidersHorizontal },
+];
+
+export const RIGHT_TRACKS = [
+  { id: 'foundations', name: 'Foundations & Primers', color: '#06b6d4', icon: Layers },
+  { id: 'first_aid', name: 'Emergency First Response', color: '#e11d48', icon: HeartPulse },
+  { id: 'gas_blending', name: 'Gas Blending & Service', color: '#eab308', icon: FlaskConical },
+  { id: 'specialty', name: 'Specialties & Skills', color: '#64748b', icon: Sparkles },
+  { id: 'professional', name: 'Professional Leadership', color: '#059669', icon: Award },
+];
+
 export const PROGRESSION_TRACKS = [
   { id: 'all', name: 'All Lines', color: '#475569', icon: Compass },
-  { id: 'recreational', name: 'Recreational Core', color: '#0284c7', icon: Anchor },
-  { id: 'foundations', name: 'Foundations & Primers', color: '#06b6d4', icon: Layers },
-  { id: 'specialty', name: 'Specialties & Skills', color: '#64748b', icon: Sparkles },
-  { id: 'technical', name: 'Technical Open Circuit', color: '#dc2626', icon: Flame },
-  { id: 'overhead', name: 'Overhead / Cave', color: '#d97706', icon: Milestone },
-  { id: 'ccr', name: 'Rebreather (CCR & SCR)', color: '#8b5cf6', icon: Cpu },
-  { id: 'professional', name: 'Professional Leadership', color: '#059669', icon: Award },
+  ...LEFT_TRACKS,
+  ...RIGHT_TRACKS,
 ];
 
 const TRACK_ORDER_MAP = {
   recreational: 10,
-  foundations: 20,
-  specialty: 30,
-  technical: 40,
-  overhead: 50,
-  ccr: 60,
-  professional: 70,
+  technical: 20,
+  ccr: 30,
+  overhead: 40,
+  sidemount: 50,
+  foundations: 60,
+  first_aid: 70,
+  gas_blending: 80,
+  specialty: 90,
+  professional: 100,
 };
 
 function getTrackId(cert) {
-  // 1. Rebreather check first so "Try SCR/CCR" never ends up in recreational
-  const cat = (cert.category || '').toLowerCase();
-  const name = (cert.name || '').toLowerCase();
-  if (
-    cert.apparatus_type === 'closed_circuit_rebreather' ||
-    cert.apparatus_type === 'semi_closed' ||
-    cat.includes('ccr') ||
-    cat.includes('rebreather') ||
-    cat.includes('scr') ||
-    name.includes('ccr') ||
-    name.includes('rebreather') ||
-    name.includes('scr') ||
-    name.includes('rb80')
-  ) {
-    return 'ccr';
-  }
-
-  // 2. If cert already has track from backend determine_track
+  // 1. Authoritative track from database / curriculum
   if (cert.track && TRACK_ORDER_MAP[cert.track]) {
     return cert.track;
   }
 
-  // 3. Overhead & Cave
+  const cat = (cert.category || '').toLowerCase();
+  const name = (cert.name || '').toLowerCase();
+
+  // 2. Overhead & Cave
   if (
     cat.includes('cave') ||
     cat.includes('cavern') ||
@@ -91,13 +94,19 @@ function getTrackId(cert) {
   }
 
   // 5. Technical Open Circuit
+  const regime = (cert.deco_regime || '').toLowerCase();
+  const isDeco =
+    Boolean(cert.staged_decompression_allowed) || (regime !== '' && regime !== 'no_decompression');
+
   if (
+    isDeco ||
     cat.includes('technical') ||
     cat.includes('tecrec') ||
     cat.includes('extended range') ||
     name.includes('tec ') ||
     name.includes('trimix') ||
-    name.includes('deco')
+    name.includes('deco') ||
+    name.includes('helitrox')
   ) {
     return 'technical';
   }
@@ -352,6 +361,57 @@ export default function CertificationSelector({
     }
   };
 
+  const renderTrackButton = (track, side) => {
+    const Icon = track.icon;
+    const isSelected = selectedTrackFilter === track.id;
+    const count = trackCounts[track.id] || 0;
+
+    return (
+      <div key={track.id} className='relative group'>
+        <button
+          type='button'
+          onClick={() => setSelectedTrackFilter(prev => (prev === track.id ? 'all' : track.id))}
+          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all duration-200 relative ${
+            isSelected
+              ? 'shadow-sm ring-2 ring-offset-1 dark:ring-offset-slate-800 scale-105'
+              : 'hover:scale-110 hover:shadow-xs'
+          }`}
+          style={{
+            backgroundColor: isSelected ? track.color : `${track.color}18`,
+            color: isSelected ? '#ffffff' : track.color,
+            border: isSelected ? `1px solid ${track.color}` : `1px solid ${track.color}35`,
+            boxShadow: isSelected ? `0 2px 8px ${track.color}40` : undefined,
+          }}
+          title={track.name}
+          aria-label={track.name}
+        >
+          <Icon className='w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:scale-110' />
+        </button>
+
+        {/* Interactive Sticker that Pops Out on Hover (Inward into the panel so it never clips viewport edges) */}
+        <div
+          className={`absolute top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 ease-out z-[10005] flex items-center gap-2 border text-white font-bold text-xs ${
+            side === 'left'
+              ? 'left-full ml-2 -translate-x-3 group-hover:translate-x-0'
+              : 'right-full mr-2 translate-x-3 group-hover:translate-x-0'
+          }`}
+          style={{
+            backgroundColor: track.color,
+            borderColor: `${track.color}ee`,
+          }}
+        >
+          <Icon className='w-3.5 h-3.5 shrink-0' />
+          <span>{track.name}</span>
+          {count > 0 && (
+            <span className='px-1.5 py-0.2 rounded-full text-[10px] bg-black/25 font-normal'>
+              {count}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
       data-testid='certification-selector'
@@ -390,68 +450,21 @@ export default function CertificationSelector({
               <PopoverPrimitive.Content
                 side='bottom'
                 align='end'
+                alignOffset={32}
                 sideOffset={8}
                 avoidCollisions={false}
-                className='z-[10002] w-[95vw] sm:w-[580px] flex flex-row rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl overflow-visible text-gray-900 dark:text-slate-100 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 max-h-[460px]'
+                className='z-[10002] w-[95vw] sm:w-[620px] flex flex-row rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl overflow-visible text-gray-900 dark:text-slate-100 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 max-h-[300px]'
               >
-                {/* Left Rail: Metro Line Interactive Stickers */}
-                <div className='w-11 sm:w-12 shrink-0 py-2.5 px-1 bg-gray-50/90 dark:bg-slate-750/90 border-r border-gray-100 dark:border-slate-700 flex flex-col items-center gap-1.5 select-none rounded-l-2xl'>
-                  {PROGRESSION_TRACKS.map(track => {
-                    const Icon = track.icon;
-                    const isSelected = selectedTrackFilter === track.id;
-                    const count = trackCounts[track.id] || 0;
-
-                    return (
-                      <div key={track.id} className='relative group'>
-                        <button
-                          type='button'
-                          onClick={() => setSelectedTrackFilter(track.id)}
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200 relative ${
-                            isSelected
-                              ? 'shadow-sm ring-2 ring-offset-1 dark:ring-offset-slate-800'
-                              : 'opacity-70 hover:opacity-100 hover:scale-105'
-                          }`}
-                          style={{
-                            backgroundColor: isSelected ? track.color : undefined,
-                            color: isSelected ? '#ffffff' : undefined,
-                            boxShadow: isSelected ? `0 2px 8px ${track.color}40` : undefined,
-                          }}
-                          title={track.name}
-                          aria-label={track.name}
-                        >
-                          {!isSelected ? (
-                            <span
-                              className='w-3 h-3 rounded-full flex items-center justify-center transition-transform group-hover:scale-125'
-                              style={{ backgroundColor: track.color }}
-                            />
-                          ) : (
-                            <Icon className='w-4 h-4 text-white' />
-                          )}
-                        </button>
-
-                        {/* Interactive Sticker that Pops Out to the Left on Hover */}
-                        <div
-                          className='absolute right-full top-1/2 -translate-y-1/2 mr-2 px-2.5 py-1 rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 ease-out translate-x-3 group-hover:translate-x-0 z-[10005] flex items-center gap-2 border text-white font-bold text-xs'
-                          style={{
-                            backgroundColor: track.color,
-                            borderColor: `${track.color}ee`,
-                          }}
-                        >
-                          <Icon className='w-3.5 h-3.5 shrink-0' />
-                          <span>{track.name}</span>
-                          {count > 0 && (
-                            <span className='px-1.5 py-0.2 rounded-full text-[10px] bg-black/25 font-normal'>
-                              {count}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                {/* Left Rail: 5 Tracks labeled Track */}
+                <div className='w-10 sm:w-11 shrink-0 py-2 px-0.5 bg-gray-50/90 dark:bg-slate-750/90 border-r border-gray-100 dark:border-slate-700 flex flex-col items-center gap-1 select-none rounded-l-2xl'>
+                  <span className='text-[9px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-500 pb-1 border-b border-gray-200 dark:border-slate-700 w-full text-center'>
+                    Track
+                  </span>
+                  {LEFT_TRACKS.map(track => renderTrackButton(track, 'left'))}
                 </div>
 
-                {/* Right Main Panel: Search, Agency Filter, Sort Mode & Course List */}
-                <div className='flex-1 flex flex-col min-w-0 overflow-hidden rounded-r-2xl'>
+                {/* Center Main Panel: Search, Agency Filter, Sort Mode & Course List */}
+                <div className='flex-1 flex flex-col min-w-0 overflow-hidden'>
                   {/* Top Header: Search & Controls */}
                   <div className='p-2 sm:p-2.5 border-b border-gray-100 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-750/60 space-y-1.5'>
                     <div className='relative'>
@@ -475,6 +488,26 @@ export default function CertificationSelector({
                         </button>
                       )}
                     </div>
+
+                    {/* Active Track Filter Pill (if selected) */}
+                    {selectedTrackFilter !== 'all' && (
+                      <div className='flex items-center justify-between gap-1.5 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-slate-700 text-xs'>
+                        <span className='text-[10px] sm:text-xs text-gray-500 dark:text-slate-400'>
+                          Filtered by:
+                        </span>
+                        <button
+                          type='button'
+                          onClick={() => setSelectedTrackFilter('all')}
+                          className='inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold text-white shadow-xs'
+                          style={{
+                            backgroundColor: getTrackColor(selectedTrackFilter),
+                          }}
+                        >
+                          <span>{getTrackDisplayName(selectedTrackFilter)}</span>
+                          <X className='w-3 h-3 hover:opacity-80' />
+                        </button>
+                      </div>
+                    )}
 
                     {/* Agency Filter Chips & Sort Mode Toggle in ONE compact row */}
                     <div className='flex items-center justify-between gap-1.5 pt-0.5'>
@@ -612,6 +645,14 @@ export default function CertificationSelector({
                       })
                     )}
                   </div>
+                </div>
+
+                {/* Right Rail: 5 Tracks labeled Track */}
+                <div className='w-10 sm:w-11 shrink-0 py-2 px-0.5 bg-gray-50/90 dark:bg-slate-750/90 border-l border-gray-100 dark:border-slate-700 flex flex-col items-center gap-1 select-none rounded-r-2xl'>
+                  <span className='text-[9px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-500 pb-1 border-b border-gray-200 dark:border-slate-700 w-full text-center'>
+                    Track
+                  </span>
+                  {RIGHT_TRACKS.map(track => renderTrackButton(track, 'right'))}
                 </div>
               </PopoverPrimitive.Content>
             </PopoverPrimitive.Portal>

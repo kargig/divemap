@@ -58,7 +58,8 @@
         "Scuba Diver",
         "Supervised Diver",
         "Open Water Diver"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Supervised Diver",
@@ -113,7 +114,8 @@
       "downstream_unlocked_names": [
         "Open Water Diver",
         "Recreational 1"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Recreational Diver 1 (Open Water)",
@@ -173,7 +175,8 @@
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
       ],
-      "required_rig": "GUE Single Tank Rig (Backplate/Wing with Long Hose)"
+      "required_rig": "GUE Single Tank Rig (Backplate/Wing with Long Hose)",
+      "track": "recreational"
     },
     {
       "name": "Recreational Diver 2 (Advanced Open Water)",
@@ -231,7 +234,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Recreational Diver 3 (Master Diver)",
@@ -286,12 +290,13 @@
       "downstream_unlocked_names": [
         "Technical Diver 1",
         "Cave Diver 1"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Performance Diver",
       "slug": "performance-diver",
-      "category": "General",
+      "category": "Foundations & Primers",
       "status": "active",
       "version_year": 2024,
       "progression_order": 80,
@@ -339,7 +344,8 @@
       ],
       "downstream_unlocked_names": [
         "Fundamentals (Rec Pass)"
-      ]
+      ],
+      "track": "foundations"
     },
     {
       "name": "Fundamentals (Rec Pass)",
@@ -396,7 +402,8 @@
         "Recreational 2",
         "Fundamentals (Tec Pass)",
         "DPV 1"
-      ]
+      ],
+      "track": "foundations"
     },
     {
       "name": "Fundamentals (Tec Pass)",
@@ -451,7 +458,8 @@
         "Technical Diver 1",
         "Cave Diver 1",
         "DPV 2"
-      ]
+      ],
+      "track": "foundations"
     },
     {
       "name": "Doubles Primer",
@@ -500,7 +508,8 @@
         "Recreational Diver 1 (Open Water)",
         "Fundamentals (Rec Pass)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "foundations"
     },
     {
       "name": "Drysuit Primer",
@@ -549,7 +558,8 @@
         "Recreational Diver 1 (Open Water)",
         "Fundamentals (Rec Pass)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "foundations"
     },
     {
       "name": "Triox Primer",
@@ -598,7 +608,8 @@
         "Recreational Diver 1 (Open Water)",
         "Fundamentals (Rec Pass)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "foundations"
     },
     {
       "name": "Navigation Primer",
@@ -647,7 +658,8 @@
         "Recreational Diver 1 (Open Water)",
         "Fundamentals (Rec Pass)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "foundations"
     },
     {
       "name": "Rescue Primer",
@@ -703,7 +715,8 @@
         "Master Scuba Diver",
         "Divemaster",
         "Dive Guide"
-      ]
+      ],
+      "track": "foundations"
     },
     {
       "name": "Technical Diver 1",
@@ -760,7 +773,8 @@
       "downstream_unlocked_names": [
         "Tech 60",
         "Technical Diver 2"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Tech 60",
@@ -814,7 +828,8 @@
       ],
       "downstream_unlocked_names": [
         "Technical Diver 2"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Technical Diver 2",
@@ -869,7 +884,8 @@
       ],
       "downstream_unlocked_names": [
         "Technical Diver 3"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Technical Diver 3",
@@ -917,7 +933,8 @@
       "upstream_prerequisite_names": [
         "Technical Diver 2"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     },
     {
       "name": "CCR Fundamentals",
@@ -970,7 +987,8 @@
       ],
       "downstream_unlocked_names": [
         "CCR Technical Level 1"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "RB80 Rebreather",
@@ -1025,7 +1043,8 @@
       "downstream_unlocked_names": [
         "Cave Diver 2",
         "Technical Diver 2"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "CCR Technical Level 1",
@@ -1077,7 +1096,8 @@
       ],
       "downstream_unlocked_names": [
         "CCR Technical Level 2"
-      ]
+      ],
+      "track": "ccr"
     },
     {
       "name": "CCR Technical Level 2",
@@ -1127,7 +1147,8 @@
       "upstream_prerequisite_names": [
         "CCR Technical Level 1"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "ccr"
     },
     {
       "name": "Cave Diver 1",
@@ -1180,7 +1201,8 @@
       ],
       "downstream_unlocked_names": [
         "Cave Diver 2"
-      ]
+      ],
+      "track": "overhead"
     },
     {
       "name": "Cave Diver 2",
@@ -1233,7 +1255,8 @@
       ],
       "downstream_unlocked_names": [
         "Cave Diver 3"
-      ]
+      ],
+      "track": "overhead"
     },
     {
       "name": "Cave Diver 3",
@@ -1284,7 +1307,8 @@
       "upstream_prerequisite_names": [
         "Cave Diver 2"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "Cave Sidemount",
@@ -1336,7 +1360,8 @@
       ],
       "downstream_unlocked_names": [
         "Cave Diver 2"
-      ]
+      ],
+      "track": "sidemount"
     },
     {
       "name": "Underwater Cave Survey",
@@ -1386,7 +1411,8 @@
       "upstream_prerequisite_names": [
         "Cave Diver 1"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "Cave DPV",
@@ -1436,7 +1462,8 @@
       "upstream_prerequisite_names": [
         "Cave Diver 1"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "DPV 1",
@@ -1488,7 +1515,8 @@
       ],
       "downstream_unlocked_names": [
         "DPV 2"
-      ]
+      ],
+      "track": "specialty"
     },
     {
       "name": "DPV 2",
@@ -1539,7 +1567,8 @@
         "DPV 1",
         "Technical Diver 1"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Documentation Diver",
@@ -1585,7 +1614,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Photogrammetry Diver",
@@ -1631,7 +1661,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Scientific Diver",
@@ -1677,7 +1708,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Gas Blender",
@@ -1725,7 +1757,8 @@
       "upstream_prerequisite_names": [
         "Enriched Air Diver (Nitrox)"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "gas_blending"
     }
   ]
 }

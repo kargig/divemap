@@ -11,7 +11,7 @@
     {
       "name": "Intro to Tech",
       "slug": "intro-to-tech",
-      "category": "General",
+      "category": "Foundations & Primers",
       "status": "active",
       "version_year": 2024,
       "progression_order": 100,
@@ -59,7 +59,8 @@
         "Advanced Nitrox Diver",
         "XR Nitrox",
         "Decompression Diving"
-      ]
+      ],
+      "track": "foundations"
     },
     {
       "name": "Advanced Nitrox Diver",
@@ -111,12 +112,13 @@
       "upstream_prerequisite_names": [
         "Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Decompression Procedures Diver",
       "slug": "decompression-procedures-diver",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 300,
@@ -167,7 +169,8 @@
       "downstream_unlocked_names": [
         "Extended Range Diver",
         "Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Extended Range Diver",
@@ -223,12 +226,13 @@
       "downstream_unlocked_names": [
         "Trimix Diver",
         "Advanced Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Trimix Diver",
       "slug": "trimix-diver",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 500,
@@ -279,12 +283,13 @@
       ],
       "downstream_unlocked_names": [
         "Advanced Trimix Diver"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Advanced Trimix Diver",
       "slug": "advanced-trimix-diver",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 600,
@@ -332,7 +337,8 @@
       "upstream_prerequisite_names": [
         "Trimix Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     },
     {
       "name": "Helitrox Diver",
@@ -378,7 +384,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     },
     {
       "name": "CCR Air Diluent / Decompression / Mixed Gas / Hypoxic",
@@ -428,7 +435,8 @@
       "upstream_prerequisite_names": [
         "Tec 60 CCR"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "ccr"
     },
     {
       "name": "Advanced Wreck",
@@ -477,12 +485,13 @@
         "Advanced Nitrox Diver",
         "Decompression Procedures Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "Cavern / Cave / Full Cave",
       "slug": "cavern-cave-full-cave",
-      "category": "General",
+      "category": "Overhead / Cave",
       "status": "active",
       "version_year": 2024,
       "progression_order": 100,
@@ -530,7 +539,8 @@
       "downstream_unlocked_names": [
         "Intro to Cave Diver",
         "Cave Diving"
-      ]
+      ],
+      "track": "overhead"
     },
     {
       "name": "Technical Sidemount",
@@ -581,7 +591,8 @@
       ],
       "downstream_unlocked_names": [
         "Decompression Procedures Diver"
-      ]
+      ],
+      "track": "sidemount"
     }
   ]
 }

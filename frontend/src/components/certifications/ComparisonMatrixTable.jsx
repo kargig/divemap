@@ -4,11 +4,14 @@ import { Link } from 'react-router-dom';
 
 const TRACK_CONFIG = {
   recreational: { name: 'Recreational Core', color: '#0284c7' },
-  foundations: { name: 'Foundations & Primers', color: '#06b6d4' },
-  specialty: { name: 'Specialties & Skills', color: '#64748b' },
   technical: { name: 'Technical Open Circuit', color: '#dc2626' },
-  overhead: { name: 'Overhead / Cave', color: '#d97706' },
-  ccr: { name: 'Rebreather (CCR & SCR)', color: '#8b5cf6' },
+  ccr: { name: 'Rebreathers (CCR & SCR)', color: '#8b5cf6' },
+  overhead: { name: 'Overhead Environments', color: '#d97706' },
+  sidemount: { name: 'Sidemount Diving', color: '#b45309' },
+  foundations: { name: 'Foundations & Primers', color: '#06b6d4' },
+  first_aid: { name: 'Emergency First Response (EFR)', color: '#e11d48' },
+  gas_blending: { name: 'Gas Blending & Service', color: '#eab308' },
+  specialty: { name: 'Specialties & Skills', color: '#64748b' },
   professional: { name: 'Professional Leadership', color: '#059669' },
 };
 

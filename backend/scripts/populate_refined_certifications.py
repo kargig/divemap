@@ -200,6 +200,7 @@ def populate_certifications(
             cert.name = name
             cert.slug = slug
             cert.category = c_data.get("category", cert.category)
+            cert.track = c_data.get("track", cert.track)
             cert.status = c_data.get("status", "active")
             cert.version_year = c_data.get("version_year", cert.version_year)
             cert.progression_order = c_data.get("progression_order", 100)

@@ -66,7 +66,8 @@
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
       ],
-      "required_rig": "single_cylinder"
+      "required_rig": "single_cylinder",
+      "track": "recreational"
     },
     {
       "name": "Sports Diver",
@@ -124,7 +125,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "specialty"
     },
     {
       "name": "Dive Leader",
@@ -178,7 +180,8 @@
       ],
       "downstream_unlocked_names": [
         "Assistant Instructor"
-      ]
+      ],
+      "track": "professional"
     },
     {
       "name": "Advanced Diver",
@@ -224,7 +227,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "First Class Diver",
@@ -270,7 +274,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Boat Handling / Chartwork & Position Fixing",
@@ -316,7 +321,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Marine Life Identification / Underwater Photography",
@@ -362,12 +368,13 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "First Aid for Divers / Oxygen Administration",
       "slug": "first-aid-for-divers-oxygen-administration",
-      "category": "Specialties",
+      "category": "Emergency First Response & Medical",
       "status": "active",
       "version_year": 2024,
       "progression_order": 2,
@@ -376,39 +383,42 @@
       "is_unit_specific": false,
       "diluent_type": null,
       "overhead_environment": "open_water",
-      "max_depth": "30m (100ft)",
-      "max_depth_meters": 30,
+      "max_depth": "N/A (Dry Workshop)",
+      "max_depth_meters": 0,
       "depth_conditions": null,
       "deco_regime": "no_decompression",
       "max_deco_time_minutes": null,
       "deco_time_limit": "No decompression",
-      "bottom_gas_type": "air",
-      "gases": "Air",
-      "max_oxygen_percent": 21,
+      "bottom_gas_type": "medical_oxygen",
+      "gases": "Medical Oxygen (100% O2) & First Aid equipment",
+      "max_oxygen_percent": 100,
       "min_oxygen_percent": 21,
       "max_deco_stages": 0,
       "bailout_cylinders": 0,
-      "tanks": "Single cylinder",
-      "allowed_configurations": [
-        "single_cylinder"
-      ],
+      "tanks": "Emergency Oxygen Unit",
+      "allowed_configurations": [],
       "mandatory_rig": null,
-      "min_age": 15,
-      "min_logged_dives": 5,
+      "min_age": 12,
+      "min_logged_dives": 0,
       "min_ccr_hours": 0,
       "special_entry_requirements": null,
       "unsupervised_buddy_diving": true,
-      "prerequisites": "Min age 15, 5 logged dives",
-      "dive_center_notes": null,
-      "course_duration": "2 to 3 Days",
-      "min_training_dives": 2,
+      "prerequisites": "Minimum age 12; open to BSAC members and divers from any recognized agency.",
+      "dive_center_notes": "Delivered through BSAC club and regional training centers via practical workshops emphasizing real UK coastal and RHIB diving conditions. Instruction incorporates comprehensive manikin rescue breathing, casualty positioning, and rigorous strip-down and reassembly drills of BSAC-standard diver oxygen kits. Practical scenario testing evaluates candidates on prioritizing casualty care, radio calling for coastguard/MEDEVAC assistance, and maintaining steady high-concentration oxygen therapy.",
+      "course_duration": "1 Day",
+      "min_training_dives": 0,
       "classroom_hours": 6,
-      "course_summary": null,
+      "course_summary": "The BSAC First Aid for Divers / Oxygen Administration combined skill development course focuses on immediate pier-side and boat-deck stabilization of decompression illness, arterial gas embolism, and immersion pulmonary edema. Participants master current UK/ERC resuscitation guidelines, AED operations, and the precise therapeutic application of pure normobaric oxygen. Practical modules teach setup of constant-flow systems, pocket masks with O2 ports, and closed demand breathing valves for both conscious and unconscious divers.",
       "qualifications_summary": [],
-      "iso_standard": null,
+      "iso_standard": "ILCOR Guidelines / Resuscitation Council UK (RCUK) / ERC Guidelines",
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [
+        "Sports Diver",
+        "Dive Leader",
+        "Advanced Diver"
+      ],
+      "track": "first_aid"
     },
     {
       "name": "Wreck Diving / Search and Recovery",
@@ -454,7 +464,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Twin-set Diver / Accelerated Decompression",
@@ -500,7 +511,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     }
   ]
 }

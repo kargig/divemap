@@ -68,15 +68,14 @@ def test_seo_prerender_certification_page(client: TestClient, db_session):
     assert "EducationalOccupationalCredential" in html
 
 
-def test_seo_prerender_comparison_page(client: TestClient, db_session):
+def test_seo_prerender_comparison_landing_page(client: TestClient):
     response = client.get("/api/v1/seo/html/resources/certifications/compare")
     assert response.status_code == 200
     html = response.text
     assert "Compare Scuba Diving Certifications" in html
-    assert "Side-by-side technical comparison" in html
 
 
-def test_sitemap_includes_organizations_certifications_and_comparisons(db_session):
+def test_sitemap_includes_organizations_and_certifications(db_session):
     from generate_static_content import generate_content
 
     org = DivingOrganization(
@@ -104,4 +103,5 @@ def test_sitemap_includes_organizations_certifications_and_comparisons(db_sessio
         "/resources/diving-organizations/sta_map/certifications/sitemap-test-diver"
         in sitemap
     )
-    assert "/resources/certifications/compare?certs=" in sitemap
+    assert "/resources/certifications/compare" in sitemap
+    assert "/resources/certifications/compare?certs=" not in sitemap

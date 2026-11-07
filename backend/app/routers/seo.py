@@ -1373,12 +1373,12 @@ async def get_prerendered_page(
                 and parts[2] == "compare"
             ):
                 page_title = "Compare Scuba Diving Certifications | Divemap"
-                description = "Side-by-side technical comparison of diving certifications across PADI, SSI, GUE, TDI, CMAS, BSAC, and more."
+                description = "Side-by-side technical comparison of operational depth limits, decompression regimes, breathing gases, and equipment configurations across international diving agencies."
                 canonical = f"{base_url}/resources/certifications/compare"
                 main_content = """<main class="seo-prerender">
+                    <nav><a href="/resources/diving-organizations">Diving Organizations</a> &gt; Cross-Agency Comparison</nav>
                     <h1>Compare Scuba Diving Certifications</h1>
                     <p>Side-by-side technical comparison of operational depth limits, decompression regimes, breathing gases, and equipment configurations across international diving agencies.</p>
-                    <nav><a href="/resources/diving-organizations">Back to Diving Organizations</a></nav>
                 </main>"""
                 json_ld = {
                     "@context": "https://schema.org",

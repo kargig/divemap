@@ -702,19 +702,10 @@ def generate_content(db: Session, r2_client=None):
                     f"  <url>\n    <loc>{cert_url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
                 )
 
-    # Canonical cross-agency comparisons
-    canonical_comparisons = [
-        "tec-50,extended-range-xr,technical-diver-1",
-        "open-water-diver-owd,ocean-diver,recreational-diver-1-open-water",
-        "advanced-open-water-diver-aowd,sports-diver,recreational-diver-2-advanced-open-water",
-        "rescue-diver,diver-stress-rescue",
-        "tec-40,xr-nitrox,deco-40",
-    ]
-    for comp in canonical_comparisons:
-        comp_url = f"{BASE_URL}/resources/certifications/compare?certs={comp}"
-        sitemap_entries.append(
-            f"  <url>\n    <loc>{comp_url}</loc>\n    <lastmod>{now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>"
-        )
+    # Certification comparison main landing page (without parameterized comparison combinations)
+    sitemap_entries.append(
+        f"  <url>\n    <loc>{BASE_URL}/resources/certifications/compare</loc>\n    <lastmod>{now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
+    )
 
     # High-quality public curated lists only (non-empty; see seo_geo)
     curated_lists = query_substantial_public_lists(db)

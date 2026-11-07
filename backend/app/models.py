@@ -184,6 +184,7 @@ class CertificationLevel(Base):
         String(50), default="active", index=True
     )  # active, superseded, legacy, draft
     version_year = Column(Integer, nullable=True)
+    track = Column(String(50), nullable=True, index=True)
     progression_order = Column(Integer, default=1, index=True)
     superseded_by_id = Column(
         Integer,
@@ -301,12 +302,6 @@ class CertificationLevel(Base):
     @property
     def organization_logo_url(self) -> str | None:
         return self.diving_organization.logo_url if self.diving_organization else None
-
-    @property
-    def track(self) -> str:
-        from app.routers.diving_organizations import determine_track
-
-        return determine_track(self)
 
 
 class ShortLink(Base):

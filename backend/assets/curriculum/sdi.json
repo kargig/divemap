@@ -65,7 +65,8 @@
         "Sports Diver",
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Advanced Adventure Diver",
@@ -123,7 +124,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Rescue Diver",
@@ -179,7 +181,8 @@
         "Master Scuba Diver",
         "Divemaster",
         "Dive Guide"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Master Scuba Diver",
@@ -230,7 +233,8 @@
         "Rescue Diver",
         "Diver Stress & Rescue"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "recreational"
     },
     {
       "name": "Solo Diver",
@@ -282,7 +286,8 @@
       "upstream_prerequisite_names": [
         "Advanced Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Computer Nitrox",
@@ -334,7 +339,8 @@
       "upstream_prerequisite_names": [
         "Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Deep Diver",
@@ -385,7 +391,8 @@
       "upstream_prerequisite_names": [
         "Advanced Adventure Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Wreck Diver",
@@ -431,7 +438,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Navigation",
@@ -477,7 +485,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Dry Suit",
@@ -523,7 +532,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Search and Recovery",
@@ -569,7 +579,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Night / Limited Visibility",
@@ -615,7 +626,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Underwater Video / Still Photography",
@@ -661,7 +673,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Full Face Mask",
@@ -707,7 +720,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     }
   ]
 }

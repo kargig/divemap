@@ -65,7 +65,8 @@
         "Sports Diver",
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
-      ]
+      ],
+      "track": "recreational"
     },
     {
       "name": "Explorer 30",
@@ -123,7 +124,8 @@
         "Diver Stress & Rescue",
         "Tec 40",
         "XR Nitrox"
-      ]
+      ],
+      "track": "specialty"
     },
     {
       "name": "Deep 40",
@@ -174,7 +176,8 @@
       "upstream_prerequisite_names": [
         "Explorer 30"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Master Diver",
@@ -225,12 +228,13 @@
         "Rescue Diver",
         "Diver Stress & Rescue"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "recreational"
     },
     {
       "name": "Deco 40",
       "slug": "deco-40",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 200,
@@ -282,12 +286,13 @@
       ],
       "downstream_unlocked_names": [
         "Deco 50"
-      ]
+      ],
+      "track": "technical"
     },
     {
       "name": "Deco 50",
       "slug": "deco-50",
-      "category": "General",
+      "category": "Technical Track",
       "status": "active",
       "version_year": 2024,
       "progression_order": 400,
@@ -336,7 +341,8 @@
       "upstream_prerequisite_names": [
         "Deco 40"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "technical"
     },
     {
       "name": "Sidemount / Twinset",
@@ -382,7 +388,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "sidemount"
     },
     {
       "name": "Drysuit",
@@ -428,7 +435,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Night / Limited Visibility",
@@ -474,7 +482,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Navigation",
@@ -520,7 +529,8 @@
       "iso_standard": null,
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "specialty"
     },
     {
       "name": "Wreck / Advanced Wreck",
@@ -568,7 +578,8 @@
       "upstream_prerequisite_names": [
         "Advanced Open Water Diver"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "Cave 1 / 2",
@@ -619,7 +630,8 @@
       "upstream_prerequisite_names": [
         "Explorer 30"
       ],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "overhead"
     },
     {
       "name": "Rebreather (CCR) Levels",
@@ -667,7 +679,8 @@
       "iso_standard": null,
       "equivalency_tier": "ccr_air_diluent",
       "upstream_prerequisite_names": [],
-      "downstream_unlocked_names": []
+      "downstream_unlocked_names": [],
+      "track": "ccr"
     }
   ]
 }
