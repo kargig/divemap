@@ -22,6 +22,7 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: 'always',
     allowsLinkPreview: false,
+    allowsBackForwardNavigationGestures: true,
     scrollEnabled: true
   },
   plugins: {

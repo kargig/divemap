@@ -72,6 +72,7 @@ import { getDivingCenters } from '../services/divingCenters';
 import appleAuth from '../utils/appleAuth';
 import { getFullAvatarUrl } from '../utils/avatarHelpers';
 import { formatDate } from '../utils/dateHelpers';
+import { confirmDestructiveAction } from '../utils/dialogUtils';
 import { facebookAuth } from '../utils/facebookAuth';
 import {
   profileSchema,
@@ -415,12 +416,15 @@ const Profile = () => {
     },
   });
 
-  const handleDeleteAccount = () => {
-    if (
-      window.confirm(
-        'DANGER: Are you sure you want to delete your account?\n\nThis will deactivate your profile, hide your personal logs, and log you out immediately. To restore your account in the future, you will need to contact an administrator.'
-      )
-    ) {
+  const handleDeleteAccount = async () => {
+    const confirmed = await confirmDestructiveAction({
+      title: 'Delete Account',
+      message:
+        'This will deactivate your profile, hide your personal logs, and log you out immediately. To restore your account in the future, you will need to contact an administrator.',
+      destructiveText: 'Delete Account',
+      cancelText: 'Cancel',
+    });
+    if (confirmed) {
       deleteAccountMutation.mutate();
     }
   };

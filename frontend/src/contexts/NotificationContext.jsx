@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 
 import { getUnreadCount, getNewSinceLastCheck, updateLastCheck } from '../services/notifications';
+import { setBadgeCount } from '../utils/badgeUtils';
 
 import { useAuth } from './AuthContext';
 
@@ -38,6 +39,11 @@ export const NotificationProvider = ({ children }) => {
   });
 
   const unreadCount = unreadCountData?.unread_count || 0;
+
+  // Synchronize app icon badge on mobile home screen
+  useEffect(() => {
+    setBadgeCount(unreadCount);
+  }, [unreadCount]);
 
   // Fetch new notifications on login (only once per session)
   useEffect(() => {

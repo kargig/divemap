@@ -77,6 +77,7 @@ import { formatDate } from '../utils/dateHelpers';
 import { getDifficultyLabel } from '../utils/difficultyHelpers';
 import { buildGeoHubPath } from '../utils/geoHubs';
 import { decodeHtmlEntities, stripHtmlTags } from '../utils/htmlDecode';
+import { getDirectionsUrl } from '../utils/navigationUtils';
 import { handleRateLimitError } from '../utils/rateLimitHandler';
 import { slugify, getDiveSiteSlug } from '../utils/slugify';
 import { getTagColor } from '../utils/tagHelpers';
@@ -1162,12 +1163,16 @@ const DiveSiteDetail = () => {
                   {/* Location Actions: Directions and Full Map */}
                   <div className='flex flex-row gap-2 mb-3 w-full'>
                     <Button
-                      to={`https://www.google.com/maps/dir/?api=1&destination=${diveSite.latitude},${diveSite.longitude}`}
+                      to={getDirectionsUrl({
+                        latitude: diveSite.latitude,
+                        longitude: diveSite.longitude,
+                        label: diveSite.name,
+                      })}
                       target='_blank'
                       rel='noopener noreferrer'
                       variant='secondary'
                       className='flex-[1.8] px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md shadow-sm'
-                      title='Get driving directions from Google Maps'
+                      title='Get driving or boating directions'
                       icon={<Navigation className='h-3.5 w-3.5 sm:h-4 sm:w-4' />}
                     >
                       <span className='whitespace-nowrap'>Get Directions</span>
