@@ -1,11 +1,15 @@
-import { Capacitor } from '@capacitor/core';
 import { Share2 } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 
 import haptics from '../utils/haptics';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
-import { generateShareContent, generateShareUrl, openNativeShare } from '../utils/shareUtils';
+import {
+  canShareNatively,
+  generateShareContent,
+  generateShareUrl,
+  openNativeShare,
+} from '../utils/shareUtils';
 
 import ShareModal from './ShareModal';
 import Button from './ui/Button';
@@ -41,23 +45,21 @@ const ShareButton = ({
 
     haptics.impactLight();
 
-    if (Capacitor.isNativePlatform()) {
+    if (canShareNatively()) {
       try {
         const content = generateShareContent(entityType, entityData);
         const url = generateShareUrl(entityType, entityData.id, additionalParams);
-        const shared = await openNativeShare({
+        await openNativeShare({
           title: decodeHtmlEntities(content.title || ''),
           text: decodeHtmlEntities(content.description || ''),
           url,
         });
-        if (!shared) {
-          setIsModalOpen(true);
-        }
+        return;
       } catch (err) {
         console.error('ShareButton native share failed:', err);
         setIsModalOpen(true);
+        return;
       }
-      return;
     }
 
     setIsModalOpen(true);

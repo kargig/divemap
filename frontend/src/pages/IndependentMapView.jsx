@@ -35,6 +35,8 @@ import WindOverlayToggle from '../components/WindOverlayToggle';
 import { useTheme } from '../contexts/ThemeContext';
 import { useResponsive, useResponsiveScroll } from '../hooks/useResponsive';
 import { useViewportData } from '../hooks/useViewportData';
+import haptics from '../utils/haptics';
+import { canShareNatively, openNativeShare } from '../utils/shareUtils';
 
 const LeafletMapView = lazy(() => import('../components/LeafletMapView'));
 
@@ -791,11 +793,14 @@ const IndependentMapView = () => {
 
   // Handle share button click
   const handleShareClick = async () => {
+    haptics.impactLight();
     const longUrl = generateShareUrl();
     setIsGeneratingLink(true);
+    let targetUrl = longUrl;
     try {
       const response = await api.post('/api/v1/short-links/create', { url: longUrl });
-      setShareUrl(response.data.short_url);
+      targetUrl = response.data.short_url;
+      setShareUrl(targetUrl);
     } catch (error) {
       console.error('Failed to generate short link', error);
       toast.error('Could not shorten link. Using full URL instead.');
@@ -803,9 +808,23 @@ const IndependentMapView = () => {
       setShareUrl(longUrl);
     } finally {
       setIsGeneratingLink(false);
-      setShowShareModal(true);
       setCopySuccess(false);
     }
+
+    if (canShareNatively()) {
+      try {
+        const shared = await openNativeShare({
+          title: 'Divemap - Interactive Map View',
+          text: 'Explore dive sites and marine conditions on Divemap!',
+          url: targetUrl,
+        });
+        if (shared) return;
+      } catch {
+        // Fall back to modal on unexpected error
+      }
+    }
+
+    setShowShareModal(true);
   };
 
   // Handle copy to clipboard

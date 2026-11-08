@@ -45,7 +45,9 @@ import { getDivingCenter, getDivingCenters, broadcastTrip } from '../services/di
 import { getParsedTrip, updateParsedTrip, deleteParsedTrip } from '../services/newsletters';
 import { extractErrorMessage } from '../utils/apiErrors';
 import { formatDate } from '../utils/dateHelpers';
+import haptics from '../utils/haptics';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
+import { openNativeShare } from '../utils/shareUtils';
 import { slugify } from '../utils/slugify';
 import { renderTextWithLinks } from '../utils/textHelpers';
 import { generateTripName } from '../utils/tripNameGenerator';
@@ -594,15 +596,16 @@ const TripDetail = () => {
 
         {/* Share Button (everyone can see) */}
         <Button
-          onClick={() => {
-            if (navigator.share) {
-              navigator.share({
-                title: `Dive Trip - ${generateTripName(trip)}`,
-                text: `Check out this dive trip on Divemap: ${generateTripName(trip)}`,
-                url: window.location.href,
-              });
-            } else {
-              navigator.clipboard.writeText(window.location.href);
+          onClick={async () => {
+            haptics.impactLight();
+            const shareData = {
+              title: `Dive Trip - ${generateTripName(trip)}`,
+              text: `Check out this dive trip on Divemap: ${generateTripName(trip)}`,
+              url: window.location.href,
+            };
+            const shared = await openNativeShare(shareData);
+            if (!shared && typeof navigator !== 'undefined' && navigator.clipboard) {
+              await navigator.clipboard.writeText(window.location.href);
               toast.success('Link copied to clipboard!');
             }
           }}
