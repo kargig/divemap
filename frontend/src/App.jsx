@@ -33,6 +33,7 @@ const AdminDivingCenters = lazy(() => import('./pages/AdminDivingCenters'));
 const AdminDivingOrganizationCertifications = lazy(
   () => import('./pages/AdminDivingOrganizationCertifications')
 );
+const AdminCertificationEditRequests = lazy(() => import('./pages/AdminCertificationEditRequests'));
 const AdminDivingOrganizations = lazy(() => import('./pages/AdminDivingOrganizations'));
 const AdminGeneralStatistics = lazy(() => import('./pages/AdminGeneralStatistics'));
 const AdminGrowthVisualizations = lazy(() => import('./pages/AdminGrowthVisualizations'));
@@ -72,6 +73,7 @@ const DivingCenters = lazy(() => import('./pages/DivingCenters'));
 const DivingOrganizationsPage = lazy(() => import('./pages/DivingOrganizationsPage'));
 const DivingOrganizationPage = lazy(() => import('./pages/DivingOrganizationPage'));
 const CertificationDetailsPage = lazy(() => import('./pages/CertificationDetailsPage'));
+const CertificationEditPage = lazy(() => import('./pages/CertificationEditPage'));
 const CertificationComparePage = lazy(() => import('./pages/CertificationComparePage'));
 const DivingTagsPage = lazy(() => import('./pages/DivingTagsPage'));
 const EditDive = lazy(() => import('./pages/EditDive'));
@@ -239,6 +241,10 @@ function AppContent() {
             <Route
               path='/resources/diving-organizations/:orgSlug/certifications/:certSlug'
               element={<CertificationDetailsPage />}
+            />
+            <Route
+              path='/resources/diving-organizations/:orgSlug/certifications/:certSlug/edit'
+              element={<CertificationEditPage />}
             />
             <Route
               path='/resources/certifications/compare'
@@ -562,7 +568,15 @@ function AppContent() {
               <Route path='general-statistics' element={<AdminGeneralStatistics />} />
               <Route path='growth-visualizations' element={<AdminGrowthVisualizations />} />
               <Route path='dive-sites' element={<AdminDiveSites />} />
-              <Route path='dive-sites/edit-requests' element={<AdminEditRequests />} />
+              <Route path='pending-edits' element={<AdminEditRequests />} />
+              <Route
+                path='dive-sites/edit-requests'
+                element={<Navigate to='/admin/pending-edits?tab=dive-sites' replace />}
+              />
+              <Route
+                path='certifications/edit-requests'
+                element={<Navigate to='/admin/pending-edits?tab=certifications' replace />}
+              />
               <Route path='diving-centers' element={<AdminDivingCenters />} />
               <Route path='dives' element={<AdminDives />} />
               <Route path='dive-routes' element={<AdminDiveRoutes />} />

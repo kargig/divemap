@@ -8,9 +8,12 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  Edit3,
+  Send,
 } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import toast from 'react-hot-toast';
 import { useQuery } from 'react-query';
 import { Link, useParams } from 'react-router-dom';
 
@@ -20,9 +23,12 @@ import NearbyCertificationsNav, {
   TRACK_ACCENTS,
 } from '../components/certifications/NearbyCertificationsNav';
 import OrganizationLogo from '../components/OrganizationLogo';
+import { AuthContext } from '../contexts/AuthContext';
 
 export default function CertificationDetailsPage() {
   const { orgSlug, certSlug } = useParams();
+  const auth = React.useContext(AuthContext);
+  const user = auth?.user || null;
 
   // Fetch certification details
   const {
@@ -190,6 +196,18 @@ export default function CertificationDetailsPage() {
                   {cert.iso_standard}
                 </span>
               )}
+              {cert.official_reference_url && (
+                <a
+                  href={cert.official_reference_url}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors'
+                  title='Visit official agency course specification'
+                >
+                  <ExternalLink className='w-3 h-3' />
+                  <span>Official course link</span>
+                </a>
+              )}
             </div>
 
             <h1 className='text-2xl sm:text-3xl font-black text-gray-900 dark:text-slate-100'>
@@ -203,6 +221,22 @@ export default function CertificationDetailsPage() {
           </div>
 
           <div className='flex items-center gap-2'>
+            {user && (
+              <Link
+                to={`/resources/diving-organizations/${orgSlug}/certifications/${certSlug}/edit`}
+                className='flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 hover:bg-gray-50 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 transition-colors'
+                title={
+                  user.is_admin || user.is_moderator
+                    ? 'Edit this certification'
+                    : 'Suggest a correction to this certification'
+                }
+              >
+                <Edit3 className='w-4 h-4' />
+                <span>
+                  {user.is_admin || user.is_moderator ? 'Edit Certification' : 'Suggest Edit'}
+                </span>
+              </Link>
+            )}
             <Link
               to={`/resources/certifications/compare?certs=${cert.slug}`}
               className='flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors'
@@ -387,6 +421,23 @@ export default function CertificationDetailsPage() {
                     Dive Center Notes:
                   </span>
                   {cert.dive_center_notes}
+                </div>
+              )}
+
+              {cert.official_reference_url && (
+                <div className='mt-4 pt-3 border-t border-gray-100 dark:border-slate-700 flex items-center justify-between flex-wrap gap-2'>
+                  <span className='font-semibold text-gray-500 dark:text-slate-400'>
+                    Curriculum Specification:
+                  </span>
+                  <a
+                    href={cert.official_reference_url}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-blue-600 dark:text-sky-400 hover:underline font-semibold inline-flex items-center gap-1.5'
+                  >
+                    <span>Official course link</span>
+                    <ExternalLink className='w-3.5 h-3.5' />
+                  </a>
                 </div>
               )}
             </div>

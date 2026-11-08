@@ -644,6 +644,125 @@ class NotificationService:
             )
             db.rollback()
 
+    async def notify_admins_pending_certification_edit(
+        self, edit_request_id: int, db: Session | None = None
+    ):
+        """
+        Notify admins and moderators about a new pending certification edit request.
+        """
+        if db is None:
+            from app.database import SessionLocal
+
+            isolated_db = SessionLocal()
+            try:
+                await self._notify_admins_pending_certification_edit_worker(
+                    edit_request_id, isolated_db
+                )
+            finally:
+                isolated_db.close()
+        else:
+            await self._notify_admins_pending_certification_edit_worker(
+                edit_request_id, db
+            )
+
+    async def _notify_admins_pending_certification_edit_worker(
+        self, edit_request_id: int, db: Session
+    ):
+        from sqlalchemy import or_
+
+        from app.models import (
+            CertificationEditRequest,
+            NotificationPreference,
+            User,
+        )
+
+        edit_req = (
+            db.query(CertificationEditRequest)
+            .filter(CertificationEditRequest.id == edit_request_id)
+            .first()
+        )
+        if not edit_req or not edit_req.certification or not edit_req.user:
+            return
+
+        cert = edit_req.certification
+        org = cert.diving_organization
+        cert_name = cert.name
+        org_name = org.acronym or org.name if org else "Agency"
+        requester_name = edit_req.user.username
+
+        notifiable_staff = (
+            db.query(User)
+            .filter(
+                User.enabled == True,
+                User.deleted_at.is_(None),
+                or_(User.is_admin == True, User.is_moderator == True),
+            )
+            .all()
+        )
+
+        title = "Pending Certification Edit"
+        message = f"User '{requester_name}' suggested a curriculum correction for '{cert_name}' ({org_name}). Please review."
+        link_url = "/admin/pending-edits?tab=certifications"
+
+        staff_ids = [u.id for u in notifiable_staff]
+        preferences = []
+        if staff_ids:
+            preferences = (
+                db.query(NotificationPreference)
+                .filter(
+                    NotificationPreference.user_id.in_(staff_ids),
+                    NotificationPreference.category == "moderation",
+                )
+                .all()
+            )
+
+        pref_map = {p.user_id: p for p in preferences}
+
+        for staff_member in notifiable_staff:
+            preference = pref_map.get(staff_member.id)
+            enable_website = preference.enable_website if preference else True
+            enable_push = (
+                getattr(preference, "enable_push", True) if preference else True
+            )
+            enable_email = preference.enable_email if preference else True
+            frequency = preference.frequency if preference else "immediate"
+
+            if not enable_website and not enable_email and not enable_push:
+                continue
+
+            notification = self.create_notification(
+                user_id=staff_member.id,
+                category="moderation",
+                title=title,
+                message=message,
+                link_url=link_url,
+                entity_type="certification_edit_request",
+                entity_id=edit_request_id,
+                db=db,
+            )
+
+            if notification:
+                if not enable_website:
+                    notification.is_read = True
+
+                if enable_email and frequency == "immediate":
+                    self._queue_email_notification(
+                        notification, staff_member, "system_notification", db
+                    )
+
+                if enable_push:
+                    self._queue_push_notifications(notification, staff_member, db)
+
+        try:
+            db.commit()
+        except Exception as e:
+            from app.monitoring import logger
+
+            logger.error(
+                f"Error committing notifications for certification edit request {edit_request_id}: {e}"
+            )
+            db.rollback()
+
     async def notify_users_for_new_dive_site(
         self, dive_site_id: int, db: Session
     ) -> int:
@@ -1359,3 +1478,6 @@ class NotificationService:
             f"Created {notification_count} admin notifications for diving center claim {diving_center_id}"
         )
         return notification_count
+
+
+notification_service = NotificationService()

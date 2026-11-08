@@ -66,7 +66,8 @@
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/open-water-scuba-diver/"
     },
     {
       "name": "Advanced Adventure Diver",
@@ -125,7 +126,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/advanced-adventure-diver/"
     },
     {
       "name": "Rescue Diver",
@@ -182,7 +184,8 @@
         "Divemaster",
         "Dive Guide"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/rescue-diver/"
     },
     {
       "name": "Master Scuba Diver",
@@ -234,7 +237,8 @@
         "Diver Stress & Rescue"
       ],
       "downstream_unlocked_names": [],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/master-scuba-diver/"
     },
     {
       "name": "Solo Diver",
@@ -287,7 +291,8 @@
         "Advanced Open Water Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/solo-diver/"
     },
     {
       "name": "Computer Nitrox",
@@ -340,7 +345,8 @@
         "Open Water Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/computer-nitrox-diver/"
     },
     {
       "name": "Deep Diver",
@@ -392,7 +398,8 @@
         "Advanced Adventure Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/deep-diver/"
     },
     {
       "name": "Wreck Diver",
@@ -439,7 +446,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/wreck-diver/"
     },
     {
       "name": "Navigation",
@@ -486,7 +494,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Dry Suit",
@@ -533,7 +542,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/dry-suit-diver/"
     },
     {
       "name": "Search and Recovery",
@@ -580,7 +590,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/search-and-recovery-diver/"
     },
     {
       "name": "Night / Limited Visibility",
@@ -627,7 +638,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/night-limited-visibility-diver/"
     },
     {
       "name": "Underwater Video / Still Photography",
@@ -674,7 +686,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Full Face Mask",
@@ -721,7 +734,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/sdi-diver-courses/full-face-mask-diver/"
     }
   ]
 }

@@ -66,7 +66,8 @@
         "Explorer 30",
         "Enriched Air Diver (Nitrox)"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://diveraid.com/open-water/"
     },
     {
       "name": "Explorer 30",
@@ -125,7 +126,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://diveraid.com/explorer-30/"
     },
     {
       "name": "Deep 40",
@@ -177,7 +179,8 @@
         "Explorer 30"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://diveraid.com/deep-40/"
     },
     {
       "name": "Master Diver",
@@ -389,7 +392,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": "https://diveraid.com/sidemount/"
     },
     {
       "name": "Drysuit",
@@ -530,7 +534,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://diveraid.com/navigation/"
     },
     {
       "name": "Wreck / Advanced Wreck",

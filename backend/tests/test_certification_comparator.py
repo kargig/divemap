@@ -266,3 +266,79 @@ def test_force_analysis_regeneration_admin_only(
     data = res_admin.json()
     assert "analysis" in data
     assert "Comparative Analysis" in data["analysis"]
+
+
+def test_admin_export_curriculum_json(
+    client: TestClient, db_session, admin_headers, auth_headers
+):
+    org = DivingOrganization(name="Export Test Agency", acronym="EXP_ORG")
+    db_session.add(org)
+    db_session.commit()
+
+    cert = CertificationLevel(
+        diving_organization_id=org.id,
+        name="Export Test Diver",
+        slug="export-test-diver",
+        track="recreational",
+        status="active",
+        max_depth="18m (60ft)",
+        max_depth_meters=18,
+    )
+    db_session.add(cert)
+    db_session.commit()
+
+    # Unauthenticated should fail
+    res_unauth = client.get(f"/api/v1/diving-organizations/{org.acronym}/export")
+    assert res_unauth.status_code in (401, 403)
+
+    # Regular user should fail
+    res_user = client.get(
+        f"/api/v1/diving-organizations/{org.acronym}/export",
+        headers=auth_headers,
+    )
+    assert res_user.status_code == 403
+
+    # Admin should succeed and download JSON
+    res_admin = client.get(
+        f"/api/v1/diving-organizations/{org.acronym}/export",
+        headers=admin_headers,
+    )
+    assert res_admin.status_code == 200
+    data = res_admin.json()
+    assert data["acronym"] == "EXP_ORG"
+    assert len(data["certifications"]) == 1
+    assert data["certifications"][0]["slug"] == "export-test-diver"
+    assert data["certifications"][0]["track"] == "recreational"
+    assert "attachment; filename=" in res_admin.headers.get("Content-Disposition", "")
+
+
+def test_user_suggest_certification_edit(client: TestClient, db_session, auth_headers):
+    org = DivingOrganization(name="Suggest Test Agency", acronym="SUGG_ORG")
+    db_session.add(org)
+    db_session.commit()
+
+    cert = CertificationLevel(
+        diving_organization_id=org.id,
+        name="Suggest Test Diver",
+        slug="suggest-test-diver",
+        track="recreational",
+        max_depth="18m",
+    )
+    db_session.add(cert)
+    db_session.commit()
+
+    # Suggest edit as authenticated user
+    payload = {
+        "proposed_changes": {"max_depth": "20m (65ft)", "max_depth_meters": 20},
+        "reference_url": "https://example.com/standards.pdf",
+        "notes": "Agency updated standards to 20m in 2024.",
+    }
+    res = client.post(
+        f"/api/v1/diving-organizations/{org.acronym}/certifications/{cert.slug}/suggest-edit",
+        json=payload,
+        headers=auth_headers,
+    )
+    assert res.status_code == 200
+    req_data = res.json()
+    assert req_data["status"] == "pending"
+    assert req_data["proposed_changes"]["max_depth"] == "20m (65ft)"

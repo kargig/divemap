@@ -185,6 +185,7 @@ class CertificationLevel(Base):
     )  # active, superseded, legacy, draft
     version_year = Column(Integer, nullable=True)
     track = Column(String(50), nullable=True, index=True)
+    has_custom_edits = Column(Boolean, default=False, nullable=False, index=True)
     progression_order = Column(Integer, default=1, index=True)
     superseded_by_id = Column(
         Integer,
@@ -252,6 +253,7 @@ class CertificationLevel(Base):
 
     # Standards & Equivalencies
     iso_standard = Column(String(100), nullable=True)
+    official_reference_url = Column(String(500), nullable=True)
     equivalency_tier = Column(String(100), index=True, nullable=True)
     equivalency_summary = Column(Text, nullable=True)
 
@@ -280,6 +282,11 @@ class CertificationLevel(Base):
         secondaryjoin="CertificationLevel.id == CertificationPrerequisite.prerequisite_id",
         backref="unlocked_courses",
     )
+    edit_requests = relationship(
+        "CertificationEditRequest",
+        back_populates="certification",
+        cascade="all, delete-orphan",
+    )
 
     @property
     def organization_name(self) -> str | None:
@@ -302,6 +309,39 @@ class CertificationLevel(Base):
     @property
     def organization_logo_url(self) -> str | None:
         return self.diving_organization.logo_url if self.diving_organization else None
+
+
+class CertificationEditRequest(Base):
+    __tablename__ = "certification_edit_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    certification_id = Column(
+        Integer,
+        ForeignKey("certification_levels.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    status = Column(
+        String(20), default="pending", nullable=False, index=True
+    )  # pending, approved, rejected
+    proposed_changes = Column(JSON, nullable=False)
+    reference_url = Column(String(500), nullable=True)
+    notes = Column(Text, nullable=True)
+    reviewed_by_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    certification = relationship("CertificationLevel", back_populates="edit_requests")
+    user = relationship("User", foreign_keys=[user_id])
+    reviewer = relationship("User", foreign_keys=[reviewed_by_id])
 
 
 class ShortLink(Base):

@@ -111,7 +111,7 @@ const AdminLayout = () => {
         },
         {
           name: 'Pending Edits',
-          path: '/admin/dive-sites/edit-requests',
+          path: '/admin/pending-edits',
           icon: <FileText className='h-4 w-4' />,
         },
         { name: 'Dive Routes', path: '/admin/dive-routes', icon: <Route className='h-4 w-4' /> },

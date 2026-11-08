@@ -578,6 +578,11 @@ def load_diving_organizations_router():
             prefix="/api/v1/certifications",
             tags=["Certifications"],
         )
+        app.include_router(
+            diving_organizations.admin_certifications_router,
+            prefix="/api/v1/admin/certifications",
+            tags=["Admin Certifications"],
+        )
 
         app._diving_organizations_router_loaded = True
         router_time = time.time() - router_start
@@ -815,6 +820,7 @@ async def lazy_router_loading(request: Request, call_next):
     if (
         path.startswith("/api/v1/diving-organizations")
         or path.startswith("/api/v1/certifications")
+        or path.startswith("/api/v1/admin/certifications")
         or is_docs
     ) and not hasattr(app, "_diving_organizations_router_loaded"):
         load_diving_organizations_router()

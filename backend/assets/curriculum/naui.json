@@ -329,7 +329,8 @@
         "Advanced Scuba Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.naui.org/courses/deep-diver/"
     },
     {
       "name": "Wreck Diving",
@@ -423,7 +424,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.naui.org/courses/night-diver/"
     },
     {
       "name": "Search and Recovery",

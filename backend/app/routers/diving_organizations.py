@@ -12,15 +12,23 @@ from fastapi import (
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.auth import get_current_user_optional, is_admin_or_moderator
+from app.auth import (
+    get_current_active_user,
+    get_current_user,
+    get_current_user_optional,
+    is_admin_or_moderator,
+)
 from app.database import get_db
 from app.models import (
+    CertificationEditRequest,
     CertificationLevel,
     CertificationPrerequisite,
     DivingOrganization,
     User,
 )
 from app.schemas import (
+    CertificationEditRequestCreate,
+    CertificationEditRequestResponse,
     CertificationLevelCreate,
     CertificationLevelDetailResponse,
     CertificationLevelResponse,
@@ -35,9 +43,12 @@ from app.schemas import (
     ProgressionTreeResponse,
     ProgressionTreeTrack,
 )
+from app.services.notification_service import NotificationService
 
 router = APIRouter()
 certifications_router = APIRouter()
+admin_certifications_router = APIRouter()
+notification_service = NotificationService()
 
 
 def slugify(text: str) -> str:
@@ -720,10 +731,260 @@ async def update_certification_level(
     update_data = level_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(level, field, value)
+    if "has_custom_edits" not in update_data:
+        level.has_custom_edits = True
 
     db.commit()
     db.refresh(level)
     return level
+
+
+@router.post("/{identifier}/levels/{level_id}/reset-custom")
+async def reset_certification_level_custom(
+    identifier: str,
+    level_id: int,
+    revert_to_seed: bool = Query(
+        True,
+        description="Whether to immediately revert attributes back to official seed JSON",
+    ),
+    db: Session = Depends(get_db),
+    current_admin: dict = Depends(is_admin_or_moderator),
+):
+    """
+    Reset a customized certification to seed-managed (has_custom_edits=False),
+    allowing future backend init scripts/migrations to overwrite it with official updates.
+    """
+    import json
+    from pathlib import Path
+
+    organization = get_org_by_id_or_name(db, identifier)
+    if not organization:
+        raise HTTPException(status_code=404, detail="Diving organization not found")
+
+    level = (
+        db.query(CertificationLevel)
+        .filter(
+            CertificationLevel.id == level_id,
+            CertificationLevel.diving_organization_id == organization.id,
+        )
+        .first()
+    )
+    if not level:
+        raise HTTPException(status_code=404, detail="Certification level not found")
+
+    reverted_from_seed = False
+    if revert_to_seed:
+        backend_dir = Path(__file__).resolve().parent.parent.parent
+        curriculum_dir = backend_dir / "assets" / "curriculum"
+        org_code = (organization.acronym or organization.slug or "").lower()
+        json_file = curriculum_dir / f"{org_code}.json"
+
+        if json_file.exists():
+            with open(json_file, encoding="utf-8") as jf:
+                data = json.load(jf)
+            for c_data in data.get("certifications", []):
+                if c_data.get("slug") == level.slug or c_data.get("name") == level.name:
+                    level.name = c_data.get("name", level.name)
+                    level.category = c_data.get("category", level.category)
+                    level.track = c_data.get("track", level.track)
+                    level.status = c_data.get("status", "active")
+                    level.version_year = c_data.get("version_year", level.version_year)
+                    level.apparatus_type = c_data.get("apparatus_type", "open_circuit")
+                    level.is_unit_specific = c_data.get("is_unit_specific", False)
+                    level.overhead_environment = c_data.get(
+                        "overhead_environment", "open_water"
+                    )
+                    level.max_depth = c_data.get("max_depth", level.max_depth)
+                    level.max_depth_meters = c_data.get(
+                        "max_depth_meters", level.max_depth_meters
+                    )
+                    level.deco_regime = c_data.get("deco_regime", "no_decompression")
+                    level.deco_time_limit = c_data.get(
+                        "deco_time_limit", level.deco_time_limit
+                    )
+                    level.bottom_gas_type = c_data.get("bottom_gas_type", "air")
+                    level.gases = c_data.get("gases", level.gases)
+                    level.tanks = c_data.get("tanks", level.tanks)
+                    level.min_age = c_data.get("min_age", 15)
+                    level.min_logged_dives = c_data.get("min_logged_dives", 0)
+                    level.prerequisites = c_data.get(
+                        "prerequisites", level.prerequisites
+                    )
+                    level.course_duration = c_data.get(
+                        "course_duration", level.course_duration
+                    )
+                    level.min_training_dives = c_data.get("min_training_dives", 0)
+                    level.classroom_hours = c_data.get(
+                        "classroom_hours", level.classroom_hours
+                    )
+                    level.course_summary = c_data.get(
+                        "course_summary", level.course_summary
+                    )
+                    level.dive_center_notes = c_data.get(
+                        "dive_center_notes", level.dive_center_notes
+                    )
+                    level.iso_standard = c_data.get("iso_standard", level.iso_standard)
+                    level.official_reference_url = c_data.get(
+                        "official_reference_url", level.official_reference_url
+                    )
+                    reverted_from_seed = True
+                    break
+
+    level.has_custom_edits = False
+    db.commit()
+    db.refresh(level)
+
+    return {
+        "message": "Certification is now seed-managed and future overwritable by backend startup scripts",
+        "has_custom_edits": False,
+        "reverted_from_seed": reverted_from_seed,
+    }
+
+
+@router.get("/{identifier}/export")
+async def export_organization_curriculum(
+    identifier: str,
+    db: Session = Depends(get_db),
+    current_admin: dict = Depends(is_admin_or_moderator),
+):
+    """Export an organization's curriculum as a formatted JSON file ready for git commit."""
+    import json
+
+    from fastapi.responses import Response
+
+    organization = get_org_by_id_or_name(db, identifier)
+    if not organization:
+        raise HTTPException(status_code=404, detail="Diving organization not found")
+
+    certs = (
+        db.query(CertificationLevel)
+        .filter(CertificationLevel.diving_organization_id == organization.id)
+        .order_by(
+            CertificationLevel.progression_order.asc(),
+            CertificationLevel.id.asc(),
+        )
+        .all()
+    )
+
+    cert_list = []
+    for c in certs:
+        cert_dict = {
+            "name": c.name,
+            "slug": c.slug,
+            "category": c.category,
+            "track": c.track,
+            "status": c.status or "active",
+            "version_year": c.version_year,
+            "progression_order": c.progression_order,
+            "superseded_by_name": c.superseded_by.name if c.superseded_by else None,
+            "apparatus_type": c.apparatus_type or "open_circuit",
+            "is_unit_specific": bool(c.is_unit_specific),
+            "diluent_type": c.diluent_type,
+            "overhead_environment": c.overhead_environment or "open_water",
+            "max_depth": c.max_depth,
+            "max_depth_meters": c.max_depth_meters,
+            "depth_conditions": c.depth_conditions,
+            "deco_regime": c.deco_regime or "no_decompression",
+            "max_deco_time_minutes": c.max_deco_time_minutes,
+            "deco_time_limit": c.deco_time_limit,
+            "bottom_gas_type": c.bottom_gas_type or "air",
+            "gases": c.gases,
+            "max_oxygen_percent": c.max_oxygen_percent,
+            "min_oxygen_percent": c.min_oxygen_percent,
+            "max_deco_stages": c.max_deco_stages,
+            "bailout_cylinders": c.bailout_cylinders,
+            "tanks": c.tanks,
+            "allowed_configurations": c.allowed_configurations,
+            "mandatory_rig": c.mandatory_rig,
+            "min_age": c.min_age,
+            "min_logged_dives": c.min_logged_dives,
+            "min_ccr_hours": c.min_ccr_hours,
+            "special_entry_requirements": c.special_entry_requirements,
+            "unsupervised_buddy_diving": bool(c.unsupervised_buddy_diving),
+            "prerequisites": c.prerequisites,
+            "course_duration": c.course_duration,
+            "min_training_dives": c.min_training_dives,
+            "classroom_hours": c.classroom_hours,
+            "course_summary": c.course_summary,
+            "dive_center_notes": c.dive_center_notes,
+            "qualifications_summary": c.qualifications_summary or [],
+            "iso_standard": c.iso_standard,
+            "official_reference_url": c.official_reference_url,
+            "equivalency_tier": c.equivalency_tier,
+            "equivalency_summary": c.equivalency_summary,
+            "upstream_prerequisite_names": [p.name for p in c.prerequisite_courses],
+            "downstream_unlocked_names": [u.name for u in c.unlocked_courses],
+        }
+        cert_list.append(cert_dict)
+
+    export_payload = {
+        "name": organization.name,
+        "acronym": organization.acronym,
+        "website": organization.website,
+        "country": organization.country,
+        "founded_year": organization.founded_year,
+        "certifications": cert_list,
+    }
+
+    file_content = json.dumps(export_payload, indent=2, ensure_ascii=False)
+    file_name = f"{(organization.acronym or organization.slug or 'org').lower()}.json"
+
+    return Response(
+        content=file_content,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="{file_name}"',
+            "X-Exported-Certs-Count": str(len(cert_list)),
+        },
+    )
+
+
+@router.post(
+    "/{identifier}/certifications/{cert_slug}/suggest-edit",
+    response_model=CertificationEditRequestResponse,
+)
+async def suggest_certification_edit(
+    identifier: str,
+    cert_slug: str,
+    suggestion: CertificationEditRequestCreate,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Allow authenticated users to suggest corrections to a certification."""
+    organization = get_org_by_id_or_name(db, identifier)
+    if not organization:
+        raise HTTPException(status_code=404, detail="Diving organization not found")
+
+    cert = (
+        db.query(CertificationLevel)
+        .filter(
+            CertificationLevel.diving_organization_id == organization.id,
+            CertificationLevel.slug == cert_slug,
+        )
+        .first()
+    )
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+
+    edit_request = CertificationEditRequest(
+        certification_id=cert.id,
+        user_id=current_user.id,
+        proposed_changes=suggestion.proposed_changes,
+        reference_url=suggestion.reference_url,
+        notes=suggestion.notes,
+        status="pending",
+    )
+    db.add(edit_request)
+    db.commit()
+    db.refresh(edit_request)
+
+    background_tasks.add_task(
+        notification_service.notify_admins_pending_certification_edit,
+        edit_request.id,
+    )
+
+    return edit_request
 
 
 @router.delete("/{identifier}/levels/{level_id}")
@@ -1103,3 +1364,131 @@ async def compare_certifications_analysis(
         "cache_key": build_cache_key([c.id for c in cert_items]),
         "analysis": analysis,
     }
+
+
+@admin_certifications_router.get("/edit-requests")
+async def get_pending_certification_edit_requests(
+    status_filter: str | None = Query(
+        "pending",
+        alias="status",
+        description="Filter by pending, approved, or rejected",
+    ),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """List crowdsourced certification edit requests for admin review with current vs proposed values."""
+    if not (current_user.is_admin or current_user.is_moderator):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    query = db.query(CertificationEditRequest).options(
+        joinedload(CertificationEditRequest.user),
+        joinedload(CertificationEditRequest.certification).joinedload(
+            CertificationLevel.diving_organization
+        ),
+    )
+    if status_filter:
+        query = query.filter(CertificationEditRequest.status == status_filter)
+
+    requests = query.order_by(CertificationEditRequest.created_at.desc()).all()
+
+    result = []
+    for req in requests:
+        cert = req.certification
+        org = cert.diving_organization if cert else None
+
+        current_values = {}
+        if cert and req.proposed_changes:
+            for field in req.proposed_changes.keys():
+                current_values[field] = getattr(cert, field, None)
+
+        org_slug = slugify(org.acronym or org.name) if org else ""
+
+        result.append(
+            {
+                "id": req.id,
+                "certification_id": req.certification_id,
+                "certification_name": cert.name if cert else "Unknown",
+                "certification_slug": cert.slug if cert else "",
+                "organization_name": org.name if org else "Unknown",
+                "organization_acronym": org.acronym if org else "",
+                "organization_slug": org_slug,
+                "requested_by": {
+                    "id": req.user.id,
+                    "username": req.user.username,
+                }
+                if req.user
+                else None,
+                "status": req.status,
+                "proposed_changes": req.proposed_changes,
+                "current_values": current_values,
+                "reference_url": req.reference_url,
+                "notes": req.notes,
+                "created_at": req.created_at,
+            }
+        )
+    return result
+
+
+@admin_certifications_router.post("/edit-requests/{request_id}/approve")
+async def approve_certification_edit_request(
+    request_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Approve a certification edit request and apply changes directly to the database."""
+    if not (current_user.is_admin or current_user.is_moderator):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    edit_req = (
+        db.query(CertificationEditRequest)
+        .filter(CertificationEditRequest.id == request_id)
+        .first()
+    )
+    if not edit_req or edit_req.status != "pending":
+        raise HTTPException(
+            status_code=404,
+            detail="Edit request not found or already processed",
+        )
+
+    cert = edit_req.certification
+    if not cert:
+        raise HTTPException(
+            status_code=404, detail="Associated certification not found"
+        )
+
+    for field, val in edit_req.proposed_changes.items():
+        if hasattr(cert, field):
+            setattr(cert, field, val)
+    cert.has_custom_edits = True
+    edit_req.status = "approved"
+    edit_req.reviewed_by_id = current_user.id
+
+    db.commit()
+    return {"message": "Approved and applied to certification"}
+
+
+@admin_certifications_router.post("/edit-requests/{request_id}/reject")
+async def reject_certification_edit_request(
+    request_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Reject a certification edit request."""
+    if not (current_user.is_admin or current_user.is_moderator):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    edit_req = (
+        db.query(CertificationEditRequest)
+        .filter(CertificationEditRequest.id == request_id)
+        .first()
+    )
+    if not edit_req or edit_req.status != "pending":
+        raise HTTPException(
+            status_code=404,
+            detail="Edit request not found or already processed",
+        )
+
+    edit_req.status = "rejected"
+    edit_req.reviewed_by_id = current_user.id
+    db.commit()
+    return {"message": "Rejected"}

@@ -59,7 +59,8 @@
         "Supervised Diver",
         "Open Water Diver"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/discover-scuba-diving"
     },
     {
       "name": "Scuba Diver",
@@ -115,7 +116,8 @@
         "Open Water Diver",
         "Recreational 1"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/scuba-diver"
     },
     {
       "name": "Open Water Diver (OWD)",
@@ -176,7 +178,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "required_rig": "single_cylinder",
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/open-water-diver"
     },
     {
       "name": "Adventure Diver",
@@ -232,7 +235,8 @@
         "Wreck Diver",
         "Search and Recovery Diver"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/adventure-diver"
     },
     {
       "name": "Advanced Open Water Diver (AOWD)",
@@ -291,7 +295,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/advanced-open-water"
     },
     {
       "name": "Rescue Diver",
@@ -350,7 +355,8 @@
         "Divemaster",
         "Dive Guide"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/rescue-diver"
     },
     {
       "name": "Master Scuba Diver",
@@ -402,7 +408,8 @@
         "Diver Stress & Rescue"
       ],
       "downstream_unlocked_names": [],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.padi.com/courses/master-scuba-diver"
     },
     {
       "name": "Discover Technical Diving",
@@ -455,7 +462,8 @@
         "Supervised Diver",
         "Open Water Diver"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": null
     },
     {
       "name": "Tec 40",
@@ -515,7 +523,8 @@
       "downstream_unlocked_names": [
         "Tec 45"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     },
     {
       "name": "Tec 45",
@@ -572,7 +581,8 @@
       "downstream_unlocked_names": [
         "Tec 50"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     },
     {
       "name": "Tec 50",
@@ -630,7 +640,8 @@
       "downstream_unlocked_names": [
         "Tec Trimix 65"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     },
     {
       "name": "Tec Trimix 65",
@@ -687,7 +698,8 @@
       "downstream_unlocked_names": [
         "Tec Trimix Diver"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.padi.com/courses/tec-trimix-65"
     },
     {
       "name": "Tec Trimix Diver",
@@ -742,7 +754,8 @@
         "Rescue Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     },
     {
       "name": "Tec Sidemount Diver",
@@ -794,7 +807,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": "https://www.padi.com/courses/tec-sidemount-diver"
     },
     {
       "name": "Tec Gas Blender",
@@ -843,7 +857,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "downstream_unlocked_names": [],
-      "track": "gas_blending"
+      "track": "gas_blending",
+      "official_reference_url": null
     },
     {
       "name": "Rebreather Diver",
@@ -897,7 +912,8 @@
       "downstream_unlocked_names": [
         "Advanced Rebreather Diver"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.padi.com/courses/rebreather-diver"
     },
     {
       "name": "Advanced Rebreather Diver",
@@ -950,7 +966,8 @@
       "downstream_unlocked_names": [
         "Tec 40 CCR"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.padi.com/courses/advanced-rebreather-diver"
     },
     {
       "name": "Tec 40 CCR",
@@ -1008,7 +1025,8 @@
       "downstream_unlocked_names": [
         "Tec 60 CCR"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": null
     },
     {
       "name": "Tec 60 CCR",
@@ -1061,7 +1079,8 @@
       "downstream_unlocked_names": [
         "Tec 100 CCR"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": null
     },
     {
       "name": "Tec 100 CCR",
@@ -1112,7 +1131,8 @@
         "Tec 60 CCR"
       ],
       "downstream_unlocked_names": [],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": null
     },
     {
       "name": "Cavern Diver",
@@ -1166,7 +1186,8 @@
         "Intro to Cave Diver",
         "Cave Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.padi.com/courses/cavern-diver"
     },
     {
       "name": "Enriched Air Diver (Nitrox)",
@@ -1219,7 +1240,8 @@
         "Open Water Diver (OWD)"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/enriched-air-diver"
     },
     {
       "name": "Deep Diver",
@@ -1271,7 +1293,8 @@
         "Advanced Open Water Diver (AOWD)"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/deep-diver"
     },
     {
       "name": "Wreck Diver",
@@ -1318,7 +1341,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/wreck-diver"
     },
     {
       "name": "Night Diver",
@@ -1365,7 +1389,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/night-diver"
     },
     {
       "name": "Peak Performance Buoyancy",
@@ -1412,7 +1437,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/peak-performance-buoyancy"
     },
     {
       "name": "Underwater Navigator",
@@ -1459,7 +1485,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/underwater-navigator"
     },
     {
       "name": "Dry Suit Diver",
@@ -1506,7 +1533,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/dry-suit-diver"
     },
     {
       "name": "Sidemount Diver",
@@ -1553,7 +1581,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": null
     },
     {
       "name": "Search and Recovery Diver",
@@ -1600,7 +1629,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/search-and-recovery-diver"
     },
     {
       "name": "Diver Propulsion Vehicle (DPV)",
@@ -1649,7 +1679,8 @@
         "Open Water Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Self-Reliant Diver",
@@ -1702,7 +1733,8 @@
         "Advanced Open Water Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/self-reliant-diver"
     },
     {
       "name": "Ice Diver",
@@ -1749,7 +1781,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/ice-diver"
     },
     {
       "name": "Public Safety Diver",
@@ -1796,7 +1829,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Full Face Mask Diver",
@@ -1843,7 +1877,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Equipment Specialist",
@@ -1890,7 +1925,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.padi.com/courses/equipment-specialist"
     },
     {
       "name": "Emergency Oxygen Provider",
@@ -1939,7 +1975,8 @@
         "Divemaster",
         "Assistant Instructor"
       ],
-      "track": "first_aid"
+      "track": "first_aid",
+      "official_reference_url": "https://www.padi.com/courses/emergency-oxygen-provider"
     },
     {
       "name": "Adaptive Support Diver",
@@ -1986,7 +2023,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Divemaster",
@@ -2041,7 +2079,8 @@
       "downstream_unlocked_names": [
         "Assistant Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.padi.com/courses/divemaster"
     },
     {
       "name": "Assistant Instructor",
@@ -2095,7 +2134,8 @@
         "Open Water Scuba Instructor (OWSI)",
         "Open Water Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.padi.com/courses/assistant-instructor"
     },
     {
       "name": "Open Water Scuba Instructor (OWSI)",
@@ -2149,7 +2189,8 @@
         "Master Scuba Diver Trainer (MSDT)",
         "Specialty Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.padi.com/courses/open-water-scuba-instructor"
     },
     {
       "name": "Specialty Instructor",
@@ -2204,7 +2245,8 @@
         "Advanced Open Water Instructor",
         "Master Scuba Diver Trainer (MSDT)"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Master Scuba Diver Trainer (MSDT)",
@@ -2257,7 +2299,8 @@
       "downstream_unlocked_names": [
         "IDC Staff Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "IDC Staff Instructor",
@@ -2310,7 +2353,8 @@
       "downstream_unlocked_names": [
         "Master Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Master Instructor",
@@ -2363,7 +2407,8 @@
       "downstream_unlocked_names": [
         "Course Director"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Course Director",
@@ -2415,7 +2460,8 @@
         "Assistant Instructor Trainer"
       ],
       "downstream_unlocked_names": [],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Emergency First Response (EFR) Primary & Secondary Care",
@@ -2464,7 +2510,8 @@
         "Open Water Scuba Instructor (OWSI)"
       ],
       "course_summary": "Emergency First Response (EFR) Primary & Secondary Care teaches internationally recognized Basic Life Support (BLS) and CPR protocols alongside injury management. Candidates learn primary assessment, chest compressions, rescue ventilation, automated external defibrillator (AED) deployment, and treatment for severe bleeding, shock, and suspected spinal compromise. Secondary care modules extend competence to illness assessment, injury evaluation, bandaging techniques, and joint splinting.",
-      "dive_center_notes": "Delivered as an active multimedia and scenario-driven workshop utilizing adult and pediatric CPR training manikins with audio-clicker compression feedback. Instructors evaluate students on prompt AED pad placement, airway obstruction clearing, and synchronized dual-rescuer cycles before transitioning into complex unannounced emergency simulations. Fulfills the prerequisite first aid requirement for all PADI Rescue Diver and professional leadership ratings within a 24-month validity window."
+      "dive_center_notes": "Delivered as an active multimedia and scenario-driven workshop utilizing adult and pediatric CPR training manikins with audio-clicker compression feedback. Instructors evaluate students on prompt AED pad placement, airway obstruction clearing, and synchronized dual-rescuer cycles before transitioning into complex unannounced emergency simulations. Fulfills the prerequisite first aid requirement for all PADI Rescue Diver and professional leadership ratings within a 24-month validity window.",
+      "official_reference_url": null
     }
   ]
 }

@@ -60,7 +60,8 @@
         "XR Nitrox",
         "Decompression Diving"
       ],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/intro-to-tech/"
     },
     {
       "name": "Advanced Nitrox Diver",
@@ -113,7 +114,8 @@
         "Open Water Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/advanced-nitrox-diver/"
     },
     {
       "name": "Decompression Procedures Diver",
@@ -170,7 +172,8 @@
         "Extended Range Diver",
         "Trimix Diver"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/decompression-procedures-diver/"
     },
     {
       "name": "Extended Range Diver",
@@ -227,7 +230,8 @@
         "Trimix Diver",
         "Advanced Trimix Diver"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/extended-range-diver/"
     },
     {
       "name": "Trimix Diver",
@@ -284,7 +288,8 @@
       "downstream_unlocked_names": [
         "Advanced Trimix Diver"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/trimix-diver/"
     },
     {
       "name": "Advanced Trimix Diver",
@@ -338,7 +343,8 @@
         "Trimix Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/advanced-trimix-diver/"
     },
     {
       "name": "Helitrox Diver",
@@ -385,7 +391,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/helitrox-diver/"
     },
     {
       "name": "CCR Air Diluent / Decompression / Mixed Gas / Hypoxic",
@@ -436,7 +443,8 @@
         "Tec 60 CCR"
       ],
       "downstream_unlocked_names": [],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": null
     },
     {
       "name": "Advanced Wreck",
@@ -486,7 +494,8 @@
         "Decompression Procedures Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/advanced-wreck-diver/"
     },
     {
       "name": "Cavern / Cave / Full Cave",
@@ -540,7 +549,8 @@
         "Intro to Cave Diver",
         "Cave Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.tdisdi.com/tdi-diver-courses/cavern-diver/"
     },
     {
       "name": "Technical Sidemount",
@@ -592,7 +602,8 @@
       "downstream_unlocked_names": [
         "Decompression Procedures Diver"
       ],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": null
     }
   ]
 }

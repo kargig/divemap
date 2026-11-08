@@ -1,8 +1,20 @@
-import { Trash2, Edit, Plus, Search, Loader, Save, ArrowLeft, MoreHorizontal } from 'lucide-react';
+import {
+  Trash2,
+  Edit,
+  Plus,
+  Search,
+  Loader,
+  Save,
+  ArrowLeft,
+  MoreHorizontal,
+  Download,
+  ExternalLink,
+  RotateCcw,
+} from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 
 import api from '../api';
 import PageTitle from '../components/PageTitle';
@@ -47,7 +59,7 @@ const CertificationFormFields = ({ certForm, setCertForm, isEdit = false }) => (
       </div>
     </div>
 
-    <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+    <div className='grid grid-cols-1 md:grid-cols-4 gap-4'>
       <div>
         <label
           htmlFor={`${isEdit ? 'edit-' : ''}cert-category`}
@@ -63,6 +75,31 @@ const CertificationFormFields = ({ certForm, setCertForm, isEdit = false }) => (
           className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
           placeholder='Recreational, Technical, etc.'
         />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-track`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Progression Track
+        </label>
+        <select
+          id={`${isEdit ? 'edit-' : ''}cert-track`}
+          value={certForm.track || 'recreational'}
+          onChange={e => setCertForm({ ...certForm, track: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500 font-medium'
+        >
+          <option value='recreational'>Recreational Core</option>
+          <option value='technical'>Technical Open Circuit</option>
+          <option value='ccr'>Rebreathers (CCR & SCR)</option>
+          <option value='overhead'>Overhead Environments</option>
+          <option value='sidemount'>Sidemount Diving</option>
+          <option value='foundations'>Foundations & Primers</option>
+          <option value='first_aid'>Emergency First Response</option>
+          <option value='gas_blending'>Gas Blending & Service</option>
+          <option value='specialty'>Specialties & Skills</option>
+          <option value='professional'>Professional Leadership</option>
+        </select>
       </div>
       <div>
         <label
@@ -320,23 +357,121 @@ const CertificationFormFields = ({ certForm, setCertForm, isEdit = false }) => (
         placeholder='Prerequisites for this certification...'
       />
     </div>
+
+    <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-duration`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Course Duration
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-duration`}
+          type='text'
+          value={certForm.course_duration || ''}
+          onChange={e => setCertForm({ ...certForm, course_duration: e.target.value })}
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='3 to 4 Days'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-training-dives`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Required Training Dives
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-training-dives`}
+          type='number'
+          value={certForm.min_training_dives !== undefined ? certForm.min_training_dives : 0}
+          onChange={e =>
+            setCertForm({
+              ...certForm,
+              min_training_dives: e.target.value ? parseInt(e.target.value) : 0,
+            })
+          }
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='4'
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={`${isEdit ? 'edit-' : ''}cert-classroom-hours`}
+          className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+        >
+          Classroom & Theory Hours
+        </label>
+        <input
+          id={`${isEdit ? 'edit-' : ''}cert-classroom-hours`}
+          type='number'
+          value={certForm.classroom_hours || ''}
+          onChange={e =>
+            setCertForm({
+              ...certForm,
+              classroom_hours: e.target.value ? parseInt(e.target.value) : '',
+            })
+          }
+          className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+          placeholder='14'
+        />
+      </div>
+    </div>
+
+    <div>
+      <label
+        htmlFor={`${isEdit ? 'edit-' : ''}cert-summary`}
+        className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+      >
+        Course Overview & Objectives
+      </label>
+      <textarea
+        id={`${isEdit ? 'edit-' : ''}cert-summary`}
+        value={certForm.course_summary || ''}
+        onChange={e => setCertForm({ ...certForm, course_summary: e.target.value })}
+        rows='3'
+        className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        placeholder='Factual course overview and qualification outcome...'
+      />
+    </div>
+
+    <div>
+      <label
+        htmlFor={`${isEdit ? 'edit-' : ''}cert-notes`}
+        className='block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1'
+      >
+        Dive Center Notes & Practical Delivery
+      </label>
+      <textarea
+        id={`${isEdit ? 'edit-' : ''}cert-notes`}
+        value={certForm.dive_center_notes || ''}
+        onChange={e => setCertForm({ ...certForm, dive_center_notes: e.target.value })}
+        rows='3'
+        className='w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 focus:ring-blue-500'
+        placeholder='Practical dive center delivery notes, mandatory drills...'
+      />
+    </div>
   </div>
 );
 
 const AdminDivingOrganizationCertifications = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { identifier } = useParams();
+  const { id, identifier } = useParams();
+  const orgIdentifier = identifier || id;
   const navigate = useNavigate();
 
   // Certification management state
   const [showCreateCertModal, setShowCreateCertModal] = useState(false);
   const [showEditCertModal, setShowEditCertModal] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
+  const [isExporting, setIsExporting] = useState(false);
   const [certForm, setCertForm] = useState({
     name: '',
     slug: '',
     category: '',
+    track: 'recreational',
     status: 'active',
     version_year: '',
     apparatus_type: 'open_circuit',
@@ -355,15 +490,21 @@ const AdminDivingOrganizationCertifications = () => {
     iso_standard: '',
     equivalency_tier: '',
     prerequisites: '',
+    course_duration: '',
+    min_training_dives: 0,
+    classroom_hours: '',
+    course_summary: '',
+    dive_center_notes: '',
   });
   const [searchTerm, setSearchTerm] = useState('');
 
   // Fetch organization data to verify it exists and get ID/Details
   const { data: organization, isLoading: isOrgLoading } = useQuery(
-    ['admin-diving-organization', identifier],
-    () => api.get(`/api/v1/diving-organizations/${identifier}`),
+    ['admin-diving-organization', orgIdentifier],
+    () => api.get(`/api/v1/diving-organizations/${orgIdentifier}`),
     {
       select: response => response.data,
+      enabled: !!orgIdentifier,
       onError: () => {
         toast.error('Organization not found');
         navigate('/admin/diving-organizations');
@@ -373,24 +514,49 @@ const AdminDivingOrganizationCertifications = () => {
 
   // Fetch certifications data
   const { data: certifications, isLoading: isCertsLoading } = useQuery(
-    ['admin-organization-certifications', identifier],
-    () => api.get(`/api/v1/diving-organizations/${identifier}/levels`),
+    ['admin-organization-certifications', orgIdentifier],
+    () => api.get(`/api/v1/diving-organizations/${orgIdentifier}/levels`),
     {
       select: response => response.data,
       enabled: !!organization,
     }
   );
 
+  // Export curriculum JSON handler
+  const handleExportCurriculum = async () => {
+    try {
+      setIsExporting(true);
+      const response = await api.get(`/api/v1/diving-organizations/${orgIdentifier}/export`);
+      const blob = new window.Blob([JSON.stringify(response.data, null, 2)], {
+        type: 'application/json',
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const filename = `${(organization?.acronym || organization?.slug || 'curriculum').toLowerCase()}.json`;
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success(`Exported ${filename} successfully!`);
+    } catch (_err) {
+      toast.error('Failed to export curriculum JSON');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   // Certification mutations
   const createCertMutation = useMutation(
     certData =>
-      api.post(`/api/v1/diving-organizations/${identifier}/levels`, {
+      api.post(`/api/v1/diving-organizations/${orgIdentifier}/levels`, {
         ...certData,
         diving_organization_id: organization?.id,
       }),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries(['admin-organization-certifications', identifier]);
+        queryClient.invalidateQueries(['admin-organization-certifications', orgIdentifier]);
         toast.success('Certification created successfully!');
         setShowCreateCertModal(false);
         resetCertForm();
@@ -402,10 +568,11 @@ const AdminDivingOrganizationCertifications = () => {
   );
 
   const updateCertMutation = useMutation(
-    ({ id, data }) => api.put(`/api/v1/diving-organizations/${identifier}/levels/${id}`, data),
+    ({ id: levelId, data }) =>
+      api.put(`/api/v1/diving-organizations/${orgIdentifier}/levels/${levelId}`, data),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries(['admin-organization-certifications', identifier]);
+        queryClient.invalidateQueries(['admin-organization-certifications', orgIdentifier]);
         toast.success('Certification updated successfully!');
         setShowEditCertModal(false);
         setEditingCert(null);
@@ -418,10 +585,10 @@ const AdminDivingOrganizationCertifications = () => {
   );
 
   const deleteCertMutation = useMutation(
-    id => api.delete(`/api/v1/diving-organizations/${identifier}/levels/${id}`),
+    levelId => api.delete(`/api/v1/diving-organizations/${orgIdentifier}/levels/${levelId}`),
     {
       onSuccess: () => {
-        queryClient.invalidateQueries(['admin-organization-certifications', identifier]);
+        queryClient.invalidateQueries(['admin-organization-certifications', orgIdentifier]);
         toast.success('Certification deleted successfully!');
       },
       onError: _error => {
@@ -430,9 +597,56 @@ const AdminDivingOrganizationCertifications = () => {
     }
   );
 
+  const resetCustomMutation = useMutation(
+    levelId =>
+      api.post(
+        `/api/v1/diving-organizations/${orgIdentifier}/levels/${levelId}/reset-custom?revert_to_seed=true`
+      ),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(['admin-organization-certifications', orgIdentifier]);
+        toast.success('Certification reset to seed-managed (future overwritable)!');
+      },
+      onError: _error => {
+        toast.error('Failed to reset certification');
+      },
+    }
+  );
+
+  const handleResetCustom = cert => {
+    if (
+      window.confirm(
+        `Reset "${cert.name}" to official seed?\n\nThis will re-synchronize its attributes from git assets and allow future backend startup scripts to update it.`
+      )
+    ) {
+      resetCustomMutation.mutate(cert.id);
+    }
+  };
+
+  const sanitizePayload = form => {
+    const payload = { ...form };
+    [
+      'version_year',
+      'max_depth_meters',
+      'max_deco_time_minutes',
+      'classroom_hours',
+      'min_age',
+      'min_logged_dives',
+      'min_training_dives',
+    ].forEach(field => {
+      if (payload[field] === '' || payload[field] === null || payload[field] === undefined) {
+        payload[field] = null;
+      } else {
+        const parsed = parseInt(payload[field], 10);
+        payload[field] = Number.isNaN(parsed) ? null : parsed;
+      }
+    });
+    return payload;
+  };
+
   // Form handlers
   const handleCreateCert = () => {
-    createCertMutation.mutate(certForm);
+    createCertMutation.mutate(sanitizePayload(certForm));
   };
 
   const handleEditCert = cert => {
@@ -441,6 +655,7 @@ const AdminDivingOrganizationCertifications = () => {
       name: cert.name || '',
       slug: cert.slug || '',
       category: cert.category || '',
+      track: cert.track || 'recreational',
       status: cert.status || 'active',
       version_year: cert.version_year || '',
       apparatus_type: cert.apparatus_type || 'open_circuit',
@@ -459,12 +674,17 @@ const AdminDivingOrganizationCertifications = () => {
       iso_standard: cert.iso_standard || '',
       equivalency_tier: cert.equivalency_tier || '',
       prerequisites: cert.prerequisites || '',
+      course_duration: cert.course_duration || '',
+      min_training_dives: cert.min_training_dives !== undefined ? cert.min_training_dives : 0,
+      classroom_hours: cert.classroom_hours || '',
+      course_summary: cert.course_summary || '',
+      dive_center_notes: cert.dive_center_notes || '',
     });
     setShowEditCertModal(true);
   };
 
   const handleUpdateCert = () => {
-    updateCertMutation.mutate({ id: editingCert.id, data: certForm });
+    updateCertMutation.mutate({ id: editingCert.id, data: sanitizePayload(certForm) });
   };
 
   const handleDeleteCert = cert => {
@@ -478,6 +698,7 @@ const AdminDivingOrganizationCertifications = () => {
       name: '',
       slug: '',
       category: '',
+      track: 'recreational',
       status: 'active',
       version_year: '',
       apparatus_type: 'open_circuit',
@@ -496,6 +717,11 @@ const AdminDivingOrganizationCertifications = () => {
       iso_standard: '',
       equivalency_tier: '',
       prerequisites: '',
+      course_duration: '',
+      min_training_dives: 0,
+      classroom_hours: '',
+      course_summary: '',
+      dive_center_notes: '',
     });
   };
 
@@ -533,14 +759,14 @@ const AdminDivingOrganizationCertifications = () => {
         <div className='mb-8'>
           <button
             onClick={() => navigate('/admin/diving-organizations')}
-            className='flex items-center text-gray-600 hover:text-gray-900 mb-4'
+            className='flex items-center text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-100 mb-4 transition-colors'
           >
             <ArrowLeft className='h-4 w-4 mr-1' />
             Back to Organizations
           </button>
           <div className='flex items-center gap-6'>
             {organization?.logo_url && (
-              <div className='flex-shrink-0 h-16 w-32 flex items-center justify-center bg-white rounded-md border border-gray-200 dark:border-slate-700 overflow-hidden p-2 shadow-sm'>
+              <div className='flex-shrink-0 h-16 w-32 flex items-center justify-center bg-white dark:bg-slate-800 rounded-md border border-gray-200 dark:border-slate-700 overflow-hidden p-2 shadow-sm'>
                 <img
                   src={organization.logo_url}
                   alt={organization.name}
@@ -550,7 +776,7 @@ const AdminDivingOrganizationCertifications = () => {
             )}
             <div>
               <PageTitle>{organization?.name} Certifications</PageTitle>
-              <p className='text-gray-600 mt-2'>
+              <p className='text-gray-600 dark:text-slate-400 mt-2'>
                 Manage certification levels for {organization?.name} ({organization?.acronym})
               </p>
             </div>
@@ -560,19 +786,28 @@ const AdminDivingOrganizationCertifications = () => {
         {/* Search and Actions Bar */}
         <div className='flex flex-col sm:flex-row gap-4 mb-6'>
           <div className='flex-1 relative'>
-            <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4' />
+            <Search className='absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-400 h-4 w-4' />
             <input
               type='text'
               placeholder='Search certifications...'
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className='w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+              className='w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent'
             />
           </div>
           <div className='flex gap-2'>
             <button
+              onClick={handleExportCurriculum}
+              disabled={isExporting}
+              className='flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium disabled:opacity-50'
+              title='Export formatted curriculum JSON for this organization to sync back with git repository'
+            >
+              <Download className='h-4 w-4' />
+              {isExporting ? 'Exporting...' : 'Export JSON'}
+            </button>
+            <button
               onClick={() => setShowCreateCertModal(true)}
-              className='flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors'
+              className='flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium'
             >
               <Plus className='h-4 w-4' />
               Add Certification
@@ -581,104 +816,119 @@ const AdminDivingOrganizationCertifications = () => {
         </div>
 
         {/* Certifications Table */}
-        <div className='bg-white rounded-lg shadow overflow-hidden'>
-          <div className='overflow-x-auto'>
-            <table className='min-w-full divide-y divide-gray-200'>
-              <thead className='bg-gray-50 dark:bg-slate-900/60'>
+        <div className='bg-white dark:bg-slate-800 rounded-lg shadow border border-gray-200 dark:border-slate-700 overflow-hidden'>
+          <table className='w-full divide-y divide-gray-200 dark:divide-slate-700'>
+            <thead className='bg-gray-50 dark:bg-slate-900/60'>
+              <tr>
+                <th className='px-4 sm:px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider'>
+                  Certification
+                </th>
+                <th className='px-4 sm:px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider'>
+                  Track
+                </th>
+                <th className='px-4 sm:px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider'>
+                  Max Depth
+                </th>
+                <th className='px-4 sm:px-6 py-3 text-right text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider'>
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-gray-200 dark:divide-slate-700'>
+              {isCertsLoading ? (
                 <tr>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Name
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Category
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Max Depth
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Gases
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Tanks
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Deco Limit
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Prerequisites
-                  </th>
-                  <th className='px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider'>
-                    Actions
-                  </th>
+                  <td colSpan='4' className='px-6 py-8 text-center'>
+                    <Loader className='h-6 w-6 animate-spin mx-auto text-blue-600' />
+                  </td>
                 </tr>
-              </thead>
-              <tbody className='bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700'>
-                {isCertsLoading ? (
-                  <tr>
-                    <td colSpan='7' className='px-6 py-4 text-center'>
-                      <Loader className='h-6 w-6 animate-spin mx-auto text-gray-400' />
-                    </td>
-                  </tr>
-                ) : filteredCertifications.length === 0 ? (
-                  <tr>
-                    <td colSpan='7' className='px-6 py-4 text-center text-gray-500'>
-                      No certifications found
-                    </td>
-                  </tr>
-                ) : (
-                  filteredCertifications.map((cert, index) => (
-                    <tr
-                      key={cert.id}
-                      className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50 dark:bg-slate-900/60'} hover:bg-gray-100`}
-                    >
-                      <td className='px-6 py-4 whitespace-nowrap'>
-                        <div className='text-sm font-medium text-gray-900 dark:text-slate-100'>
+              ) : filteredCertifications.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan='4'
+                    className='px-6 py-8 text-center text-gray-500 dark:text-slate-400'
+                  >
+                    No certifications found
+                  </td>
+                </tr>
+              ) : (
+                filteredCertifications.map((cert, index) => (
+                  <tr
+                    key={cert.id}
+                    className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-800' : 'bg-gray-50/60 dark:bg-slate-900/30'} hover:bg-blue-50/50 dark:hover:bg-slate-750 transition-colors`}
+                  >
+                    <td className='px-4 sm:px-6 py-3.5'>
+                      <div className='flex items-center gap-2'>
+                        <span className='font-medium text-gray-900 dark:text-slate-100 text-sm'>
                           {cert.name}
-                        </div>
-                      </td>
-                      <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-900'>
-                        {cert.category || '-'}
-                      </td>
-                      <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-900'>
-                        {cert.max_depth || '-'}
-                      </td>
-                      <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-900'>
-                        {cert.gases || '-'}
-                      </td>
-                      <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-900'>
-                        {cert.tanks || '-'}
-                      </td>
-                      <td className='px-6 py-4 whitespace-nowrap text-sm text-gray-900'>
-                        {cert.deco_time_limit || '-'}
-                      </td>
-                      <td
-                        className='px-6 py-4 text-sm text-gray-900 max-w-xs truncate'
-                        title={cert.prerequisites}
-                      >
-                        {cert.prerequisites || '-'}
-                      </td>
-                      <td className='px-6 py-4 whitespace-nowrap text-sm font-medium'>
-                        <div className='flex items-center gap-2'>
-                          <button
-                            onClick={() => handleEditCert(cert)}
-                            className='text-blue-600 hover:text-blue-900 p-1 rounded'
+                        </span>
+                        {cert.has_custom_edits && (
+                          <span
+                            className='px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                            title='Custom edited in database - preserved across restarts'
                           >
-                            <Edit className='h-4 w-4' />
-                          </button>
+                            Custom
+                          </span>
+                        )}
+                        {cert.status && cert.status !== 'active' && (
+                          <span className='px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 capitalize'>
+                            {cert.status}
+                          </span>
+                        )}
+                      </div>
+                      <div className='text-xs text-gray-500 dark:text-slate-400 mt-0.5 font-mono'>
+                        {cert.slug}
+                      </div>
+                    </td>
+                    <td className='px-4 sm:px-6 py-3.5 whitespace-nowrap text-sm'>
+                      <span className='inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 capitalize'>
+                        {cert.track ? cert.track.replace('_', ' ') : 'Recreational'}
+                      </span>
+                    </td>
+                    <td className='px-4 sm:px-6 py-3.5 whitespace-nowrap text-sm font-medium text-gray-700 dark:text-slate-300'>
+                      {cert.max_depth || 'N/A'}
+                    </td>
+                    <td className='px-4 sm:px-6 py-3.5 whitespace-nowrap text-right text-sm font-medium'>
+                      <div className='flex items-center justify-end gap-2'>
+                        {cert.has_custom_edits && (
                           <button
-                            onClick={() => handleDeleteCert(cert)}
-                            className='text-red-600 hover:text-red-900 p-1 rounded'
+                            onClick={() => handleResetCustom(cert)}
+                            disabled={resetCustomMutation.isLoading}
+                            className='p-1.5 text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-700 rounded transition-colors disabled:opacity-50'
+                            title='Reset to Seed-Managed (Allow Future Startup Overwrites)'
                           >
-                            <Trash2 className='h-4 w-4' />
+                            <RotateCcw className='h-4 w-4' />
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                        )}
+                        <Link
+                          to={`/resources/diving-organizations/${(organization?.slug || organization?.acronym || '').toLowerCase()}/certifications/${cert.slug}/edit`}
+                          className='p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:hover:bg-slate-700 rounded transition-colors'
+                          title='Edit Certification'
+                        >
+                          <Edit className='h-4 w-4' />
+                        </Link>
+                        <a
+                          href={`/resources/diving-organizations/${(organization?.slug || organization?.acronym || '').toLowerCase()}/certifications/${cert.slug}`}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='p-1.5 text-gray-500 hover:text-gray-700 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 rounded transition-colors'
+                          title='View Public Specification Page'
+                        >
+                          <ExternalLink className='h-4 w-4' />
+                        </a>
+                        <button
+                          onClick={() => handleDeleteCert(cert)}
+                          className='p-1.5 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-slate-700 rounded transition-colors'
+                          title='Delete Certification'
+                        >
+                          <Trash2 className='h-4 w-4' />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
 
         {/* Create Certification Modal */}
@@ -699,7 +949,7 @@ const AdminDivingOrganizationCertifications = () => {
                 setShowCreateCertModal(false);
                 resetCertForm();
               }}
-              className='px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300'
+              className='px-4 py-2 text-gray-700 dark:text-slate-200 bg-gray-200 dark:bg-slate-700 rounded-md hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors'
             >
               Cancel
             </button>
@@ -733,7 +983,7 @@ const AdminDivingOrganizationCertifications = () => {
                 setShowEditCertModal(false);
                 resetCertForm();
               }}
-              className='px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300'
+              className='px-4 py-2 text-gray-700 dark:text-slate-200 bg-gray-200 dark:bg-slate-700 rounded-md hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors'
             >
               Cancel
             </button>

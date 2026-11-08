@@ -244,17 +244,18 @@ const Admin = () => {
             </h3>
             <div className='space-y-4'>
               <button
-                onClick={() => navigate('/admin/dive-sites/edit-requests')}
+                onClick={() => navigate('/admin/pending-edits')}
                 className='w-full flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors'
               >
                 <div className='flex items-center'>
                   <FileText className='h-5 w-5 text-blue-600 dark:text-sky-400 mr-3' />
                   <span className='font-medium text-gray-900 dark:text-slate-100'>
-                    Pending Site Edits
+                    Pending Edits
                   </span>
-                  {pendingCounts?.pending_site_edits > 0 && (
+                  {(pendingCounts?.pending_total_edits ?? pendingCounts?.pending_site_edits) >
+                    0 && (
                     <span className='ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600 text-white'>
-                      {pendingCounts.pending_site_edits}
+                      {pendingCounts.pending_total_edits ?? pendingCounts.pending_site_edits}
                     </span>
                   )}
                 </div>

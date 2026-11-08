@@ -59,7 +59,8 @@
         "Supervised Diver",
         "Open Water Diver"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/discover-diving"
     },
     {
       "name": "Supervised Diver",
@@ -115,7 +116,8 @@
         "Open Water Diver",
         "Recreational 1"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/recreational/supervised-diver"
     },
     {
       "name": "Recreational Diver 1 (Open Water)",
@@ -176,7 +178,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "required_rig": "GUE Single Tank Rig (Backplate/Wing with Long Hose)",
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/recreational/rec-1"
     },
     {
       "name": "Recreational Diver 2 (Advanced Open Water)",
@@ -235,7 +238,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/recreational/rec-2"
     },
     {
       "name": "Recreational Diver 3 (Master Diver)",
@@ -291,7 +295,8 @@
         "Technical Diver 1",
         "Cave Diver 1"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/recreational/rec-3"
     },
     {
       "name": "Performance Diver",
@@ -345,7 +350,8 @@
       "downstream_unlocked_names": [
         "Fundamentals (Rec Pass)"
       ],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/recreational/performance-diver"
     },
     {
       "name": "Fundamentals (Rec Pass)",
@@ -403,7 +409,8 @@
         "Fundamentals (Tec Pass)",
         "DPV 1"
       ],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/fundamentals"
     },
     {
       "name": "Fundamentals (Tec Pass)",
@@ -459,7 +466,8 @@
         "Cave Diver 1",
         "DPV 2"
       ],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/fundamentals"
     },
     {
       "name": "Doubles Primer",
@@ -509,7 +517,8 @@
         "Fundamentals (Rec Pass)"
       ],
       "downstream_unlocked_names": [],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/doubles-primer"
     },
     {
       "name": "Drysuit Primer",
@@ -559,7 +568,8 @@
         "Fundamentals (Rec Pass)"
       ],
       "downstream_unlocked_names": [],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/drysuit-primer"
     },
     {
       "name": "Triox Primer",
@@ -609,7 +619,8 @@
         "Fundamentals (Rec Pass)"
       ],
       "downstream_unlocked_names": [],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/triox"
     },
     {
       "name": "Navigation Primer",
@@ -659,7 +670,8 @@
         "Fundamentals (Rec Pass)"
       ],
       "downstream_unlocked_names": [],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/navigation"
     },
     {
       "name": "Rescue Primer",
@@ -716,7 +728,8 @@
         "Divemaster",
         "Dive Guide"
       ],
-      "track": "foundations"
+      "track": "foundations",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/rescue"
     },
     {
       "name": "Technical Diver 1",
@@ -774,7 +787,8 @@
         "Tech 60",
         "Technical Diver 2"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/technical/tech-1"
     },
     {
       "name": "Tech 60",
@@ -829,7 +843,8 @@
       "downstream_unlocked_names": [
         "Technical Diver 2"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     },
     {
       "name": "Technical Diver 2",
@@ -885,7 +900,8 @@
       "downstream_unlocked_names": [
         "Technical Diver 3"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/technical/tech-2"
     },
     {
       "name": "Technical Diver 3",
@@ -934,7 +950,8 @@
         "Technical Diver 2"
       ],
       "downstream_unlocked_names": [],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     },
     {
       "name": "CCR Fundamentals",
@@ -988,7 +1005,8 @@
       "downstream_unlocked_names": [
         "CCR Technical Level 1"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/technical/ccr-fundamentals"
     },
     {
       "name": "RB80 Rebreather",
@@ -1044,7 +1062,8 @@
         "Cave Diver 2",
         "Technical Diver 2"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/technical/rb80"
     },
     {
       "name": "CCR Technical Level 1",
@@ -1097,7 +1116,8 @@
       "downstream_unlocked_names": [
         "CCR Technical Level 2"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/technical/ccr-tech1"
     },
     {
       "name": "CCR Technical Level 2",
@@ -1148,7 +1168,8 @@
         "CCR Technical Level 1"
       ],
       "downstream_unlocked_names": [],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/technical/ccr-tech2"
     },
     {
       "name": "Cave Diver 1",
@@ -1202,7 +1223,8 @@
       "downstream_unlocked_names": [
         "Cave Diver 2"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Cave Diver 2",
@@ -1256,7 +1278,8 @@
       "downstream_unlocked_names": [
         "Cave Diver 3"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Cave Diver 3",
@@ -1308,7 +1331,8 @@
         "Cave Diver 2"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Cave Sidemount",
@@ -1361,7 +1385,8 @@
       "downstream_unlocked_names": [
         "Cave Diver 2"
       ],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/cave/cave-sidemount"
     },
     {
       "name": "Underwater Cave Survey",
@@ -1412,7 +1437,8 @@
         "Cave Diver 1"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/cave/cave-survey"
     },
     {
       "name": "Cave DPV",
@@ -1463,7 +1489,8 @@
         "Cave Diver 1"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "DPV 1",
@@ -1516,7 +1543,8 @@
       "downstream_unlocked_names": [
         "DPV 2"
       ],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/dpv-1"
     },
     {
       "name": "DPV 2",
@@ -1568,7 +1596,8 @@
         "Technical Diver 1"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Documentation Diver",
@@ -1615,7 +1644,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/documentation"
     },
     {
       "name": "Photogrammetry Diver",
@@ -1662,7 +1692,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/photogrammetry"
     },
     {
       "name": "Scientific Diver",
@@ -1709,7 +1740,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/scientific"
     },
     {
       "name": "Gas Blender",
@@ -1758,7 +1790,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "downstream_unlocked_names": [],
-      "track": "gas_blending"
+      "track": "gas_blending",
+      "official_reference_url": "https://www.gue.com/diver-training/explore-gue-courses/foundational/gas-blender"
     }
   ]
 }

@@ -59,7 +59,8 @@
         "Supervised Diver",
         "Open Water Diver"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/try-scuba"
     },
     {
       "name": "Basic Diver",
@@ -112,7 +113,8 @@
         "Supervised Diver",
         "Open Water Diver"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/basic-diver"
     },
     {
       "name": "Scuba Diver",
@@ -168,7 +170,8 @@
         "Open Water Diver",
         "Recreational 1"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/scuba-diver"
     },
     {
       "name": "Open Water Diver (OWD)",
@@ -229,7 +232,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "required_rig": "single_cylinder",
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/open-water-diver"
     },
     {
       "name": "Advanced Adventurer",
@@ -288,7 +292,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/advanced-adventurer"
     },
     {
       "name": "Diver Stress & Rescue",
@@ -346,7 +351,8 @@
         "Divemaster",
         "Dive Guide"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/diver-stress-and-rescue"
     },
     {
       "name": "Master Diver",
@@ -398,7 +404,8 @@
         "Diver Stress & Rescue"
       ],
       "downstream_unlocked_names": [],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/master-diver"
     },
     {
       "name": "XR Foundations",
@@ -452,7 +459,8 @@
         "XR Nitrox",
         "Decompression Diving"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/xr-foundations"
     },
     {
       "name": "Decompression Diving",
@@ -505,7 +513,8 @@
         "XR Nitrox",
         "Extended Range (XR)"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/decompression-diving"
     },
     {
       "name": "XR Nitrox",
@@ -563,7 +572,8 @@
       "downstream_unlocked_names": [
         "Extended Range (XR)"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/xr-nitrox"
     },
     {
       "name": "Extended Range (XR)",
@@ -621,7 +631,8 @@
       "downstream_unlocked_names": [
         "Technical Extended Range"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/extended-range"
     },
     {
       "name": "Technical Extended Range",
@@ -677,7 +688,8 @@
       "downstream_unlocked_names": [
         "Hypoxic Trimix"
       ],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/technical-extended-range"
     },
     {
       "name": "Hypoxic Trimix",
@@ -731,7 +743,8 @@
         "Technical Extended Range"
       ],
       "downstream_unlocked_names": [],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/hypoxic-trimix"
     },
     {
       "name": "XR Sidemount",
@@ -783,7 +796,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/xr-sidemount"
     },
     {
       "name": "Try SCR / CCR",
@@ -835,7 +849,8 @@
         "SCR Diving",
         "CCR Diving"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": null
     },
     {
       "name": "SCR Diving",
@@ -889,7 +904,8 @@
       "downstream_unlocked_names": [
         "SCR Extended Range"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/scr-diving"
     },
     {
       "name": "SCR Extended Range",
@@ -940,7 +956,8 @@
         "SCR Diving"
       ],
       "downstream_unlocked_names": [],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/scr-extended-range"
     },
     {
       "name": "CCR Diving",
@@ -994,7 +1011,8 @@
       "downstream_unlocked_names": [
         "CCR Extended Range"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/ccr-diving"
     },
     {
       "name": "CCR Extended Range",
@@ -1048,7 +1066,8 @@
       "downstream_unlocked_names": [
         "CCR Technical Extended Range"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/ccr-extended-range"
     },
     {
       "name": "CCR Technical Extended Range",
@@ -1101,7 +1120,8 @@
       "downstream_unlocked_names": [
         "CCR Hypoxic Trimix"
       ],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/ccr-technical-extended-range"
     },
     {
       "name": "CCR Hypoxic Trimix",
@@ -1152,7 +1172,8 @@
         "CCR Technical Extended Range"
       ],
       "downstream_unlocked_names": [],
-      "track": "ccr"
+      "track": "ccr",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/ccr-hypoxic-trimix"
     },
     {
       "name": "XR Cavern / Cave / Wreck",
@@ -1206,7 +1227,8 @@
         "Intro to Cave Diver",
         "Cave Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Cavern Diving",
@@ -1260,7 +1282,8 @@
         "Intro to Cave Diver",
         "Cave Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/cavern-diving"
     },
     {
       "name": "Cave Diving",
@@ -1315,7 +1338,8 @@
       "downstream_unlocked_names": [
         "Full Cave Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/cave-diving"
     },
     {
       "name": "Full Cave Diving",
@@ -1367,7 +1391,8 @@
         "Cave Diving"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/full-cave-diving"
     },
     {
       "name": "Limited Mine Diving",
@@ -1419,7 +1444,8 @@
       "downstream_unlocked_names": [
         "Mine Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Mine Diving",
@@ -1474,7 +1500,8 @@
       "downstream_unlocked_names": [
         "Full Mine Diving"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Full Mine Diving",
@@ -1524,7 +1551,8 @@
         "Cave Diving"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Gas Blender (Nitrox & Trimix)",
@@ -1573,7 +1601,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "downstream_unlocked_names": [],
-      "track": "gas_blending"
+      "track": "gas_blending",
+      "official_reference_url": "https://www.divessi.com/en/courses/extended-range/gas-blender"
     },
     {
       "name": "XR Wreck Diving",
@@ -1625,7 +1654,8 @@
       "downstream_unlocked_names": [
         "Technical Wreck"
       ],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Technical Wreck",
@@ -1675,7 +1705,8 @@
         "Extended Range (XR)"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     },
     {
       "name": "Enriched Air Nitrox",
@@ -1728,7 +1759,8 @@
         "Open Water Diver (OWD)"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/enriched-air-nitrox"
     },
     {
       "name": "Deep Diving",
@@ -1780,7 +1812,8 @@
         "Advanced Adventurer"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/deep-diving"
     },
     {
       "name": "Navigation",
@@ -1827,7 +1860,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/navigation"
     },
     {
       "name": "Night & Limited Visibility",
@@ -1874,7 +1908,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/night-diving-and-limited-visibility"
     },
     {
       "name": "Perfect Buoyancy",
@@ -1921,7 +1956,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/perfect-buoyancy"
     },
     {
       "name": "Wreck Diving",
@@ -1968,7 +2004,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/wreck-diving"
     },
     {
       "name": "Dry Suit Diving",
@@ -2015,7 +2052,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Waves, Tides & Currents",
@@ -2062,7 +2100,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/waves-tides-and-currents"
     },
     {
       "name": "Search & Recovery",
@@ -2109,7 +2148,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/search-and-recovery"
     },
     {
       "name": "Boat Diving",
@@ -2156,7 +2196,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/boat-diving"
     },
     {
       "name": "Sidemount Diving",
@@ -2203,7 +2244,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "sidemount"
+      "track": "sidemount",
+      "official_reference_url": null
     },
     {
       "name": "DPV Diving",
@@ -2252,7 +2294,8 @@
         "Open Water Diver"
       ],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Full Face Mask",
@@ -2299,7 +2342,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Science of Diving",
@@ -2346,7 +2390,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/science-of-diving"
     },
     {
       "name": "React Right",
@@ -2396,7 +2441,8 @@
         "Divemaster",
         "Assistant Instructor"
       ],
-      "track": "first_aid"
+      "track": "first_aid",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/react-right"
     },
     {
       "name": "Computer Diving",
@@ -2443,7 +2489,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Photo & Video",
@@ -2490,7 +2537,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.divessi.com/en/courses/scuba-diving/photo-and-video"
     },
     {
       "name": "Dive Guide",
@@ -2543,7 +2591,8 @@
       "downstream_unlocked_names": [
         "Divemaster"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Divemaster",
@@ -2598,7 +2647,8 @@
       "downstream_unlocked_names": [
         "Assistant Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Assistant Instructor",
@@ -2652,7 +2702,8 @@
         "Open Water Scuba Instructor (OWSI)",
         "Open Water Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.divessi.com/en/courses/professional/assistant-instructor"
     },
     {
       "name": "Open Water Instructor",
@@ -2706,7 +2757,8 @@
         "Master Scuba Diver Trainer (MSDT)",
         "Specialty Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.divessi.com/en/courses/professional/open-water-instructor"
     },
     {
       "name": "Specialty Instructor",
@@ -2761,7 +2813,8 @@
         "Advanced Open Water Instructor",
         "Master Scuba Diver Trainer (MSDT)"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Advanced Open Water Instructor",
@@ -2814,7 +2867,8 @@
       "downstream_unlocked_names": [
         "Divemaster Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.divessi.com/en/courses/professional/advanced-open-water-instructor"
     },
     {
       "name": "Divemaster Instructor",
@@ -2868,7 +2922,8 @@
       "downstream_unlocked_names": [
         "Assistant Instructor Trainer"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.divessi.com/en/courses/professional/divemaster-instructor"
     },
     {
       "name": "Assistant Instructor Trainer",
@@ -2922,7 +2977,8 @@
       "downstream_unlocked_names": [
         "Instructor Trainer"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Instructor Trainer",
@@ -2974,7 +3030,8 @@
         "Assistant Instructor Trainer"
       ],
       "downstream_unlocked_names": [],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": null
     },
     {
       "name": "Advanced Open Water Diver",
@@ -3033,7 +3090,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": null
     },
     {
       "name": "Advanced Wreck Diving",
@@ -3082,7 +3140,8 @@
         "Advanced Adventurer"
       ],
       "downstream_unlocked_names": [],
-      "track": "overhead"
+      "track": "overhead",
+      "official_reference_url": null
     }
   ]
 }

@@ -67,7 +67,8 @@
         "Enriched Air Diver (Nitrox)"
       ],
       "required_rig": "single_cylinder",
-      "track": "recreational"
+      "track": "recreational",
+      "official_reference_url": "https://www.bsac.com/training/diver-grade-courses/ocean-diver/"
     },
     {
       "name": "Sports Diver",
@@ -126,7 +127,8 @@
         "Tec 40",
         "XR Nitrox"
       ],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.bsac.com/training/diver-grade-courses/sports-diver/"
     },
     {
       "name": "Dive Leader",
@@ -181,7 +183,8 @@
       "downstream_unlocked_names": [
         "Assistant Instructor"
       ],
-      "track": "professional"
+      "track": "professional",
+      "official_reference_url": "https://www.bsac.com/training/diver-grade-courses/dive-leader/"
     },
     {
       "name": "Advanced Diver",
@@ -228,7 +231,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.bsac.com/training/diver-grade-courses/advanced-diver/"
     },
     {
       "name": "First Class Diver",
@@ -275,7 +279,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": "https://www.bsac.com/training/diver-grade-courses/first-class-diver/"
     },
     {
       "name": "Boat Handling / Chartwork & Position Fixing",
@@ -322,7 +327,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Marine Life Identification / Underwater Photography",
@@ -369,7 +375,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "First Aid for Divers / Oxygen Administration",
@@ -418,7 +425,8 @@
         "Dive Leader",
         "Advanced Diver"
       ],
-      "track": "first_aid"
+      "track": "first_aid",
+      "official_reference_url": "https://www.bsac.com/training/skill-development-courses/safety-and-rescue-courses/first-aid-for-divers/"
     },
     {
       "name": "Wreck Diving / Search and Recovery",
@@ -465,7 +473,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "specialty"
+      "track": "specialty",
+      "official_reference_url": null
     },
     {
       "name": "Twin-set Diver / Accelerated Decompression",
@@ -512,7 +521,8 @@
       "equivalency_tier": "specialty",
       "upstream_prerequisite_names": [],
       "downstream_unlocked_names": [],
-      "track": "technical"
+      "track": "technical",
+      "official_reference_url": null
     }
   ]
 }

@@ -88,7 +88,9 @@ def compute_transitive_reduction(edges: set[tuple[int, int]]) -> set[tuple[int, 
 
 
 def populate_certifications(
-    db: Session, curriculum_path: Path | str | None = None
+    db: Session,
+    curriculum_path: Path | str | None = None,
+    force: bool = False,
 ) -> dict:
     assets_dir = Path(__file__).resolve().parent.parent / "assets"
     curriculum_dir = assets_dir / "curriculum"
@@ -195,10 +197,22 @@ def populate_certifications(
                 )
                 db.add(cert)
                 db.flush()
+            elif not force and getattr(cert, "has_custom_edits", False):
+                created_or_updated_certs[(org.id, name.lower())] = cert
+                created_or_updated_certs[(org.id, slug)] = cert
+                created_or_updated_certs[(org.id, clean_name)] = cert
+                created_or_updated_certs[(org.id, clean_slug)] = cert
+                cert_data_map[cert.id] = (org.id, c_data)
+                stats["certifications_preserved"] = (
+                    stats.get("certifications_preserved", 0) + 1
+                )
+                continue
 
             # Update all operational attributes
             cert.name = name
             cert.slug = slug
+            if force:
+                cert.has_custom_edits = False
             cert.category = c_data.get("category", cert.category)
             cert.track = c_data.get("track", cert.track)
             cert.status = c_data.get("status", "active")
@@ -265,6 +279,9 @@ def populate_certifications(
             cert.classroom_hours = c_data.get("classroom_hours", cert.classroom_hours)
             cert.course_summary = c_data.get("course_summary", cert.course_summary)
             cert.iso_standard = c_data.get("iso_standard", cert.iso_standard)
+            cert.official_reference_url = c_data.get(
+                "official_reference_url", cert.official_reference_url
+            )
             cert.equivalency_tier = c_data.get(
                 "equivalency_tier", cert.equivalency_tier
             )
@@ -408,9 +425,22 @@ def populate_certifications(
 
 
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Populate refined diving certifications curriculum into database"
+    )
+    parser.add_argument(
+        "--force",
+        "--force-overwrite",
+        action="store_true",
+        help="Force overwrite all certifications regardless of has_custom_edits status",
+    )
+    args = parser.parse_args()
+
     db = SessionLocal()
     try:
-        stats = populate_certifications(db)
+        stats = populate_certifications(db, force=args.force)
         print(f"Population complete: {stats}")
     finally:
         db.close()

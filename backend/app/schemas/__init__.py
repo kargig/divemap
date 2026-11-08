@@ -881,9 +881,11 @@ class CertificationLevelBase(BaseModel):
     classroom_hours: int | None = None
     course_summary: str | None = None
     iso_standard: str | None = None
+    official_reference_url: str | None = None
     equivalency_tier: str | None = None
     equivalency_summary: str | None = None
     track: str | None = None
+    has_custom_edits: bool = False
 
 
 class CertificationLevelCreate(CertificationLevelBase):
@@ -894,7 +896,9 @@ class CertificationLevelUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=255)
     slug: str | None = None
     category: str | None = None
+    track: str | None = None
     status: str | None = None
+    has_custom_edits: bool | None = None
     version_year: int | None = None
     progression_order: int | None = None
     superseded_by_id: int | None = None
@@ -931,8 +935,30 @@ class CertificationLevelUpdate(BaseModel):
     classroom_hours: int | None = None
     course_summary: str | None = None
     iso_standard: str | None = None
+    official_reference_url: str | None = None
     equivalency_tier: str | None = None
     equivalency_summary: str | None = None
+
+
+class CertificationEditRequestCreate(BaseModel):
+    proposed_changes: dict[str, Any]
+    reference_url: str | None = None
+    notes: str | None = None
+
+
+class CertificationEditRequestResponse(BaseModel):
+    id: int
+    certification_id: int
+    user_id: int
+    status: str
+    proposed_changes: dict[str, Any]
+    reference_url: str | None = None
+    notes: str | None = None
+    reviewed_by_id: int | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CertificationPrerequisiteResponse(BaseModel):

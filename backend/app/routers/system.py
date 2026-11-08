@@ -571,18 +571,28 @@ async def get_general_statistics(
         "timestamp": now.isoformat(),
     }
 
-    from app.models import DiveSiteEditRequest, EditRequestStatus, OwnershipStatus
+    from app.models import (
+        CertificationEditRequest,
+        DiveSiteEditRequest,
+        EditRequestStatus,
+        OwnershipStatus,
+    )
 
     pending_site_edits_count = (
         db.query(func.count(DiveSiteEditRequest.id))
         .filter(DiveSiteEditRequest.status == EditRequestStatus.pending)
         .scalar()
-    )
+    ) or 0
+    pending_cert_edits_count = (
+        db.query(func.count(CertificationEditRequest.id))
+        .filter(CertificationEditRequest.status == "pending")
+        .scalar()
+    ) or 0
     pending_ownership_requests_count = (
         db.query(func.count(DivingCenter.id))
         .filter(DivingCenter.ownership_status == OwnershipStatus.claimed)
         .scalar()
-    )
+    ) or 0
 
     return {
         "platform_stats": {
@@ -658,6 +668,8 @@ async def get_general_statistics(
         },
         "moderation_stats": {
             "pending_site_edits": pending_site_edits_count,
+            "pending_cert_edits": pending_cert_edits_count,
+            "pending_total_edits": pending_site_edits_count + pending_cert_edits_count,
             "pending_ownership_requests": pending_ownership_requests_count,
         },
         "notification_analytics": notification_analytics,
@@ -729,22 +741,35 @@ async def get_moderation_pending_counts(
     current_user: User = Depends(get_current_admin_user), db: Session = Depends(get_db)
 ):
     """Get the current count of pending edit and ownership requests for real-time moderation dashboard display"""
-    from app.models import DiveSiteEditRequest, EditRequestStatus, OwnershipStatus
+    from app.models import (
+        CertificationEditRequest,
+        DiveSiteEditRequest,
+        EditRequestStatus,
+        OwnershipStatus,
+    )
 
     pending_site_edits = (
         db.query(func.count(DiveSiteEditRequest.id))
         .filter(DiveSiteEditRequest.status == EditRequestStatus.pending)
         .scalar()
-    )
+    ) or 0
+
+    pending_cert_edits = (
+        db.query(func.count(CertificationEditRequest.id))
+        .filter(CertificationEditRequest.status == "pending")
+        .scalar()
+    ) or 0
 
     pending_ownership_requests = (
         db.query(func.count(DivingCenter.id))
         .filter(DivingCenter.ownership_status == OwnershipStatus.claimed)
         .scalar()
-    )
+    ) or 0
 
     return {
         "pending_site_edits": pending_site_edits,
+        "pending_cert_edits": pending_cert_edits,
+        "pending_total_edits": pending_site_edits + pending_cert_edits,
         "pending_ownership_requests": pending_ownership_requests,
     }
 
