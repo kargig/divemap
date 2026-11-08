@@ -23,7 +23,7 @@ const StickyFilterBar = ({
 
   const variantClasses = {
     sticky:
-      'bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-sm sticky top-16 z-40',
+      'bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 shadow-sm sticky top-below-navbar z-40',
     floating:
       'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg',
     inline: 'bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg',

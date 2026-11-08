@@ -1422,12 +1422,12 @@ const LeafletMapView = ({
           <>
             {/* Backdrop for mobile - click to close */}
             <div
-              className='fixed top-16 left-0 right-0 bottom-0 bg-black/20 sm:hidden z-[9998]'
+              className='fixed top-below-navbar left-0 right-0 bottom-0 bg-black/20 sm:hidden z-[9998]'
               onClick={() => setShowWindLegend(false)}
               aria-hidden='true'
             />
             <div
-              className='fixed top-16 left-0 right-0 bottom-0 sm:absolute sm:inset-auto sm:left-4 sm:top-[8.5rem] sm:bottom-auto sm:right-auto'
+              className='fixed top-below-navbar left-0 right-0 bottom-0 sm:absolute sm:inset-auto sm:left-4 sm:top-[8.5rem] sm:bottom-auto sm:right-auto'
               style={{ zIndex: 99999, position: 'fixed' }}
             >
               <WindOverlayLegend onClose={() => setShowWindLegend(false)} />

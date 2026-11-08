@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import PropTypes from 'prop-types';
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from 'react';
 
@@ -36,6 +38,20 @@ const applyThemeToDOM = resolved => {
   }
 };
 
+const syncNativeStatusBar = async () => {
+  if (typeof window === 'undefined' || !Capacitor.isNativePlatform()) return;
+  try {
+    // Navbar is always #0072B2 under the status bar (overlaysWebView).
+    // Style.Dark => light icons/text for contrast on that blue header.
+    await StatusBar.setStyle({ style: Style.Dark });
+    if (Capacitor.getPlatform() === 'android') {
+      await StatusBar.setBackgroundColor({ color: '#0072B2' });
+    }
+  } catch (_) {
+    // Graceful no-op on platforms without status bar plugin support
+  }
+};
+
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(() => {
     if (typeof window === 'undefined') return 'system';
@@ -53,6 +69,7 @@ export const ThemeProvider = ({ children }) => {
   // Synchronize DOM whenever resolved theme changes
   useEffect(() => {
     applyThemeToDOM(resolvedTheme);
+    syncNativeStatusBar();
     if (typeof window !== 'undefined' && typeof window.CustomEvent === 'function') {
       window.dispatchEvent(
         new window.CustomEvent('divemap_theme_change', {

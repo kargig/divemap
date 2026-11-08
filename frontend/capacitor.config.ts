@@ -25,6 +25,13 @@ const config: CapacitorConfig = {
     scrollEnabled: true
   },
   plugins: {
+    StatusBar: {
+      overlaysWebView: true
+    },
+    Keyboard: {
+      resize: 'body',
+      resizeOnFullScreen: true
+    },
     Geolocation: {
       permissions: ['location']
     },

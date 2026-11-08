@@ -43,7 +43,7 @@ const MapLayersPanel = ({ isOpen, onClose, selectedLayer, onLayerChange }) => {
   if (!isOpen) return null;
 
   return (
-    <div className='absolute top-16 left-2 right-2 sm:left-auto sm:right-4 sm:w-64 z-[9999] bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 max-h-[calc(100vh-8rem)] flex flex-col'>
+    <div className='absolute top-below-navbar left-2 right-2 sm:left-auto sm:right-4 sm:w-64 z-[9999] bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 max-h-[calc(100vh-8rem)] flex flex-col'>
       {/* Header */}
       <div className='flex items-center justify-between p-3 sm:p-4 border-b border-gray-200 dark:border-slate-700 flex-shrink-0'>
         <h3 className='text-base sm:text-lg font-semibold text-gray-900 dark:text-slate-100'>

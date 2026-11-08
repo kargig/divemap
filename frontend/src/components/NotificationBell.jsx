@@ -62,7 +62,7 @@ const NotificationBell = () => {
       </button>
 
       {showDropdown && (
-        <div className='fixed left-2 right-2 top-16 mt-2 w-auto sm:absolute sm:right-0 sm:top-full sm:left-auto sm:w-80 bg-white rounded-xl shadow-2xl z-[9999] border border-gray-200 dark:border-gray-700 dark:bg-gray-800 max-h-[70vh] sm:max-h-96 flex flex-col overflow-hidden'>
+        <div className='fixed left-2 right-2 top-below-navbar mt-2 w-auto sm:absolute sm:right-0 sm:top-full sm:left-auto sm:w-80 bg-white rounded-xl shadow-2xl z-[9999] border border-gray-200 dark:border-gray-700 dark:bg-gray-800 max-h-[70vh] sm:max-h-96 flex flex-col overflow-hidden'>
           {/* Header */}
           <div className='p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50'>
             <div className='flex items-center justify-between'>

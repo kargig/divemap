@@ -63,7 +63,14 @@ describe('NotificationBell', () => {
     expect(dropdownContainer).toBeInTheDocument();
 
     // Check for the specific classes we added
-    expect(dropdownContainer).toHaveClass('fixed', 'left-2', 'right-2', 'top-16', 'mt-2', 'w-auto');
+    expect(dropdownContainer).toHaveClass(
+      'fixed',
+      'left-2',
+      'right-2',
+      'top-below-navbar',
+      'mt-2',
+      'w-auto'
+    );
     expect(dropdownContainer).toHaveClass(
       'sm:absolute',
       'sm:right-0',

@@ -1297,7 +1297,7 @@ const IndependentMapView = () => {
             {showFilters && (
               <div
                 className={`bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 overflow-y-auto ${
-                  isMobile ? 'fixed top-16 bottom-0 left-0 w-80 z-40' : 'w-80'
+                  isMobile ? 'fixed top-below-navbar bottom-0 left-0 w-80 z-40' : 'w-80'
                 }`}
               >
                 <UnifiedMapFilters

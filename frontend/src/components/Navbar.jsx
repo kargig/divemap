@@ -12,7 +12,7 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`text-white shadow-lg fixed top-0 left-0 right-0 z-[60] transition-transform duration-300 ease-in-out ${
+      className={`text-white shadow-lg fixed top-0 left-0 right-0 z-[60] pt-safe transition-transform duration-300 ease-in-out ${
         isMobile && !navbarVisible ? '-translate-y-full' : 'translate-y-0'
       }`}
       style={{

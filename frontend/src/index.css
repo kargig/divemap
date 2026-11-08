@@ -227,23 +227,29 @@
 
 /* CSS Custom Properties for Layout */
 :root {
-  --navbar-height-desktop: 4rem; /* 64px - matches h-16 */
-  --navbar-height-mobile: 4rem; /* 64px - matches h-16 */
-  --sticky-offset-desktop: calc(var(--navbar-height-desktop) + 0px); /* No gap */
-  --sticky-offset-mobile: calc(var(--navbar-height-mobile) + 0px); /* No gap */
-
   /* Safe area variables for modern mobile devices */
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-left: env(safe-area-inset-left, 0px);
   --safe-area-right: env(safe-area-inset-right, 0px);
+
+  /* 4rem (h-16) + status-bar safe area when StatusBar.overlaysWebView is true */
+  --navbar-height-desktop: calc(4rem + var(--safe-area-top));
+  --navbar-height-mobile: calc(4rem + var(--safe-area-top));
+  --sticky-offset-desktop: var(--navbar-height-desktop);
+  --sticky-offset-mobile: var(--navbar-height-mobile);
 }
 
 /* Custom styles */
 
-/* Fix for main content padding to ensure it appears below navbar */
+/* Fix for main content padding to ensure it appears below navbar (+ safe area) */
 main.pt-16 {
-  padding-top: 4rem !important; /* 64px - ensure content appears below navbar */
+  padding-top: var(--navbar-height-desktop) !important;
+}
+
+/* Position fixed/sticky chrome flush under the taller safe-area navbar */
+.top-below-navbar {
+  top: var(--navbar-height-mobile);
 }
 
 /* Safe Area Utility Classes */
