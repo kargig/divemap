@@ -12,23 +12,45 @@ import DivingOrganizationsPage from './DivingOrganizationsPage';
 
 vi.mock('../api', () => ({
   default: {
-    get: vi.fn().mockResolvedValue({
-      data: {
-        id: 1,
-        name: 'PADI',
-        acronym: 'PADI',
-        slug: 'padi',
-        status: 'active',
-        max_depth: '18m',
-        category: 'Recreational',
-        nodes: [],
-        edges: [],
-        tracks: [],
-        headers: [{ id: 1, name: 'Tec 50' }],
-        rows: [{ key: 'max_depth', label: 'Max Depth', values: ['50m'], highlight_diff: false }],
-        precursors: [],
-        unlocked: [],
-      },
+    get: vi.fn().mockImplementation(url => {
+      if (url.endsWith('/api/v1/diving-organizations/')) {
+        return Promise.resolve({
+          data: [
+            {
+              id: 1,
+              name: 'Scuba Schools International',
+              acronym: 'SSI',
+              description: 'Global diving organization',
+              website: 'https://www.divessi.com',
+            },
+            {
+              id: 2,
+              name: 'Professional Association of Diving Instructors',
+              acronym: 'PADI',
+              description: 'PADI organization',
+              website: 'https://www.padi.com',
+            },
+          ],
+        });
+      }
+      return Promise.resolve({
+        data: {
+          id: 1,
+          name: 'PADI',
+          acronym: 'PADI',
+          slug: 'padi',
+          status: 'active',
+          max_depth: '18m',
+          category: 'Recreational',
+          nodes: [],
+          edges: [],
+          tracks: [],
+          headers: [{ id: 1, name: 'Tec 50' }],
+          rows: [{ key: 'max_depth', label: 'Max Depth', values: ['50m'], highlight_diff: false }],
+          precursors: [],
+          unlocked: [],
+        },
+      });
     }),
   },
 }));
@@ -103,5 +125,25 @@ describe('Diving Organizations and Certifications Routing', () => {
     );
 
     expect(await screen.findByTestId('certification-compare-page')).toBeDefined();
+  });
+
+  it('renders diving organizations directory without obsolete flyover book button', async () => {
+    render(
+      <HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={['/resources/diving-organizations']}>
+            <Routes>
+              <Route path='/resources/diving-organizations' element={<DivingOrganizationsPage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </HelmetProvider>
+    );
+
+    expect(await screen.findByText('Scuba Schools International')).toBeDefined();
+    expect(screen.getAllByText('SSI').length).toBeGreaterThan(0);
+
+    // Verify obsolete flyover button 'View certifications' is NOT present
+    expect(screen.queryByTitle('View certifications')).toBeNull();
   });
 });

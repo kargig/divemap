@@ -2,11 +2,11 @@
   "acronym": "SSI",
   "name": "Scuba Schools International",
   "slug": "ssi",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.divessi.com",
+  "logo_url": "https://my.divessi.com/assets/corporate/ssi-logo.png",
+  "description": "SSI is a global diving organization that provides training, certification, and educational materials for divers, dive instructors, and dive centers.",
+  "country": "United States",
+  "founded_year": 1970,
   "certifications": [
     {
       "name": "Try Scuba",

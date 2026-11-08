@@ -2,11 +2,11 @@
   "acronym": "BSAC",
   "name": "British Sub-Aqua Club",
   "slug": "bsac",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.bsac.com",
+  "logo_url": "https://www.bsac.com/themes/bsac/gfx/logos/bsac-logo.png",
+  "description": "BSAC is the UK's leading diving club and the sport's National Governing Body, providing training and support for divers.",
+  "country": "United Kingdom",
+  "founded_year": 1953,
   "certifications": [
     {
       "name": "Ocean Diver",

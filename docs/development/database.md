@@ -536,39 +536,33 @@ The implementation is specifically designed for fly.io deployment:
 
 ## Data Population
 
-### Diving Organizations Population
+### Diving Organizations & Certifications Curriculum Sync
 
-After running migrations, populate the database with initial diving organization data:
+The single authoritative source of truth for diving organizations and their certification curricula is the JSON data in `backend/assets/curriculum/` (e.g. `padi.json`, `ssi.json`, `raid.json`, `cmas.json`, `naui.json`, `iantd.json`, etc.).
+
+Each file defines both the top-level organization metadata (`name`, `acronym`, `website`, `logo_url`, `description`, `country`, `founded_year`) and its structured certification levels with operational envelopes, prerequisite DAG edges, and progression order.
+
+#### Automated Sync
+Organizations and certifications are synchronized automatically during database migrations and container startup via `run_migrations.py`, which invokes `scripts/populate_refined_certifications.py`.
+
+#### Manual Sync
+To manually synchronize curriculum JSON changes to the database without restarting containers:
 
 ```bash
+# Inside docker container (recommended)
+docker-compose exec backend python scripts/populate_refined_certifications.py
+
+# Or in host environment
 cd backend
 source divemap_venv/bin/activate
-
-# Populate diving organizations
-python populate_diving_organizations.py
-
-# List all diving organizations
-python populate_diving_organizations.py list
+python scripts/populate_refined_certifications.py
 ```
 
-The script populates the database with the top 10 diving organizations:
-- **PADI** - Professional Association of Diving Instructors
-- **SSI** - Scuba Schools International
-- **GUE** - Global Underwater Explorers
-- **RAID** - Rebreather Association of International Divers
-- **CMAS** - Confédération Mondiale des Activités Subaquatiques
-- **TDI** - Technical Diving International
-- **NAUI** - National Association of Underwater Instructors
-- **BSAC** - British Sub-Aqua Club
-- **SDI** - Scuba Diving International
-- **IANTD** - International Association of Nitrox and Technical Divers
-
-### Population Script Features
-
-- **Duplicate Prevention**: Checks for existing organizations before adding
-- **Comprehensive Data**: Includes websites, descriptions, and founding years
-- **Error Handling**: Graceful error handling with rollback on failure
-- **Visual Feedback**: Clear progress indicators and status messages
+#### Updating Organizations & Logos
+To update an organization's logo, website, description, or courses:
+1. Edit the corresponding agency JSON file in `backend/assets/curriculum/<agency>.json`.
+2. Run the sync command above or run `docker-compose exec backend python run_migrations.py`.
+3. **No database migrations are needed** for organization metadata, logos, or certification changes. Data migrations are strictly reserved for schema changes (altering tables, adding columns, indexes, or constraints).
 
 ## Migration Workflow
 

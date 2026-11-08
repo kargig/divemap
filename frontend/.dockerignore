@@ -138,7 +138,6 @@ conftest.py
 
 # Development scripts
 create_test_admin.py
-populate_diving_organizations.py
 run_tests.py
 run_migrations.py
 create_migration.py

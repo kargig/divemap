@@ -1101,9 +1101,9 @@ const UserProfile = () => {
                     <div className='flex items-start gap-3.5'>
                       <div className='shrink-0'>
                         <Link
-                          to={`/resources/diving-organizations/${(cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${slugify(cert.certification_level)}`}
-                          className='block'
-                          title={`View ${cert.diving_organization.acronym} details`}
+                          to={`/resources/diving-organizations/${(cert.certification_level_link?.organization_slug || cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}`}
+                          className='block transition-transform hover:scale-105'
+                          title={`View ${cert.diving_organization.acronym || cert.diving_organization.name} details`}
                         >
                           <OrganizationLogo
                             org={cert.diving_organization}
@@ -1121,9 +1121,13 @@ const UserProfile = () => {
                                 : 'bg-gray-400'
                             }`}
                           />
-                          <span className='font-bold text-gray-900 dark:text-slate-100 text-sm'>
+                          <Link
+                            to={`/resources/diving-organizations/${(cert.certification_level_link?.organization_slug || cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${cert.certification_level_link?.slug || slugify(cert.certification_level)}`}
+                            className='font-bold text-gray-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-sky-400 transition-colors text-sm'
+                            title={`View ${cert.certification_level} details`}
+                          >
                             {cert.diving_organization.acronym} - {cert.certification_level}
-                          </span>
+                          </Link>
                         </div>
                         {renderCertificationFeatures(cert)}
                       </div>

@@ -2,11 +2,11 @@
   "acronym": "SDI",
   "name": "Scuba Diving International",
   "slug": "sdi",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.tdisdi.com/sdi",
+  "logo_url": "https://upload.wikimedia.org/wikipedia/en/1/13/SDI.JPG",
+  "description": "SDI is a recreational diving training organization that offers comprehensive diver education programs.",
+  "country": "United States",
+  "founded_year": 1999,
   "certifications": [
     {
       "name": "Open Water Scuba Diver",

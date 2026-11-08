@@ -2,11 +2,11 @@
   "acronym": "IANTD",
   "name": "International Association of Nitrox and Technical Divers",
   "slug": "iantd",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.iantd.com",
+  "logo_url": "https://iantd.com/wp-content/uploads/2026/08/2025-IANTD-Logo-without-Est-1985-R-WT-RO-BG-1.png",
+  "description": "IANTD is a technical diving training organization that specializes in advanced diving techniques and equipment.",
+  "country": "United States",
+  "founded_year": 1985,
   "certifications": [
     {
       "name": "Open Water",

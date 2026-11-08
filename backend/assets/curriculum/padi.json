@@ -2,11 +2,11 @@
   "acronym": "PADI",
   "name": "Professional Association of Diving Instructors",
   "slug": "padi",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.padi.com",
+  "logo_url": "https://www.padi.com/themes/custom/bootstrap_padi/public/images/logo_padi_dark.svg",
+  "description": "PADI is the world's leading scuba diver training organization, with more than 6,600 PADI Dive Centers and Resorts worldwide.",
+  "country": "United States",
+  "founded_year": 1966,
   "certifications": [
     {
       "name": "Discover Scuba Diving (DSD)",

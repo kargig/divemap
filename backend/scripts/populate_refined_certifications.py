@@ -157,13 +157,17 @@ def populate_certifications(
             db.add(org)
             db.flush()
         else:
-            # Update fields if missing
-            if org_entry.get("website") and not org.website:
+            # Update fields
+            if org_entry.get("website"):
                 org.website = org_entry.get("website")
-            if org_entry.get("description") and not org.description:
+            if org_entry.get("description"):
                 org.description = org_entry.get("description")
-            if org_entry.get("logo_url") and not org.logo_url:
+            if org_entry.get("logo_url"):
                 org.logo_url = org_entry.get("logo_url")
+            if org_entry.get("country"):
+                org.country = org_entry.get("country")
+            if org_entry.get("founded_year"):
+                org.founded_year = org_entry.get("founded_year")
 
         stats["organizations_upserted"] += 1
 

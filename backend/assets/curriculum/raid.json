@@ -2,11 +2,11 @@
   "acronym": "RAID",
   "name": "Rebreather Association of International Divers",
   "slug": "raid",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://diveraid.com/",
+  "logo_url": "https://diveraid.asia/wp-content/uploads/2022/06/RAID_vert.png",
+  "description": "RAID is a global diving training organization that offers comprehensive diver education programs from beginner to technical levels.",
+  "country": "United Kingdom",
+  "founded_year": 2007,
   "certifications": [
     {
       "name": "Open Water 20",

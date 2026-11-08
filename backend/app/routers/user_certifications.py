@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_active_user, get_current_user_optional
 from app.database import get_db
@@ -22,6 +22,10 @@ async def get_my_certifications(
     """Get current user's certifications."""
     certifications = (
         db.query(UserCertification)
+        .options(
+            joinedload(UserCertification.diving_organization),
+            joinedload(UserCertification.certification_level_link),
+        )
         .filter(UserCertification.user_id == current_user.id)
         .all()
     )
@@ -45,6 +49,10 @@ async def get_user_certifications(
 
     certifications = (
         db.query(UserCertification)
+        .options(
+            joinedload(UserCertification.diving_organization),
+            joinedload(UserCertification.certification_level_link),
+        )
         .filter(
             UserCertification.user_id == user_id, UserCertification.is_active == True
         )

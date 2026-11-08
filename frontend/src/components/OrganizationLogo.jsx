@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * Renders the logo of a diving organization or a fallback acronym.
@@ -12,10 +12,24 @@ import { useState } from 'react';
 const OrganizationLogo = ({ org, size = 'h-10 w-10', textSize = 'text-xs', className = '' }) => {
   const [imageError, setImageError] = useState(false);
 
+  useEffect(() => {
+    setImageError(false);
+  }, [org?.logo_url]);
+
+  // Apply proportional padding so circular container does not trim edges of logos
+  const paddingClass =
+    size.includes('h-24') || size.includes('h-20')
+      ? 'p-2 sm:p-2.5'
+      : size.includes('h-16') || size.includes('h-12')
+        ? 'p-1.5 sm:p-2'
+        : size.includes('h-8')
+          ? 'p-0.5'
+          : 'p-1';
+
   if (org.logo_url && !imageError) {
     return (
       <div
-        className={`${size} rounded-full bg-white border border-gray-100 overflow-hidden flex-shrink-0 flex items-center justify-center ${className}`}
+        className={`${size} rounded-full bg-white border border-gray-100 dark:border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center ${paddingClass} ${className}`}
       >
         <img
           src={org.logo_url}

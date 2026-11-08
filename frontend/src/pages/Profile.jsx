@@ -2070,9 +2070,9 @@ const Profile = () => {
                           {/* Top Header: Logo + Info */}
                           <div className='flex items-start gap-3 sm:gap-4 pr-10'>
                             <Link
-                              to={`/resources/diving-organizations/${(cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${slugify(cert.certification_level)}`}
+                              to={`/resources/diving-organizations/${(cert.certification_level_link?.organization_slug || cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}`}
                               className='transition-transform hover:scale-105 shrink-0'
-                              title={`View ${cert.diving_organization.acronym} details`}
+                              title={`View ${cert.diving_organization.acronym || cert.diving_organization.name} details`}
                             >
                               <OrganizationLogo
                                 org={cert.diving_organization}
@@ -2084,8 +2084,9 @@ const Profile = () => {
                             {/* Info */}
                             <div className='flex-1 min-w-0'>
                               <Link
-                                to={`/resources/diving-organizations/${(cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${slugify(cert.certification_level)}`}
+                                to={`/resources/diving-organizations/${(cert.certification_level_link?.organization_slug || cert.diving_organization.acronym || cert.diving_organization.name).toLowerCase()}/certifications/${cert.certification_level_link?.slug || slugify(cert.certification_level)}`}
                                 className='block group'
+                                title={`View ${cert.certification_level} details`}
                               >
                                 <div className='flex items-start sm:items-center space-x-2'>
                                   <div

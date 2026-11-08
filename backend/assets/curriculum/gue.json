@@ -2,11 +2,11 @@
   "acronym": "GUE",
   "name": "Global Underwater Explorers",
   "slug": "gue",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.gue.com",
+  "logo_url": "https://www.gue.com/sites/default/files/GUE-logo_new.png",
+  "description": "GUE is a non-profit organization dedicated to the exploration and conservation of the underwater world through research, education, and exploration.",
+  "country": "United States",
+  "founded_year": 1998,
   "certifications": [
     {
       "name": "Discover Diving",

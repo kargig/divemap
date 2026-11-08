@@ -1014,25 +1014,33 @@ const DivingCenterDetail = () => {
                 <div className='flex flex-wrap gap-2'>
                   {organizations
                     .filter(org => org && org.diving_organization)
-                    .map(org => (
-                      <div
-                        key={org.id}
-                        className={`flex items-center px-3 py-2 rounded-lg border ${
-                          org.is_primary
-                            ? 'bg-blue-50 dark:bg-blue-900/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
-                            : 'bg-gray-50 dark:bg-slate-750 border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200'
-                        }`}
-                      >
-                        <span className='font-medium'>
-                          {org.diving_organization?.acronym || 'Unknown Organization'}
-                        </span>
-                        {org.is_primary && (
-                          <span className='ml-2 px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 rounded-full'>
-                            Primary
+                    .map(org => {
+                      const orgSlug = (
+                        org.diving_organization?.acronym ||
+                        slugify(org.diving_organization?.name || '')
+                      ).toLowerCase();
+                      return (
+                        <Link
+                          key={org.id}
+                          to={`/resources/diving-organizations/${orgSlug}`}
+                          className={`flex items-center px-3 py-2 rounded-lg border hover:opacity-80 transition-opacity ${
+                            org.is_primary
+                              ? 'bg-blue-50 dark:bg-blue-900/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                              : 'bg-gray-50 dark:bg-slate-750 border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200'
+                          }`}
+                          title={`View ${org.diving_organization?.name || org.diving_organization?.acronym} certifications and details`}
+                        >
+                          <span className='font-medium'>
+                            {org.diving_organization?.acronym || 'Unknown Organization'}
                           </span>
-                        )}
-                      </div>
-                    ))}
+                          {org.is_primary && (
+                            <span className='ml-2 px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 rounded-full'>
+                              Primary
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
                 </div>
               </div>
             )

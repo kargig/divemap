@@ -803,12 +803,22 @@ def execute_other_intents(
                     if cert.diving_organization
                     else org_name
                 )
+                org_slug = (
+                    cert.organization_slug
+                    if cert.organization_slug
+                    else (
+                        cert.diving_organization.acronym.lower()
+                        if cert.diving_organization and cert.diving_organization.acronym
+                        else "organizations"
+                    )
+                )
+                cert_slug = cert.slug or quote(cert.name)
                 results.append(
                     {
                         "entity_type": "certification",
                         "id": cert.id,
                         "name": cert.name,
-                        "route_path": f"/resources/diving-organizations?org={quote(org_acronym)}&course={quote(cert.name)}",
+                        "route_path": f"/resources/diving-organizations/{org_slug}/certifications/{cert_slug}",
                         "metadata": {
                             "organization": org_name,
                             "max_depth": cert.max_depth,
@@ -837,17 +847,32 @@ def execute_other_intents(
                 .all()
             )
             for cert in certs:
-                org_acronym = (
-                    cert.diving_organization.acronym
+                org_name = (
+                    cert.diving_organization.name
                     if cert.diving_organization
                     else "Unknown"
                 )
+                org_acronym = (
+                    cert.diving_organization.acronym
+                    if cert.diving_organization
+                    else org_name
+                )
+                org_slug = (
+                    cert.organization_slug
+                    if cert.organization_slug
+                    else (
+                        cert.diving_organization.acronym.lower()
+                        if cert.diving_organization and cert.diving_organization.acronym
+                        else "organizations"
+                    )
+                )
+                cert_slug = cert.slug or quote(cert.name)
                 results.append(
                     {
                         "entity_type": "certification",
                         "id": cert.id,
                         "name": cert.name,
-                        "route_path": f"/resources/diving-organizations?org={quote(org_acronym)}&course={quote(cert.name)}",
+                        "route_path": f"/resources/diving-organizations/{org_slug}/certifications/{cert_slug}",
                         "metadata": {
                             "organization": org_acronym,
                             "max_depth": cert.max_depth,

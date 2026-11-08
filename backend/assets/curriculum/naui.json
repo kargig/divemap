@@ -2,11 +2,11 @@
   "acronym": "NAUI",
   "name": "National Association of Underwater Instructors",
   "slug": "naui",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.naui.org",
+  "logo_url": "https://assets.naui.org/media/2025/08/PANTONE-NAUI-National-Assoc.png",
+  "description": "NAUI is a non-profit diving organization that provides training and certification for divers and diving professionals.",
+  "country": "United States",
+  "founded_year": 1960,
   "certifications": [
     {
       "name": "Scuba Diver",

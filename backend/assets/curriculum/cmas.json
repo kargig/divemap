@@ -2,11 +2,11 @@
   "acronym": "CMAS",
   "name": "Confédération Mondiale des Activités Subaquatiques",
   "slug": "cmas",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.cmas.org",
+  "logo_url": "https://www.openwaterpedia.com/images/3/38/Cmas.jpg",
+  "description": "CMAS is the World Underwater Federation, an international organization that promotes underwater activities including scuba diving.",
+  "country": "France",
+  "founded_year": 1959,
   "certifications": [
     {
       "name": "One Star Diver (*)",

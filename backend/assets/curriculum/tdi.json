@@ -2,11 +2,11 @@
   "acronym": "TDI",
   "name": "Technical Diving International",
   "slug": "tdi",
-  "website": null,
-  "logo_url": null,
-  "description": null,
-  "country": null,
-  "founded_year": null,
+  "website": "https://www.tdisdi.com",
+  "logo_url": "https://upload.wikimedia.org/wikipedia/en/e/ee/TDI.JPG",
+  "description": "TDI is a professional diving organization that specializes in technical diving education and certification.",
+  "country": "United States",
+  "founded_year": 1994,
   "certifications": [
     {
       "name": "Intro to Tech",
