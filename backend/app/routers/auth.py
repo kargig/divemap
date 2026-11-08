@@ -176,6 +176,7 @@ async def register(
         username=user_data.username,
         email=user_data.email,
         password_hash=hashed_password,
+        has_local_password=True,
         enabled=True,
         email_verified=False,  # Email verification required
         is_admin=False,
@@ -1092,6 +1093,7 @@ async def reset_password(
 
     # Update password
     user.password_hash = get_password_hash(reset_data.new_password)
+    user.has_local_password = True
 
     # Mark token used
     db_token.used_at = datetime.now(UTC)

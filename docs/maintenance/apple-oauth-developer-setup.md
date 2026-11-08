@@ -79,9 +79,13 @@ Apple uses *Services IDs* as the client identifier (`aud` claim) for web Apple J
      ```
      https://divemap.blue/login
      https://divemap.blue/register
+     https://divemap.blue/profile
      ```
-     Do **not** register bare `https://divemap.blue` — Login uses `/login` and Register uses `/register`.
-     *(For local development via secure tunneling, also add your tunnel paths, e.g. `https://xxxx.ngrok-free.app/login`).*
+     Do **not** register bare `https://divemap.blue`.
+     * Login → `/login`
+     * Register → `/register`
+     * Profile “Connect Apple Account” → `/profile`
+     *(For local development via secure tunneling, also add matching tunnel paths, e.g. `https://xxxx.ngrok-free.app/login`).*
 4. Click **Next**, then **Done**.
 5. Click **Continue**, then click **Save**.
 
@@ -127,3 +131,19 @@ APPLE_PRIVATE_KEY_PATH="/path/to/AuthKey_XXXXXXXXXX.p8"
 ```
 
 After setting `APPLE_CLIENT_ID` and/or `APPLE_APP_BUNDLE_ID`, restart the backend. `GET /api/v1/auth/config` should then report `apple.enabled=true`.
+
+---
+
+## Step 7: Universal Links (`apple-app-site-association`)
+
+File: `frontend/public/.well-known/apple-app-site-association`
+
+1. Replace the placeholder Team ID in **both** `applinks.details[].appIDs` and `webcredentials.apps`:
+   ```
+   XXXXXXXXXX.gr.divemap.blue  →  <YOUR_10_CHAR_TEAM_ID>.gr.divemap.blue
+   ```
+   Example: `A1B2C3D4E5.gr.divemap.blue`.
+2. Do **not** use `*.gr.divemap.blue` — Apple rejects wildcard app IDs.
+3. Nginx already serves this path as `Content-Type: application/json`.
+4. Xcode entitlements include `applinks:divemap.blue` and `webcredentials:divemap.blue`.
+5. After deploy, validate with Apple’s CDN / [AASA validator](https://search.developer.apple.com/appsearch-validation-tool/).

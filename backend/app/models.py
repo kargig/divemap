@@ -426,6 +426,11 @@ class User(Base):
     apple_id = Column(
         String(255), unique=True, index=True, nullable=True
     )  # Apple OAuth ID
+    # True when the user chose/set a password (register, change, or reset).
+    # OAuth-only signups keep this False — password_hash is always populated with a random value.
+    has_local_password = Column(
+        Boolean, default=False, nullable=False, server_default="0"
+    )
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

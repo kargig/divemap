@@ -16,8 +16,14 @@ from fastapi import (
 )
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, distinct, extract, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.apple_auth import (
+    AppleAuthError,
+    is_apple_auth_configured,
+    verify_apple_token,
+)
 from app.auth import (
     get_current_active_user,
     get_current_admin_user,
@@ -55,6 +61,7 @@ from app.schemas import (
     ApiKeyCreateResponse,
     ApiKeyResponse,
     ApiKeyUpdate,
+    AppleLinkRequest,
     AvatarType,
     AvatarUpdate,
     CertificationStats,
@@ -421,6 +428,7 @@ async def create_user(
         username=user_data.username,
         email=user_data.email,
         password_hash=hashed_password,
+        has_local_password=True,
         is_admin=user_data.is_admin,
         is_moderator=user_data.is_moderator,
         enabled=user_data.enabled,
@@ -474,6 +482,7 @@ async def update_user(
     if "password" in update_data:
         password = update_data.pop("password")
         db_user.password_hash = get_password_hash(password)
+        db_user.has_local_password = True
 
     # Handle email_verified specifically to update email_verified_at
     if "email_verified" in update_data:
@@ -639,6 +648,7 @@ async def update_current_user_profile(
     if "password" in update_data:
         password = update_data.pop("password")
         current_user.password_hash = get_password_hash(password)
+        current_user.has_local_password = True
 
     for field, value in update_data.items():
         setattr(current_user, field, value)
@@ -688,6 +698,7 @@ async def change_password(
 
     # Update password
     current_user.password_hash = get_password_hash(password_change.new_password)
+    current_user.has_local_password = True
     db.commit()
 
     return {"message": "Password changed successfully"}
@@ -2500,6 +2511,82 @@ async def unlink_facebook(
         current_user.avatar_url = None
         current_user.avatar_type = None
     current_user.facebook_avatar_url = None
+    db.commit()
+    db.refresh(current_user)
+
+    response_dict = UserResponse.model_validate(current_user).model_dump()
+    return populate_avatar_full_url(current_user, response_dict)
+
+
+@router.post("/me/apple/link", response_model=UserResponse)
+async def link_apple(
+    link_data: AppleLinkRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Link Apple account to the current user."""
+    if not is_apple_auth_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Apple authentication is not configured on this server",
+        )
+
+    try:
+        claims = verify_apple_token(link_data.identity_token)
+        apple_id = claims.get("sub")
+        if not apple_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid Apple token: missing 'sub' claim",
+            )
+
+        existing = (
+            db.query(User)
+            .filter(User.apple_id == apple_id, User.id != current_user.id)
+            .first()
+        )
+        if existing:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This Apple account is already linked to another user.",
+            )
+
+        current_user.apple_id = apple_id
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This Apple account is already linked to another user.",
+            )
+        db.refresh(current_user)
+
+        response_dict = UserResponse.model_validate(current_user).model_dump()
+        return populate_avatar_full_url(current_user, response_dict)
+    except HTTPException:
+        raise
+    except AppleAuthError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.delete("/me/apple/unlink", response_model=UserResponse)
+async def unlink_apple(
+    current_user: User = Depends(get_current_active_user), db: Session = Depends(get_db)
+):
+    """Unlink Apple account from current user."""
+    # password_hash is always set for OAuth signups (random), so do not use it.
+    # Require another OAuth provider or a user-chosen local password.
+    has_google = bool(current_user.google_id)
+    has_facebook = bool(current_user.facebook_id)
+    has_local_password = bool(current_user.has_local_password)
+    if not has_google and not has_facebook and not has_local_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot unlink Apple because you have no other login method configured.",
+        )
+
+    current_user.apple_id = None
     db.commit()
     db.refresh(current_user)
 

@@ -1,0 +1,43 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "XXXXXXXXXX.gr.divemap.blue"
+        ],
+        "components": [
+          {
+            "/": "/dives/*",
+            "comment": "Matches dive log detail pages"
+          },
+          {
+            "/": "/dive-sites/*",
+            "comment": "Matches dive site detail pages"
+          },
+          {
+            "/": "/diving-centers/*",
+            "comment": "Matches dive center detail pages"
+          },
+          {
+            "/": "/users/*",
+            "comment": "Matches user profiles and lists"
+          },
+          {
+            "/": "/map",
+            "comment": "Matches interactive map"
+          },
+          {
+            "/": "/*",
+            "comment": "Matches general application routes"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "XXXXXXXXXX.gr.divemap.blue"
+    ]
+  }
+}

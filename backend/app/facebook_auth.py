@@ -178,6 +178,7 @@ def get_or_create_facebook_user(db: Session, fb_info: dict[str, Any]) -> User:
         name=full_name,
         email=synthetic_email,
         password_hash=get_password_hash(random_password),
+        has_local_password=False,
         facebook_id=fb_id,
         avatar_url=picture_url,
         avatar_type=AvatarType.facebook if picture_url else None,

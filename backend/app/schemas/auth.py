@@ -42,3 +42,7 @@ class AppleLoginRequest(BaseModel):
     user: dict | None = Field(
         None, description="Optional user details sent on initial login"
     )
+
+
+class AppleLinkRequest(BaseModel):
+    identity_token: str = Field(..., description="Apple ID token (JWT) from client")

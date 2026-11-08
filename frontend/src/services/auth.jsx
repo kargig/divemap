@@ -118,6 +118,27 @@ export const unlinkFacebook = async () => {
 };
 
 /**
+ * Link Apple account to current user
+ * @param {string} identityToken - Apple identity token (JWT)
+ * @returns {Promise<Object>} Updated user profile
+ */
+export const linkApple = async identityToken => {
+  const response = await api.post('/api/v1/users/me/apple/link', {
+    identity_token: identityToken,
+  });
+  return response.data;
+};
+
+/**
+ * Unlink Apple account from current user
+ * @returns {Promise<Object>} Updated user profile
+ */
+export const unlinkApple = async () => {
+  const response = await api.delete('/api/v1/users/me/apple/unlink');
+  return response.data;
+};
+
+/**
  * Log out the current user
  * @returns {Promise<Object>} Response data
  */

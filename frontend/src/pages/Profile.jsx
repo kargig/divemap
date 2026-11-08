@@ -69,6 +69,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useAuthConfig } from '../hooks/useAuthConfig';
 import * as authService from '../services/auth';
 import { getDivingCenters } from '../services/divingCenters';
+import appleAuth from '../utils/appleAuth';
 import { getFullAvatarUrl } from '../utils/avatarHelpers';
 import { formatDate } from '../utils/dateHelpers';
 import { facebookAuth } from '../utils/facebookAuth';
@@ -134,12 +135,14 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [facebookActionLoading, setFacebookActionLoading] = useState(false);
+  const [appleActionLoading, setAppleActionLoading] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   const fbAppId = authConfig?.facebook?.app_id || import.meta.env.VITE_FACEBOOK_APP_ID;
   const isFacebookEnabled = Boolean(
     authConfig?.facebook?.enabled && fbAppId && fbAppId !== 'undefined'
   );
+  const isAppleEnabled = appleAuth.isAvailable(authConfig);
   const [isAddingCertification, setIsAddingCertification] = useState(false);
   const [editingCertification, setEditingCertification] = useState(null);
   const [availableLevels, setAvailableLevels] = useState([]);
@@ -448,6 +451,38 @@ const Profile = () => {
       toast.error(error.response?.data?.detail || 'Failed to disconnect Facebook account');
     } finally {
       setFacebookActionLoading(false);
+    }
+  };
+
+  const handleLinkApple = async () => {
+    setAppleActionLoading(true);
+    try {
+      const redirectURI = `${window.location.origin}/profile`;
+      const { identityToken } = await appleAuth.signIn(authConfig?.apple?.client_id, redirectURI);
+      const updatedUser = await authService.linkApple(identityToken);
+      updateUser(updatedUser);
+      toast.success('Apple account connected successfully!');
+    } catch (error) {
+      if (error?.message !== 'Canceled' && error?.error !== 'canceled') {
+        console.error('Failed to link Apple:', error);
+        toast.error(error.response?.data?.detail || 'Failed to connect Apple account');
+      }
+    } finally {
+      setAppleActionLoading(false);
+    }
+  };
+
+  const handleUnlinkApple = async () => {
+    setAppleActionLoading(true);
+    try {
+      const updatedUser = await authService.unlinkApple();
+      updateUser(updatedUser);
+      toast.success('Apple account disconnected.');
+    } catch (error) {
+      console.error('Failed to unlink Apple:', error);
+      toast.error(error.response?.data?.detail || 'Failed to disconnect Apple account');
+    } finally {
+      setAppleActionLoading(false);
     }
   };
 
@@ -1343,7 +1378,7 @@ const Profile = () => {
               </div>
 
               {/* Connected Accounts Card */}
-              {!user?.google_id && (user?.facebook_id || isFacebookEnabled) && (
+              {(user?.facebook_id || isFacebookEnabled || user?.apple_id || isAppleEnabled) && (
                 <div className='bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-lg shadow-md border border-gray-100 dark:border-slate-700 mt-6'>
                   <div className='flex items-center gap-3 mb-4'>
                     <div className='p-2 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'>
@@ -1359,43 +1394,97 @@ const Profile = () => {
                     </div>
                   </div>
 
-                  <div className='pt-1'>
-                    {user?.facebook_id ? (
-                      <div className='flex items-center justify-between w-full p-3 text-sm border rounded-lg border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-750'>
-                        <div className='flex items-center min-w-0 mr-2'>
-                          <svg
-                            className='w-4 h-4 mr-2.5 fill-[#1877F2] shrink-0'
-                            viewBox='0 0 24 24'
+                  <div className='space-y-3 pt-1'>
+                    {/* Facebook Account */}
+                    {!user?.google_id && (user?.facebook_id || isFacebookEnabled) && (
+                      <div>
+                        {user?.facebook_id ? (
+                          <div className='flex items-center justify-between w-full p-3 text-sm border rounded-lg border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-750'>
+                            <div className='flex items-center min-w-0 mr-2'>
+                              <svg
+                                className='w-4 h-4 mr-2.5 fill-[#1877F2] shrink-0'
+                                viewBox='0 0 24 24'
+                              >
+                                <path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' />
+                              </svg>
+                              <span className='truncate font-semibold text-gray-800 dark:text-slate-200'>
+                                Facebook Connected
+                              </span>
+                            </div>
+                            <button
+                              type='button'
+                              onClick={handleUnlinkFacebook}
+                              disabled={facebookActionLoading}
+                              className='text-xs font-bold text-red-600 hover:text-red-700 disabled:opacity-50 shrink-0'
+                            >
+                              Disconnect
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type='button'
+                            onClick={handleLinkFacebook}
+                            disabled={facebookActionLoading}
+                            className='flex items-center justify-center sm:justify-start w-full sm:w-auto px-4 py-2.5 text-sm font-semibold border rounded-lg border-gray-200 dark:border-slate-700 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-gray-700 dark:text-slate-300 transition-colors disabled:opacity-50'
                           >
-                            <path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' />
-                          </svg>
-                          <span className='truncate font-semibold text-gray-800 dark:text-slate-200'>
-                            Facebook Connected
-                          </span>
-                        </div>
-                        <button
-                          type='button'
-                          onClick={handleUnlinkFacebook}
-                          disabled={facebookActionLoading}
-                          className='text-xs font-bold text-red-600 hover:text-red-700 disabled:opacity-50 shrink-0'
-                        >
-                          Disconnect
-                        </button>
+                            <svg
+                              className='w-4 h-4 mr-2.5 fill-[#1877F2] shrink-0'
+                              viewBox='0 0 24 24'
+                            >
+                              <path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' />
+                            </svg>
+                            <span>
+                              {facebookActionLoading ? 'Connecting...' : 'Connect Facebook Account'}
+                            </span>
+                          </button>
+                        )}
                       </div>
-                    ) : (
-                      <button
-                        type='button'
-                        onClick={handleLinkFacebook}
-                        disabled={facebookActionLoading}
-                        className='flex items-center justify-center sm:justify-start w-full sm:w-auto px-4 py-2.5 text-sm font-semibold border rounded-lg border-gray-200 dark:border-slate-700 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-gray-700 dark:text-slate-300 transition-colors disabled:opacity-50'
-                      >
-                        <svg className='w-4 h-4 mr-2.5 fill-[#1877F2] shrink-0' viewBox='0 0 24 24'>
-                          <path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' />
-                        </svg>
-                        <span>
-                          {facebookActionLoading ? 'Connecting...' : 'Connect Facebook Account'}
-                        </span>
-                      </button>
+                    )}
+
+                    {/* Apple Account */}
+                    {(user?.apple_id || isAppleEnabled) && (
+                      <div>
+                        {user?.apple_id ? (
+                          <div className='flex items-center justify-between w-full p-3 text-sm border rounded-lg border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-750'>
+                            <div className='flex items-center min-w-0 mr-2'>
+                              <svg
+                                className='w-4 h-4 mr-2.5 fill-black dark:fill-white shrink-0'
+                                viewBox='0 0 170 170'
+                              >
+                                <path d='M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.05-7.62-7.85-11.77-14.42-6-9.5-10.75-20.37-14.26-32.61-3.51-12.24-5.27-23.77-5.27-34.6 0-14.36 3.6-26.33 10.8-35.91 7.2-9.58 16.32-14.45 27.36-14.61 5.35 0 11.23 1.45 17.65 4.35 6.42 2.9 10.42 4.41 12.01 4.54 1.45 0 5.65-1.57 12.61-4.71 6.96-3.14 12.87-4.58 17.73-4.33 13.36.63 24.16 5.56 32.4 14.79-11.66 7.08-17.37 16.85-17.13 29.31.25 9.75 4.16 17.89 11.73 24.42 7.57 6.53 16.38 10.23 26.43 11.1-2.45 7.42-5.35 14.77-8.71 22.04zM119.22 31.84c0-7.39 2.66-14.34 7.98-20.85 5.32-6.51 11.83-10.49 19.53-11.95 1.09 7.74-1.42 14.93-7.53 21.57-6.11 6.64-12.75 10.38-19.98 11.23z' />
+                              </svg>
+                              <span className='truncate font-semibold text-gray-800 dark:text-slate-200'>
+                                Apple Connected
+                              </span>
+                            </div>
+                            <button
+                              type='button'
+                              onClick={handleUnlinkApple}
+                              disabled={appleActionLoading}
+                              className='text-xs font-bold text-red-600 hover:text-red-700 disabled:opacity-50 shrink-0'
+                            >
+                              Disconnect
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type='button'
+                            onClick={handleLinkApple}
+                            disabled={appleActionLoading}
+                            className='flex items-center justify-center sm:justify-start w-full sm:w-auto px-4 py-2.5 text-sm font-semibold border rounded-lg border-gray-200 dark:border-slate-700 hover:bg-gray-100/50 dark:hover:bg-slate-700/50 text-gray-700 dark:text-slate-300 transition-colors disabled:opacity-50'
+                          >
+                            <svg
+                              className='w-4 h-4 mr-2.5 fill-black dark:fill-white shrink-0'
+                              viewBox='0 0 170 170'
+                            >
+                              <path d='M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.05-7.62-7.85-11.77-14.42-6-9.5-10.75-20.37-14.26-32.61-3.51-12.24-5.27-23.77-5.27-34.6 0-14.36 3.6-26.33 10.8-35.91 7.2-9.58 16.32-14.45 27.36-14.61 5.35 0 11.23 1.45 17.65 4.35 6.42 2.9 10.42 4.41 12.01 4.54 1.45 0 5.65-1.57 12.61-4.71 6.96-3.14 12.87-4.58 17.73-4.33 13.36.63 24.16 5.56 32.4 14.79-11.66 7.08-17.37 16.85-17.13 29.31.25 9.75 4.16 17.89 11.73 24.42 7.57 6.53 16.38 10.23 26.43 11.1-2.45 7.42-5.35 14.77-8.71 22.04zM119.22 31.84c0-7.39 2.66-14.34 7.98-20.85 5.32-6.51 11.83-10.49 19.53-11.95 1.09 7.74-1.42 14.93-7.53 21.57-6.11 6.64-12.75 10.38-19.98 11.23z' />
+                            </svg>
+                            <span>
+                              {appleActionLoading ? 'Connecting...' : 'Connect Apple Account'}
+                            </span>
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>

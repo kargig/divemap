@@ -167,6 +167,7 @@ def get_or_create_google_user(db: Session, google_user_info: dict[str, Any]) -> 
         name=full_name,  # Store the full name from Google
         email=email,
         password_hash=password_hash,  # Required field - random password for Google users
+        has_local_password=False,
         google_id=google_id,
         avatar_url=picture_url,
         google_avatar_url=picture_url,

@@ -191,6 +191,7 @@ def get_or_create_apple_user(
         name=full_name or None,
         email=email,
         password_hash=password_hash,
+        has_local_password=False,
         apple_id=apple_id,
         enabled=True,
         email_verified=True,

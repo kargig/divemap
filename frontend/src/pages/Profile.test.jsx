@@ -131,6 +131,31 @@ describe('Profile Account Hub', () => {
     expect(screen.getByText('Medical Self-Declaration (DMSC 2020)')).toBeInTheDocument();
   });
 
+  it('renders Apple Connected status when apple_id is linked to the user', async () => {
+    AuthContext.useAuth.mockReturnValue({
+      user: { ...mockUser, apple_id: 'apple_test_sub_999' },
+      updateUser: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <HelmetProvider>
+          <MemoryRouter initialEntries={['/profile/account']}>
+            <Routes>
+              <Route path='/profile' element={<Profile />} />
+              <Route path='/profile/:tab' element={<Profile />} />
+            </Routes>
+          </MemoryRouter>
+        </HelmetProvider>
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('Connected Accounts')).toBeInTheDocument();
+    expect(screen.getByText('Apple Connected')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Disconnect/i })).toBeInTheDocument();
+  });
+
   it('renders Card ID and Issue Date inputs when Add Certification is clicked', async () => {
     render(
       <QueryClientProvider client={queryClient}>
