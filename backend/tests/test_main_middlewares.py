@@ -22,6 +22,12 @@ def test_add_security_headers_applied():
         for source in allowed_script_sources
     )
 
+    img_src = next(
+        (d.strip() for d in csp_directives if d.strip().startswith("img-src")), ""
+    )
+    allowed_img_sources = set(img_src.split())
+    assert "blob:" in allowed_img_sources
+
 
 def test_enhanced_security_logging_suspicious_chain(monkeypatch):
     client = TestClient(app)

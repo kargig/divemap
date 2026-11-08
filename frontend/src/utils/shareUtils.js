@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
+
 import { slugify } from './slugify';
 
 /**
@@ -319,12 +322,38 @@ export async function copyToClipboard(text) {
 }
 
 /**
+ * Check whether native sharing is available on current platform
+ * @returns {boolean}
+ */
+export function canShareNatively() {
+  if (Capacitor.isNativePlatform()) return true;
+  return typeof navigator !== 'undefined' && Boolean(navigator.share);
+}
+
+/**
  * Open native share dialog (when available on mobile devices)
  * @param {object} data - Share data with title, text, url
  * @returns {Promise<boolean>} Success status
  */
 export async function openNativeShare(data) {
-  if (navigator.share) {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await Share.share({
+        title: data.title || '',
+        text: data.text || data.description || '',
+        url: data.url || '',
+        dialogTitle: data.title || 'Share with Divemap',
+      });
+      return true;
+    } catch (error) {
+      if (error?.message !== 'Share canceled') {
+        console.error('Capacitor share error:', error);
+      }
+      return false;
+    }
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.share) {
     try {
       await navigator.share({
         title: data.title || '',
@@ -340,6 +369,54 @@ export async function openNativeShare(data) {
       return false;
     }
   }
+  return false;
+}
+
+/**
+ * Share a File or Blob natively via Web Share API or Capacitor Share
+ * @param {Blob} blob - The image blob to share
+ * @param {string} fileName - File name with extension (e.g. divemap_social.jpg)
+ * @param {object} metadata - { title, text, url }
+ * @returns {Promise<boolean>} Success status
+ */
+export async function shareBlob(blob, fileName, metadata = {}) {
+  const title = metadata.title || 'Divemap';
+  const text = metadata.text || 'Shared from Divemap';
+
+  // 1. Try Web Share API with files (standard in modern Mobile Safari & Chrome)
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.canShare &&
+    typeof window !== 'undefined' &&
+    window.File
+  ) {
+    try {
+      const file = new window.File([blob], fileName, { type: blob.type || 'image/jpeg' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title,
+          text,
+        });
+        return true;
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        console.error('Web share files failed:', err);
+      }
+      return false;
+    }
+  }
+
+  // 2. Try standard native share with URL/text fallback
+  if (canShareNatively()) {
+    return openNativeShare({
+      title,
+      text,
+      url: metadata.url || (typeof window !== 'undefined' ? window.location.href : ''),
+    });
+  }
+
   return false;
 }
 

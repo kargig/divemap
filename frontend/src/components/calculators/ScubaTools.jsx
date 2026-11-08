@@ -2,6 +2,7 @@ import { Calculator, ArrowRight } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import haptics from '../../utils/haptics';
 import { calculateMOD } from '../../utils/physics';
 
 const SUIT_MULTIPLIERS = {
@@ -61,7 +62,10 @@ export default function ScubaTools() {
         {['mod', 'mix', 'weight'].map(t => (
           <button
             key={t}
-            onClick={() => setActiveTab(t)}
+            onClick={() => {
+              haptics.impactLight();
+              setActiveTab(t);
+            }}
             className={`flex-1 py-3 text-xs font-bold capitalize transition-all border-b-2 ${
               activeTab === t
                 ? 'bg-white dark:bg-slate-800 border-[#0072B2] dark:border-sky-400 text-[#0072B2] dark:text-sky-400 shadow-sm'
@@ -91,7 +95,10 @@ export default function ScubaTools() {
                   min='21'
                   max='40'
                   value={modO2}
-                  onChange={e => setModO2(parseInt(e.target.value, 10))}
+                  onChange={e => {
+                    haptics.selectionChanged();
+                    setModO2(parseInt(e.target.value, 10));
+                  }}
                   aria-label='Oxygen percentage'
                   className='w-full accent-[#0072B2] cursor-pointer'
                 />
@@ -155,7 +162,10 @@ export default function ScubaTools() {
                   min='10'
                   max='40'
                   value={mixDepth}
-                  onChange={e => setMixDepth(parseInt(e.target.value, 10))}
+                  onChange={e => {
+                    haptics.selectionChanged();
+                    setMixDepth(parseInt(e.target.value, 10));
+                  }}
                   aria-label='Target max depth in meters'
                   className='w-full accent-[#0072B2] cursor-pointer'
                 />
@@ -219,7 +229,10 @@ export default function ScubaTools() {
                   min='40'
                   max='120'
                   value={weightKg}
-                  onChange={e => setWeightKg(parseInt(e.target.value, 10))}
+                  onChange={e => {
+                    haptics.selectionChanged();
+                    setWeightKg(parseInt(e.target.value, 10));
+                  }}
                   aria-label='Diver body weight in kilograms'
                   className='w-full accent-[#0072B2] cursor-pointer'
                 />

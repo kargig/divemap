@@ -103,16 +103,16 @@ async def upload_dive_photo(
             status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled"
         )
 
-    # Verify dive exists and belongs to user
-    dive = (
-        db.query(Dive)
-        .filter(Dive.id == dive_id, Dive.user_id == current_user.id)
-        .first()
-    )
-
+    # Verify dive exists and belongs to user or admin
+    dive = db.query(Dive).filter(Dive.id == dive_id).first()
     if not dive:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Dive not found"
+        )
+    if dive.user_id != current_user.id and not current_user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to modify this dive",
         )
 
     # Validate file type

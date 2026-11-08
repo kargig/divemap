@@ -1,6 +1,10 @@
+import { Capacitor } from '@capacitor/core';
 import { Share2 } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
+
+import haptics from '../utils/haptics';
+import { generateShareContent, generateShareUrl, openNativeShare } from '../utils/shareUtils';
 
 import ShareModal from './ShareModal';
 import Button from './ui/Button';
@@ -28,11 +32,25 @@ const ShareButton = ({
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (!entityData) {
       console.error('ShareButton: entityData is required');
       return;
     }
+
+    haptics.impactLight();
+
+    if (Capacitor.isNativePlatform()) {
+      const content = generateShareContent(entityType, entityData);
+      const url = generateShareUrl(entityType, entityData.id, additionalParams);
+      await openNativeShare({
+        title: content.title,
+        text: content.description,
+        url,
+      });
+      return;
+    }
+
     setIsModalOpen(true);
   };
 

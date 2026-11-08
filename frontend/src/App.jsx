@@ -1,7 +1,9 @@
+import { Capacitor } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
 import { ConfigProvider, theme as antdTheme } from 'antd';
 import { X } from 'lucide-react';
 import PropTypes from 'prop-types';
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Toaster, ToastBar, toast } from 'react-hot-toast';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -19,6 +21,7 @@ import { SessionManager } from './components/SessionManager';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
+import { openExternalUrl } from './utils/inAppBrowser';
 
 // Lazy load pages
 const AdminLayout = lazy(() => import('./components/AdminLayout'));
@@ -216,6 +219,35 @@ function AppContent() {
   const location = useLocation();
   const isAdminPath = location.pathname.startsWith('/admin');
   const { resolvedTheme } = useTheme();
+
+  // Hide splash screen smoothly on native mobile once app has hydrated
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      SplashScreen.hide({ fadeDuration: 300 }).catch(() => {});
+    }
+  }, []);
+
+  // Intercept outbound external links on native mobile platforms to open in in-app Safari/Chrome
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const handleGlobalClick = e => {
+      const anchor = e.target.closest('a');
+      if (!anchor || !anchor.href) return;
+
+      const isExternal =
+        anchor.target === '_blank' ||
+        (anchor.href.startsWith('http') && !anchor.href.startsWith(window.location.origin));
+
+      if (isExternal) {
+        e.preventDefault();
+        openExternalUrl(anchor.href);
+      }
+    };
+
+    document.addEventListener('click', handleGlobalClick, { capture: true });
+    return () => document.removeEventListener('click', handleGlobalClick, { capture: true });
+  }, []);
 
   return (
     <div className='min-h-screen bg-gray-50 dark:bg-slate-900 transition-colors duration-200'>

@@ -13,10 +13,11 @@ const api = axios.create({
   withCredentials: true, // Important: include cookies with all requests
 });
 
-// Override baseURL for localhost development only
+// Override baseURL for development environments
 // In production, baseURL stays empty = relative URLs = automatic HTTPS
 if (typeof window !== 'undefined') {
   const hostname = window.location.hostname;
+  const port = window.location.port;
   const isLocalhost =
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||
@@ -24,12 +25,17 @@ if (typeof window !== 'undefined') {
     hostname.startsWith('10.');
 
   if (isLocalhost) {
-    // Development: backend on different port
     const envUrl = import.meta.env.VITE_API_URL;
-    api.defaults.baseURL =
-      envUrl && envUrl.trim() && envUrl.startsWith('http://localhost')
-        ? envUrl
-        : 'http://localhost:8000';
+    if (envUrl && envUrl.trim() && !envUrl.includes('localhost')) {
+      api.defaults.baseURL = envUrl;
+    } else if (port === '5173' || port === '3000') {
+      // Direct standalone Vite dev server: route to backend on same host:8000
+      api.defaults.baseURL = `http://${hostname}:8000`;
+    } else {
+      // Served through Nginx (port 80/443 on localhost or LAN IP like 192.168.x.x):
+      // Use current origin so phone requests route through Nginx proxy, NOT the phone's loopback
+      api.defaults.baseURL = window.location.origin;
+    }
   }
 }
 

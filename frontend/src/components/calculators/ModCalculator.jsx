@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 
 import { modSchema } from '../../utils/calculatorSchemas';
+import haptics from '../../utils/haptics';
 import { calculateMOD, calculateEND, SURFACE_PRESSURE_BAR } from '../../utils/physics';
 import GasMixInput from '../forms/GasMixInput';
 
@@ -59,6 +60,7 @@ const ModCalculator = () => {
 
   const handleSliderChange = e => {
     const newO2 = parseFloat(e.target.value);
+    haptics.selectionChanged();
     setValue('gas', { o2: newO2, he: 0 });
   };
 

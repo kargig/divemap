@@ -11,6 +11,7 @@ import {
   Edit,
   ChevronDown,
   LogIn,
+  Share2,
 } from 'lucide-react';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
@@ -27,6 +28,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { getDive, getDiveMedia, uploadDivePhoto } from '../services/dives';
 import { extractErrorMessage } from '../utils/apiErrors';
 import { formatDate } from '../utils/dateHelpers';
+import haptics from '../utils/haptics';
+import { canShareNatively, shareBlob } from '../utils/shareUtils';
 import { generateSocialImage, downloadBlob } from '../utils/socialHelpers';
 
 /**
@@ -229,6 +232,7 @@ const DiveSocialShare = () => {
     }
 
     setIsGenerating(true);
+    haptics.impactMedium();
     const toastId = toast.loading('Generating your masterpiece...');
 
     try {
@@ -271,9 +275,11 @@ const DiveSocialShare = () => {
       setGeneratedImageUrl(url);
       setGeneratedBlob(blob);
 
+      haptics.notificationSuccess();
       toast.success('Image ready for sharing!', { id: toastId });
     } catch (error) {
       console.error('Generation error:', error);
+      haptics.notificationError();
       toast.error(extractErrorMessage(error, 'Failed to generate social image'), { id: toastId });
     } finally {
       setIsGenerating(false);
@@ -282,9 +288,24 @@ const DiveSocialShare = () => {
 
   const handleDownload = () => {
     if (!generatedBlob) return;
+    haptics.impactLight();
     const fileName = `divemap_dive_${dive.id}_social_${Date.now()}.jpg`;
     downloadBlob(generatedBlob, fileName);
     toast.success('Download started!');
+  };
+
+  const handleShare = async () => {
+    if (!generatedBlob) return;
+    haptics.impactLight();
+    const fileName = `divemap_dive_${dive.id}_social_${Date.now()}.jpg`;
+    const shared = await shareBlob(generatedBlob, fileName, {
+      title: `${diveName} on Divemap`,
+      text: `Check out my dive at ${diveName} on Divemap!`,
+      url: window.location.href,
+    });
+    if (shared) {
+      toast.success('Shared successfully!');
+    }
   };
 
   const handleEditAgain = () => {
@@ -443,14 +464,35 @@ const DiveSocialShare = () => {
                 </div>
 
                 <div className='space-y-3'>
-                  <Button
-                    onClick={handleDownload}
-                    variant='primary'
-                    className='w-full justify-center py-4 text-base'
-                    icon={<Download className='w-5 h-5' />}
-                  >
-                    Download Image
-                  </Button>
+                  {canShareNatively() ? (
+                    <>
+                      <Button
+                        onClick={handleShare}
+                        variant='primary'
+                        className='w-full justify-center py-4 text-base'
+                        icon={<Share2 className='w-5 h-5' />}
+                      >
+                        Share / Save Image
+                      </Button>
+                      <Button
+                        onClick={handleDownload}
+                        variant='secondary'
+                        className='w-full justify-center'
+                        icon={<Download className='w-4 h-4' />}
+                      >
+                        Download Image
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      onClick={handleDownload}
+                      variant='primary'
+                      className='w-full justify-center py-4 text-base'
+                      icon={<Download className='w-5 h-5' />}
+                    >
+                      Download Image
+                    </Button>
+                  )}
                   <Button
                     onClick={handleEditAgain}
                     variant='secondary'
@@ -657,7 +699,10 @@ const DiveSocialShare = () => {
                       max='3'
                       step='0.1'
                       value={zoom}
-                      onInput={e => handleZoomChange(parseFloat(e.target.value))}
+                      onInput={e => {
+                        haptics.selectionChanged();
+                        handleZoomChange(parseFloat(e.target.value));
+                      }}
                       className='w-full h-2 bg-gray-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600'
                     />
                     <div className='flex justify-between mt-2 text-[10px] text-gray-400 dark:text-slate-400 font-medium'>

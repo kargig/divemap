@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ReactSlider from 'react-slider';
 
+import haptics from '../utils/haptics';
+
 /**
  * WindDateTimePicker Component
  * Clean, floating slider-based date/time picker for wind data
@@ -74,6 +76,7 @@ const WindDateTimePicker = ({
 
   // Handle slider change
   const handleSliderChange = value => {
+    haptics.selectionChanged();
     setSliderValue(value);
     const targetDateTime = sliderToDateTime(value);
     const isoString = `${targetDateTime.getFullYear()}-${String(targetDateTime.getMonth() + 1).padStart(2, '0')}-${String(targetDateTime.getDate()).padStart(2, '0')}T${String(targetDateTime.getHours()).padStart(2, '0')}:00:00`;

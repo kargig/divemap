@@ -28,6 +28,14 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: true
     },
+    SplashScreen: {
+      launchShowDuration: 3000,
+      launchAutoHide: false,
+      backgroundColor: '#0072B2',
+      showSpinner: false,
+      splashFullScreen: true,
+      splashImmersive: true
+    },
     Keyboard: {
       resize: 'body',
       resizeOnFullScreen: true

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { bestMixSchema } from '../../utils/calculatorSchemas';
+import haptics from '../../utils/haptics';
 import { SURFACE_PRESSURE_BAR } from '../../utils/physics';
 
 const BestMixCalculator = () => {
@@ -151,7 +152,10 @@ const BestMixCalculator = () => {
             min='0'
             max={maxDepthAllowed}
             step='1'
-            {...register('depth', { valueAsNumber: true })}
+            {...register('depth', {
+              valueAsNumber: true,
+              onChange: () => haptics.selectionChanged(),
+            })}
             className='w-full h-2 bg-gray-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-600'
           />
           <div className='flex justify-between mt-1 sm:mt-2'>
@@ -180,7 +184,10 @@ const BestMixCalculator = () => {
               <button
                 key={val}
                 type='button'
-                onClick={() => setValue('pO2', val)}
+                onClick={() => {
+                  haptics.impactLight();
+                  setValue('pO2', val);
+                }}
                 className={`py-1.5 px-2 sm:py-2 sm:px-3 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   parseFloat(values.pO2) === val
                     ? 'bg-emerald-600 text-white shadow-sm'
@@ -223,7 +230,10 @@ const BestMixCalculator = () => {
               min='0'
               max='60'
               step='1'
-              {...register('targetEAD', { valueAsNumber: true })}
+              {...register('targetEAD', {
+                valueAsNumber: true,
+                onChange: () => haptics.selectionChanged(),
+              })}
               className='w-full h-2 bg-gray-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-600'
             />
             <div className='flex justify-between mt-1 sm:mt-2'>

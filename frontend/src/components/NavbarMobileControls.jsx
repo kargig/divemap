@@ -36,6 +36,7 @@ import { useNavigate, Link } from 'react-router-dom';
 
 import { useAuth } from '../contexts/AuthContext';
 import { getManagedDivingCenters } from '../services/divingCenters';
+import haptics from '../utils/haptics';
 import { slugify } from '../utils/slugify';
 
 import Avatar from './Avatar';
@@ -83,20 +84,24 @@ const NavbarMobileControls = () => {
   const primaryCenter = managedCenters[0];
 
   const handleLogout = () => {
+    haptics.impactLight();
     logout();
     navigate('/');
     setIsMobileMenuOpen(false);
   };
 
   const toggleMobileMenu = () => {
+    haptics.impactLight();
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
   const closeMobileMenu = () => {
+    haptics.impactLight();
     setIsMobileMenuOpen(false);
   };
 
   const handleNavigate = path => {
+    haptics.impactLight();
     navigate(path);
     closeMobileMenu();
   };
@@ -212,6 +217,7 @@ const NavbarMobileControls = () => {
               </List.Item>
 
               <Collapse
+                onChange={() => haptics.selectionChanged()}
                 style={{
                   '--border-top': 'none',
                   '--border-bottom': 'none',
@@ -271,6 +277,7 @@ const NavbarMobileControls = () => {
               </Collapse>
 
               <Collapse
+                onChange={() => haptics.selectionChanged()}
                 style={{
                   '--border-top': 'none',
                   '--border-bottom': 'none',
@@ -311,6 +318,7 @@ const NavbarMobileControls = () => {
               </Collapse>
 
               <Collapse
+                onChange={() => haptics.selectionChanged()}
                 style={{
                   '--border-top': 'none',
                   '--border-bottom': 'none',
