@@ -212,6 +212,7 @@ class UserResponse(UserBase):
     facebook_avatar_url: str | None = None
     google_id: str | None = None
     facebook_id: str | None = None
+    apple_id: str | None = None
     buddy_visibility: str = "public"
     created_at: datetime
     updated_at: datetime

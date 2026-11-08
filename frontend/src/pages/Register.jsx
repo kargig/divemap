@@ -13,6 +13,7 @@ import Turnstile from '../components/Turnstile';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuthConfig } from '../hooks/useAuthConfig';
+import appleAuth from '../utils/appleAuth';
 import { facebookAuth } from '../utils/facebookAuth';
 import { commonSchemas, createResolver, getErrorMessage } from '../utils/formHelpers';
 import googleAuth from '../utils/googleAuth';
@@ -37,11 +38,18 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [facebookLoading, setFacebookLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState(null);
   const [turnstileError, setTurnstileError] = useState(false);
   const [isBackendReady, setIsBackendReady] = useState(false);
 
-  const { register: authRegister, loginWithGoogle, loginWithFacebook, user } = useAuth();
+  const {
+    register: authRegister,
+    loginWithGoogle,
+    loginWithFacebook,
+    loginWithApple,
+    user,
+  } = useAuth();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
   const { data: authConfig } = useAuthConfig();
@@ -56,6 +64,9 @@ const Register = () => {
   const isGoogleEnabled = Boolean(
     authConfig ? authConfig.google?.enabled : googleClientId && googleClientId !== 'undefined'
   );
+
+  const appleClientId = authConfig?.apple?.client_id;
+  const isAppleEnabled = appleAuth.isAvailable(authConfig);
 
   const methods = useForm({
     resolver: createResolver(registerSchema),
@@ -129,6 +140,29 @@ const Register = () => {
       setFacebookLoading(false);
     }
   }, [loginWithFacebook, navigate, fbAppId]);
+
+  const handleAppleRegister = useCallback(async () => {
+    try {
+      setAppleLoading(true);
+      const redirectURI = `${window.location.origin}/register`;
+      const { identityToken, user: appleUser } = await appleAuth.signIn(appleClientId, redirectURI);
+      const success = await loginWithApple(identityToken, appleUser);
+      if (success) {
+        toast.success(
+          'Apple registration successful! Your account is now active and ready to use.',
+          { duration: 6000 }
+        );
+        navigate('/', { replace: true });
+      }
+    } catch (error) {
+      if (error?.message !== 'Canceled' && error?.error !== 'canceled') {
+        console.error('Apple registration failed:', error);
+        toast.error('Apple registration failed. Please try again.');
+      }
+    } finally {
+      setAppleLoading(false);
+    }
+  }, [appleClientId, loginWithApple, navigate]);
 
   const handleTurnstileVerify = token => {
     setTurnstileToken(token);
@@ -254,7 +288,7 @@ const Register = () => {
           <FormProvider {...methods}>
             <form className='mt-8 space-y-6' onSubmit={handleSubmit(onSubmit)}>
               {/* Social Sign-In/Up Options */}
-              {(isGoogleEnabled || isFacebookEnabled) && (
+              {(isGoogleEnabled || isFacebookEnabled || isAppleEnabled) && (
                 <div
                   className={`w-full max-w-[400px] mx-auto space-y-3 transition-opacity duration-200 ${
                     !isBackendReady ? 'opacity-50 pointer-events-none' : ''
@@ -285,6 +319,22 @@ const Register = () => {
                           <path d='M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z' />
                         </svg>
                         <span>{facebookLoading ? 'Connecting...' : 'Continue with Facebook'}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {isAppleEnabled && (
+                    <div className='w-full flex justify-center'>
+                      <button
+                        type='button'
+                        onClick={handleAppleRegister}
+                        disabled={!isBackendReady || appleLoading}
+                        className='w-full max-w-[400px] h-[40px] flex items-center justify-center gap-3 px-4 border border-black dark:border-white rounded-[4px] shadow-sm text-sm font-medium text-white bg-black dark:bg-white dark:text-black hover:opacity-90 transition-opacity'
+                      >
+                        <svg className='w-4 h-4 fill-current shrink-0' viewBox='0 0 170 170'>
+                          <path d='M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.05-7.62-7.85-11.77-14.42-6-9.5-10.75-20.37-14.26-32.61-3.51-12.24-5.27-23.77-5.27-34.6 0-14.36 3.6-26.33 10.8-35.91 7.2-9.58 16.32-14.45 27.36-14.61 5.35 0 11.23 1.45 17.65 4.35 6.42 2.9 10.42 4.41 12.01 4.54 1.45 0 5.65-1.57 12.61-4.71 6.96-3.14 12.87-4.58 17.73-4.33 13.36.63 24.16 5.56 32.4 14.79-11.66 7.08-17.37 16.85-17.13 29.31.25 9.75 4.16 17.89 11.73 24.42 7.57 6.53 16.38 10.23 26.43 11.1-2.45 7.42-5.35 14.77-8.71 22.04zM119.22 31.84c0-7.39 2.66-14.34 7.98-20.85 5.32-6.51 11.83-10.49 19.53-11.95 1.09 7.74-1.42 14.93-7.53 21.57-6.11 6.64-12.75 10.38-19.98 11.23z' />
+                        </svg>
+                        <span>{appleLoading ? 'Connecting...' : 'Sign up with Apple'}</span>
                       </button>
                     </div>
                   )}

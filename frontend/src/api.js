@@ -195,7 +195,9 @@ api.interceptors.response.use(
     const isAuthEndpoint =
       url.includes('/auth/login') ||
       url.includes('/auth/register') ||
-      url.includes('/auth/google-login');
+      url.includes('/auth/google-login') ||
+      url.includes('/auth/facebook-login') ||
+      url.includes('/auth/apple-login');
 
     // Handle 401 Unauthorized
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {

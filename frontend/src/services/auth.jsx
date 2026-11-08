@@ -62,6 +62,20 @@ export const googleLogin = async token => {
 };
 
 /**
+ * Log in or register with Apple
+ * @param {string} identityToken - Apple identity token (JWT)
+ * @param {Object} [user] - Optional user details returned on first authorization
+ * @returns {Promise<Object>} Response data containing access_token
+ */
+export const appleLogin = async (identityToken, user = null) => {
+  const response = await api.post('/api/v1/auth/apple-login', {
+    identity_token: identityToken,
+    user,
+  });
+  return response.data;
+};
+
+/**
  * Get authentication configuration indicating enabled third-party providers
  * @returns {Promise<{google: {enabled: boolean, client_id?: string}, facebook: {enabled: boolean, app_id?: string}}>}
  */

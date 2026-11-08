@@ -7,10 +7,12 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
-    "@capacitor/android": "^8.5.3",
+    "@capacitor-community/apple-sign-in": "^7.1.0",
+    "@capacitor/android": "^8.6.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.5.3",
     "@capacitor/geolocation": "^8.2.4",
+    "@capacitor/ios": "^8.6.0",
     "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",

@@ -256,6 +256,34 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithApple = async (identityToken, userPayload = null) => {
+    try {
+      const data = await authService.appleLogin(identityToken, userPayload);
+      const { access_token, user: userData } = data;
+
+      localStorage.setItem('access_token', access_token);
+      setToken(access_token);
+
+      if (userData) {
+        setUser(userData);
+        if (userData.id) {
+          localStorage.setItem('user_id', userData.id.toString());
+        }
+      }
+
+      if (!userData) {
+        await fetchUser();
+      }
+      toast.success(`Welcome, ${userData?.name || userData?.username || 'diver'}!`);
+      return true;
+    } catch (error) {
+      console.error('Apple login error:', error);
+      const message = error.response?.data?.detail || 'Apple login failed';
+      toast.error(message);
+      return false;
+    }
+  };
+
   const register = async (username, email, password, turnstileToken) => {
     try {
       // Only include Turnstile token if it's enabled and provided
@@ -382,6 +410,7 @@ export const AuthProvider = ({ children }) => {
     login,
     loginWithGoogle,
     loginWithFacebook,
+    loginWithApple,
     register,
     registerWithGoogle,
     logout,
