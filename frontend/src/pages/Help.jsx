@@ -217,7 +217,8 @@ const Help = () => {
                       description: (
                         <span>
                           Add your certifications and diving stats in your{' '}
-                          <Link to='/profile'>Profile</Link>.
+                          <Link to='/profile'>Profile</Link>. You can also manage or delete your
+                          account at any time in Profile settings.
                         </span>
                       ),
                     },

@@ -1840,3 +1840,21 @@ div[class*='fixed top-16 left-0 right-0 bg-blue-700'] {
 .dark .leaflet-control-attribution a {
   color: #38bdf8 !important;
 }
+
+/* iOS Native Web Hygiene & Ergonomics */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent unwanted elastic bounce inside native Capacitor iOS shell while preserving internal scrolling */
+html.plt-ios,
+html.plt-ios body {
+  overscroll-behavior-y: none;
+}
+
+/* Prevent Safari automatic zoom on form input focus inside iOS Capacitor shell */
+html.plt-ios input:not([type='checkbox']):not([type='radio']),
+html.plt-ios select,
+html.plt-ios textarea {
+  font-size: 16px;
+}

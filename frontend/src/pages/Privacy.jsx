@@ -209,10 +209,12 @@ const Privacy = () => {
               <div>
                 <h3>Social Logins</h3>
                 <p>
-                  If you choose to register or log in using <strong>Google</strong>, we receive
-                  certain profile information from the provider, such as your name, email address,
-                  and profile picture URL. We use this data only to create and manage your Divemap
-                  account. We never receive or store your Google password.
+                  If you choose to register or log in using <strong>Google</strong> or{' '}
+                  <strong>Apple</strong> (where supported), we receive certain profile information
+                  from the provider, such as your name, email address (including Apple's Private
+                  Relay email if chosen), and profile picture URL (for Google). We use this data
+                  only to create and manage your Divemap account. We never receive or store your
+                  Google or Apple passwords.
                 </p>
               </div>
               <div>
@@ -389,13 +391,16 @@ const Privacy = () => {
             <section>
               <h2 className='flex items-center not-prose text-2xl font-bold text-gray-900 dark:text-white mb-6'>
                 <Calendar className='h-6 w-6 text-blue-600 mr-3' />
-                Data Retention
+                Data Retention & Account Deletion
               </h2>
               <p>
                 We retain your personal information only for as long as necessary to provide our
-                services and fulfill the purposes outlined in this policy. When you delete your
-                account, we will remove your personal data within 30 days, except where we need to
-                retain certain information for legal, regulatory, or legitimate business purposes.
+                services and fulfill the purposes outlined in this policy. You can delete your
+                account at any time through your profile settings under the{' '}
+                <strong>Danger Zone</strong>. Deleting your account immediately deactivates your
+                profile and hides it from other users. Some information may be retained where
+                required for legal, regulatory, or legitimate business purposes. An administrator
+                can restore your account if you contact support.
               </p>
             </section>
 

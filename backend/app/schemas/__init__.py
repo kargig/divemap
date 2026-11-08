@@ -15,6 +15,8 @@ from pydantic import (
 
 # Import auth schemas
 from .auth import (
+    AppleLoginRequest,
+    AppleProviderConfig,
     AuthConfigResponse,
     FacebookProviderConfig,
     GoogleProviderConfig,

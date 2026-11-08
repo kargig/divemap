@@ -423,6 +423,9 @@ class User(Base):
     facebook_id = Column(
         String(255), unique=True, index=True, nullable=True
     )  # Facebook OAuth ID
+    apple_id = Column(
+        String(255), unique=True, index=True, nullable=True
+    )  # Apple OAuth ID
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

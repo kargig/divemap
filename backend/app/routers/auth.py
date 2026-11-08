@@ -9,6 +9,13 @@ from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.apple_auth import (
+    AppleAuthError,
+    get_apple_client_id,
+    get_or_create_apple_user,
+    is_apple_auth_configured,
+    verify_apple_token,
+)
 from app.auth import (
     authenticate_user,
     get_current_active_user,
@@ -38,6 +45,8 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    AppleLoginRequest,
+    AppleProviderConfig,
     AuthConfigResponse,
     FacebookProviderConfig,
     GoogleProviderConfig,
@@ -86,6 +95,7 @@ def get_auth_config(response: Response):
     response.headers["Cache-Control"] = "public, max-age=60"
     fb_configured = is_facebook_auth_configured()
     google_configured = is_google_auth_configured()
+    apple_configured = is_apple_auth_configured()
 
     return AuthConfigResponse(
         google=GoogleProviderConfig(
@@ -95,6 +105,10 @@ def get_auth_config(response: Response):
         facebook=FacebookProviderConfig(
             enabled=fb_configured,
             app_id=get_facebook_app_id() if fb_configured else None,
+        ),
+        apple=AppleProviderConfig(
+            enabled=apple_configured,
+            client_id=get_apple_client_id() if apple_configured else None,
         ),
     )
 
@@ -516,6 +530,87 @@ async def facebook_login(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Facebook authentication failed",
+        )
+
+
+@router.post("/apple-login", response_model=Token)
+@skip_rate_limit_for_admin("30/minute")
+async def apple_login(
+    request: Request,
+    response: Response,
+    apple_data: AppleLoginRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Apple OAuth login endpoint.
+
+    Args:
+        apple_data: Contains the Apple identity token and optional user info from frontend
+        db: Database session
+
+    Returns:
+        JWT access token and user info
+    """
+    if not is_apple_auth_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Apple authentication is not configured on this server",
+        )
+
+    try:
+        token_claims = verify_apple_token(apple_data.identity_token)
+        user = get_or_create_apple_user(db, token_claims, apple_data.user)
+
+        if user:
+            try:
+                user.last_accessed_at = func.now()
+                db.commit()
+            except Exception:
+                db.rollback()
+
+            try:
+                notification_service = NotificationService()
+                await notification_service.notify_admins_for_user_registration(
+                    user.id, db
+                )
+            except Exception as e:
+                logger.warning(
+                    f"Failed to send admin notifications for Apple user {user.id}: {e}"
+                )
+
+            token_data = token_service.create_token_pair(user, request, db)
+
+            response.set_cookie(
+                "refresh_token",
+                token_data["refresh_token"],
+                max_age=int(token_service.refresh_token_expire.total_seconds()),
+                httponly=True,
+                secure=os.getenv("REFRESH_TOKEN_COOKIE_SECURE", "false").lower()
+                == "true",
+                samesite=os.getenv("REFRESH_TOKEN_COOKIE_SAMESITE", "strict"),
+            )
+
+            user_dict = UserResponse.model_validate(user).model_dump()
+            return {
+                "access_token": token_data["access_token"],
+                "token_type": "bearer",
+                "expires_in": token_data["expires_in"],
+                "user": populate_avatar_full_url(user, user_dict),
+            }
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Apple authentication failed",
+            )
+    except AppleAuthError as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(e))
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Apple login error: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Apple authentication failed",
         )
 
 

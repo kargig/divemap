@@ -404,18 +404,18 @@ const Profile = () => {
 
   const deleteAccountMutation = useMutation(() => api.delete('/api/v1/users/me'), {
     onSuccess: () => {
-      toast.success('Your account has been successfully archived.');
+      toast.success('Your account has been deleted and deactivated.');
       logout(); // Logs the user out and redirects to home
     },
     onError: error => {
-      toast.error(error.response?.data?.detail || 'Failed to archive account');
+      toast.error(error.response?.data?.detail || 'Failed to delete account');
     },
   });
 
   const handleDeleteAccount = () => {
     if (
       window.confirm(
-        'DANGER: Are you sure you want to archive your account?\n\nThis will hide your profile and log you out immediately. To restore your account in the future, you will need to contact an administrator.'
+        'DANGER: Are you sure you want to delete your account?\n\nThis will deactivate your profile, hide your personal logs, and log you out immediately. To restore your account in the future, you will need to contact an administrator.'
       )
     ) {
       deleteAccountMutation.mutate();
@@ -1410,8 +1410,8 @@ const Profile = () => {
                       Danger Zone
                     </h2>
                     <p className='text-sm text-gray-600 dark:text-slate-400 mt-1 max-w-xl'>
-                      Permanently archive your account. This deactivates your profile and hides your
-                      personal logs.
+                      Delete your account. This deactivates your profile and hides your personal
+                      logs. An administrator can restore the account if needed.
                     </p>
                   </div>
                   <button
@@ -1421,7 +1421,7 @@ const Profile = () => {
                     className='inline-flex items-center justify-center px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors disabled:opacity-50 text-sm font-bold uppercase tracking-tight shrink-0 shadow-sm'
                   >
                     <Trash2 size={16} className='mr-2' />
-                    {deleteAccountMutation.isLoading ? 'Archiving...' : 'Archive Account'}
+                    {deleteAccountMutation.isLoading ? 'Deleting...' : 'Delete Account'}
                   </button>
                 </div>
               </div>

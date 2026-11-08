@@ -1,7 +1,10 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
+const isIOS = process.argv.includes('ios') || process.env.CAP_PLATFORM === 'ios';
+const defaultAppId = isIOS ? 'gr.divemap.blue' : 'gr.divemap.twa';
+
 const config: CapacitorConfig = {
-  appId: process.env.CAP_APP_ID || 'gr.divemap.twa',
+  appId: process.env.CAP_APP_ID || defaultAppId,
   appName: 'Divemap',
   webDir: 'dist',
   server: {
@@ -11,9 +14,15 @@ const config: CapacitorConfig = {
     allowNavigation: [
       'divemap.blue',
       'accounts.google.com',
+      'appleid.apple.com',
       'challenges.cloudflare.com'
     ],
     cleartext: true
+  },
+  ios: {
+    contentInset: 'always',
+    allowsLinkPreview: false,
+    scrollEnabled: true
   },
   plugins: {
     Geolocation: {

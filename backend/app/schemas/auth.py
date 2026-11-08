@@ -26,6 +26,19 @@ class FacebookProviderConfig(BaseModel):
     app_id: str | None = None
 
 
+class AppleProviderConfig(BaseModel):
+    enabled: bool
+    client_id: str | None = None
+
+
 class AuthConfigResponse(BaseModel):
     google: GoogleProviderConfig
     facebook: FacebookProviderConfig
+    apple: AppleProviderConfig | None = None
+
+
+class AppleLoginRequest(BaseModel):
+    identity_token: str = Field(..., description="Apple ID token (JWT) from client")
+    user: dict | None = Field(
+        None, description="Optional user details sent on initial login"
+    )

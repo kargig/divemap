@@ -109,7 +109,7 @@ describe('Profile Account Hub', () => {
     expect(await screen.findByText('Account Information')).toBeInTheDocument();
     expect(screen.getByText('Security & Password')).toBeInTheDocument();
     expect(screen.getByText('Danger Zone')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Archive Account/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Delete Account/i })).toBeInTheDocument();
   });
 
   it('renders operations launcher cards when /profile/operations is active', async () => {
