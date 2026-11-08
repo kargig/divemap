@@ -358,6 +358,24 @@ export async function copyToClipboard(text) {
 }
 
 /**
+ * Detect whether current client is on an Apple platform (iOS/iPadOS or native iOS shell)
+ * @returns {boolean}
+ */
+export function isApplePlatform() {
+  if (typeof window === 'undefined') return false;
+  if (Capacitor.isNativePlatform()) {
+    return Capacitor.getPlatform() === 'ios';
+  }
+  const ua = window.navigator?.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isIPadOS =
+    typeof window.navigator?.platform === 'string' &&
+    window.navigator.platform === 'MacIntel' &&
+    window.navigator?.maxTouchPoints > 1;
+  return isIOS || isIPadOS;
+}
+
+/**
  * Check whether native text/URL sharing is available on current platform
  * @returns {boolean}
  */

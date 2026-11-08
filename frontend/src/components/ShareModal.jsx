@@ -1,4 +1,4 @@
-import { Copy, Check, Mail, Share2 } from 'lucide-react';
+import { Copy, Check, Mail } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 
@@ -11,6 +11,7 @@ import {
 } from '../utils/shareUtils';
 
 import { TwitterIcon, FacebookIcon, WhatsAppIcon, ViberIcon, RedditIcon } from './SocialMediaIcons';
+import AdaptiveShareIcon from './ui/AdaptiveShareIcon';
 import Modal from './ui/Modal';
 
 /**
@@ -239,7 +240,7 @@ const ShareModal = ({ isOpen, onClose, entityType, entityData, additionalParams 
             onClick={handleNativeShare}
             className='w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 font-medium'
           >
-            <Share2 className='w-5 h-5' />
+            <AdaptiveShareIcon className='w-5 h-5' />
             <span>Share via System Share</span>
           </button>
         </div>

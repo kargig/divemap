@@ -34,6 +34,7 @@ import SEO from '../components/SEO';
 import { WhatsAppIcon } from '../components/SocialMediaIcons';
 import TripFormModal from '../components/TripFormModal';
 import TripHeader from '../components/TripHeader';
+import AdaptiveShareIcon from '../components/ui/AdaptiveShareIcon';
 import Button from '../components/ui/Button';
 import DepthIcon from '../components/ui/DepthIcon';
 import RichText from '../components/ui/RichText';
@@ -612,7 +613,7 @@ const TripDetail = () => {
           variant='secondary'
           size='sm'
           title='Share trip'
-          icon={<Share2 className='h-3.5 w-3.5 sm:h-4 sm:w-4' />}
+          icon={<AdaptiveShareIcon className='h-3.5 w-3.5 sm:h-4 sm:w-4' />}
         >
           Share
         </Button>

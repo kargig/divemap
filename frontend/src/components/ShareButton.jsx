@@ -1,4 +1,3 @@
-import { Share2 } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
 
@@ -12,6 +11,7 @@ import {
 } from '../utils/shareUtils';
 
 import ShareModal from './ShareModal';
+import AdaptiveShareIcon from './ui/AdaptiveShareIcon';
 import Button from './ui/Button';
 
 /**
@@ -85,7 +85,7 @@ const ShareButton = ({
   // Default button content
   const defaultContent = (
     <>
-      <Share2 className={`w-4 h-4 ${variant === 'icon-only' ? '' : 'mr-1.5'}`} />
+      <AdaptiveShareIcon className={`w-4 h-4 ${variant === 'icon-only' ? '' : 'mr-1.5'}`} />
       {variant !== 'icon-only' && <span>Share</span>}
     </>
   );

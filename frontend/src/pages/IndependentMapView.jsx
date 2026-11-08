@@ -8,7 +8,6 @@ import {
   X,
   MapPin,
   Loader2,
-  Share2,
   Copy,
   Check,
   RotateCcw,
@@ -28,6 +27,7 @@ import ErrorPage from '../components/ErrorPage';
 import MapLayersPanel from '../components/MapLayersPanel';
 import PageTitle from '../components/PageTitle';
 import SEO from '../components/SEO';
+import AdaptiveShareIcon from '../components/ui/AdaptiveShareIcon';
 import Modal from '../components/ui/Modal';
 import UnifiedMapFilters from '../components/UnifiedMapFilters';
 import WindDateTimePicker from '../components/WindDateTimePicker';
@@ -1192,7 +1192,7 @@ const IndependentMapView = () => {
                             <Loader2 className='w-3.5 h-3.5 sm:w-5 sm:h-5' />
                           </div>
                         ) : (
-                          <Share2 className='w-3.5 h-3.5 sm:w-5 sm:h-5' />
+                          <AdaptiveShareIcon className='w-3.5 h-3.5 sm:w-5 sm:h-5' />
                         )}
                       </button>
 

@@ -22,6 +22,7 @@ import 'react-image-crop/dist/ReactCrop.css';
 
 import api from '../api';
 import SEO from '../components/SEO';
+import AdaptiveShareIcon from '../components/ui/AdaptiveShareIcon';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import { useAuth } from '../contexts/AuthContext';
@@ -472,7 +473,7 @@ const DiveSocialShare = () => {
                         onClick={handleShare}
                         variant='primary'
                         className='w-full justify-center py-4 text-base'
-                        icon={<Share2 className='w-5 h-5' />}
+                        icon={<AdaptiveShareIcon className='w-5 h-5' />}
                       >
                         Share / Save Image
                       </Button>
