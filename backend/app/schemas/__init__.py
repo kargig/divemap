@@ -840,6 +840,44 @@ class CenterDiveSiteResponse(BaseModel):
 
 
 # Certification Level Schemas
+CERTIFICATION_CROWDSOURCED_EDIT_FIELDS = frozenset(
+    {
+        "name",
+        "track",
+        "category",
+        "version_year",
+        "max_depth",
+        "max_depth_meters",
+        "deco_regime",
+        "bottom_gas_type",
+        "gases",
+        "tanks",
+        "course_duration",
+        "min_training_dives",
+        "classroom_hours",
+        "min_age",
+        "min_logged_dives",
+        "prerequisites",
+        "course_summary",
+        "dive_center_notes",
+        "iso_standard",
+        "official_reference_url",
+    }
+)
+
+
+def require_https_url(v: str | None) -> str | None:
+    """Require https:// for user-supplied reference URLs. Empty becomes None."""
+    if v is None:
+        return None
+    cleaned = v.strip()
+    if not cleaned:
+        return None
+    if not cleaned.startswith("https://"):
+        raise ValueError("URL must start with https://")
+    return cleaned
+
+
 class CertificationLevelBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     slug: str | None = None
@@ -886,6 +924,11 @@ class CertificationLevelBase(BaseModel):
     equivalency_summary: str | None = None
     track: str | None = None
     has_custom_edits: bool = False
+
+    @field_validator("official_reference_url")
+    @classmethod
+    def validate_official_reference_url_base(cls, v: str | None) -> str | None:
+        return require_https_url(v)
 
 
 class CertificationLevelCreate(CertificationLevelBase):
@@ -939,11 +982,43 @@ class CertificationLevelUpdate(BaseModel):
     equivalency_tier: str | None = None
     equivalency_summary: str | None = None
 
+    @field_validator("official_reference_url")
+    @classmethod
+    def validate_official_reference_url_update(cls, v: str | None) -> str | None:
+        return require_https_url(v)
+
 
 class CertificationEditRequestCreate(BaseModel):
-    proposed_changes: dict[str, Any]
-    reference_url: str | None = None
-    notes: str | None = None
+    proposed_changes: dict[str, Any] = Field(..., min_length=1)
+    reference_url: str | None = Field(None, max_length=500)
+    notes: str | None = Field(None, max_length=2000)
+
+    @field_validator("reference_url")
+    @classmethod
+    def validate_reference_url(cls, v: str | None) -> str | None:
+        return require_https_url(v)
+
+    @field_validator("proposed_changes")
+    @classmethod
+    def validate_proposed_changes(cls, v: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(v, dict) or not v:
+            raise ValueError("proposed_changes must be a non-empty object")
+        if len(v) > len(CERTIFICATION_CROWDSOURCED_EDIT_FIELDS):
+            raise ValueError("Too many fields in proposed_changes")
+        unknown = set(v.keys()) - CERTIFICATION_CROWDSOURCED_EDIT_FIELDS
+        if unknown:
+            raise ValueError(
+                f"Unsupported fields in proposed_changes: {', '.join(sorted(unknown))}"
+            )
+        cleaned: dict[str, Any] = {}
+        for key, value in v.items():
+            if key == "official_reference_url":
+                cleaned[key] = require_https_url(value if value is None else str(value))
+            elif isinstance(value, str) and len(value) > 10000:
+                raise ValueError(f"Field '{key}' exceeds maximum length of 10000")
+            else:
+                cleaned[key] = value
+        return cleaned
 
 
 class CertificationEditRequestResponse(BaseModel):

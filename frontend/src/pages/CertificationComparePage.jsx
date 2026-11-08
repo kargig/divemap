@@ -18,7 +18,7 @@ const PRESET_COMPARISONS = [
   },
   {
     label: 'Open Water: PADI vs. BSAC vs. GUE',
-    slugs: 'open-water-diver-owd,ocean-diver,recreational-diver-1-open-water',
+    slugs: 'padi:open-water-diver-owd,ocean-diver,recreational-diver-1-open-water',
     description: 'Autonomous recreational entry standards compared.',
   },
   {
@@ -28,7 +28,7 @@ const PRESET_COMPARISONS = [
   },
   {
     label: 'Rescue: PADI Rescue vs. SSI Stress & Rescue',
-    slugs: 'rescue-diver,diver-stress-rescue',
+    slugs: 'padi:rescue-diver,ssi:diver-stress-rescue',
     description: 'Diver rescue and accident management compared.',
   },
 ];

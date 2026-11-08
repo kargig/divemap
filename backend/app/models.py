@@ -177,6 +177,8 @@ class CertificationLevel(Base):
     )
     name = Column(String(255), nullable=False)  # e.g., "Open Water Diver"
     slug = Column(String(255), index=True, nullable=True)
+    # Stable curriculum identity; survives admin renames of name/slug
+    seed_slug = Column(String(255), index=True, nullable=True)
     category = Column(String(100))  # e.g., "Recreational", "Technical"
 
     # Lifecycle & Versioning

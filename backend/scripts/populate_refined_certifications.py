@@ -182,7 +182,8 @@ def populate_certifications(
             cert = None
             for ec in existing_org_certs:
                 if (
-                    ec.slug in (slug, clean_slug)
+                    getattr(ec, "seed_slug", None) == slug
+                    or ec.slug in (slug, clean_slug)
                     or ec.name.lower() in (name.lower(), clean_name)
                     or normalize_name(ec.name) == clean_name
                 ):
@@ -194,15 +195,19 @@ def populate_certifications(
                     diving_organization_id=org.id,
                     name=name,
                     slug=slug,
+                    seed_slug=slug,
                 )
                 db.add(cert)
                 db.flush()
             elif not force and getattr(cert, "has_custom_edits", False):
+                # Preserve customized columns and prerequisite edges. Still index the
+                # row for cross-cert matching, but do not feed seed into pass 2.
+                if not getattr(cert, "seed_slug", None):
+                    cert.seed_slug = slug
                 created_or_updated_certs[(org.id, name.lower())] = cert
                 created_or_updated_certs[(org.id, slug)] = cert
                 created_or_updated_certs[(org.id, clean_name)] = cert
                 created_or_updated_certs[(org.id, clean_slug)] = cert
-                cert_data_map[cert.id] = (org.id, c_data)
                 stats["certifications_preserved"] = (
                     stats.get("certifications_preserved", 0) + 1
                 )
@@ -211,6 +216,7 @@ def populate_certifications(
             # Update all operational attributes
             cert.name = name
             cert.slug = slug
+            cert.seed_slug = slug
             if force:
                 cert.has_custom_edits = False
             cert.category = c_data.get("category", cert.category)
@@ -397,9 +403,20 @@ def populate_certifications(
         for p in db.query(CertificationPrerequisite).all()
     }
 
+    customized_cert_ids = {
+        c.id
+        for c in db.query(CertificationLevel)
+        .filter(CertificationLevel.has_custom_edits.is_(True))
+        .all()
+    }
+
     pruned_count = 0
     for pair, link_obj in existing_links.items():
         if pair not in desired_prereq_pairs:
+            cert_id, _prereq_id = pair
+            # Keep prerequisite edges owned by customized certifications
+            if cert_id in customized_cert_ids:
+                continue
             db.delete(link_obj)
             pruned_count += 1
 

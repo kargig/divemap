@@ -7,6 +7,7 @@ from fastapi import (
     Depends,
     HTTPException,
     Query,
+    Request,
     status,
 )
 from sqlalchemy import or_
@@ -19,6 +20,7 @@ from app.auth import (
     is_admin_or_moderator,
 )
 from app.database import get_db
+from app.limiter import skip_rate_limit_for_admin
 from app.models import (
     CertificationEditRequest,
     CertificationLevel,
@@ -27,6 +29,7 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    CERTIFICATION_CROWDSOURCED_EDIT_FIELDS,
     CertificationEditRequestCreate,
     CertificationEditRequestResponse,
     CertificationLevelCreate,
@@ -43,6 +46,7 @@ from app.schemas import (
     ProgressionTreeResponse,
     ProgressionTreeTrack,
 )
+from app.services.entity_audit_service import log_entity_mutation, snapshot_orm_fields
 from app.services.notification_service import NotificationService
 
 router = APIRouter()
@@ -103,6 +107,11 @@ PROGRESSION_TRACKS = [
 ]
 
 
+def _escape_like(value: str) -> str:
+    """Escape SQL LIKE wildcards in user-supplied comparison tokens."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def determine_track(cert: CertificationLevel) -> str:
     # Return authoritative explicit database column if populated
     if getattr(cert, "track", None):
@@ -110,6 +119,31 @@ def determine_track(cert: CertificationLevel) -> str:
 
     cat = (cert.category or "").lower()
     name = (cert.name or "").lower()
+
+    # Sidemount, First Aid / EFR, and Gas Blending tracks (missing from older heuristic)
+    if "sidemount" in name or "sidemount" in cat:
+        return "sidemount"
+    if any(
+        k in name
+        for k in [
+            "efr",
+            "emergency first",
+            "first aid",
+            "first response",
+            "emergency oxygen",
+            "oxygen provider",
+            "oxygen administration",
+        ]
+    ) or any(k in cat for k in ["first aid", "efr", "oxygen provider"]):
+        return "first_aid"
+    if (
+        any(
+            k in name
+            for k in ["gas blend", "gas blender", "nitrox blender", "trimix blender"]
+        )
+        or "gas blend" in cat
+    ):
+        return "gas_blending"
 
     # 1. Rebreather / CCR / SCR Track
     if (
@@ -702,11 +736,12 @@ async def create_certification_level(
     "/{identifier}/levels/{level_id}", response_model=CertificationLevelResponse
 )
 async def update_certification_level(
+    request: Request,
     identifier: str,
     level_id: int,
     level_data: CertificationLevelUpdate,
     db: Session = Depends(get_db),
-    current_admin: dict = Depends(is_admin_or_moderator),
+    current_admin: User = Depends(is_admin_or_moderator),
 ):
     """Update a certification level."""
     organization = get_org_by_id_or_name(db, identifier)
@@ -729,10 +764,25 @@ async def update_certification_level(
         )
 
     update_data = level_data.model_dump(exclude_unset=True)
+    before_state = snapshot_orm_fields(level, update_data.keys())
     for field, value in update_data.items():
         setattr(level, field, value)
     if "has_custom_edits" not in update_data:
         level.has_custom_edits = True
+
+    after_fields = set(update_data.keys()) | {"has_custom_edits"}
+    after_state = snapshot_orm_fields(level, after_fields)
+    log_entity_mutation(
+        db,
+        "certification_level",
+        level.id,
+        "update",
+        current_admin,
+        request=request,
+        before_state=before_state,
+        after_state=after_state,
+        metadata={"organization_id": organization.id},
+    )
 
     db.commit()
     db.refresh(level)
@@ -741,6 +791,7 @@ async def update_certification_level(
 
 @router.post("/{identifier}/levels/{level_id}/reset-custom")
 async def reset_certification_level_custom(
+    request: Request,
     identifier: str,
     level_id: int,
     revert_to_seed: bool = Query(
@@ -748,7 +799,7 @@ async def reset_certification_level_custom(
         description="Whether to immediately revert attributes back to official seed JSON",
     ),
     db: Session = Depends(get_db),
-    current_admin: dict = Depends(is_admin_or_moderator),
+    current_admin: User = Depends(is_admin_or_moderator),
 ):
     """
     Reset a customized certification to seed-managed (has_custom_edits=False),
@@ -772,6 +823,22 @@ async def reset_certification_level_custom(
     if not level:
         raise HTTPException(status_code=404, detail="Certification level not found")
 
+    before_state = snapshot_orm_fields(
+        level,
+        [
+            "name",
+            "category",
+            "track",
+            "status",
+            "max_depth",
+            "max_depth_meters",
+            "course_summary",
+            "official_reference_url",
+            "has_custom_edits",
+            "seed_slug",
+        ],
+    )
+
     reverted_from_seed = False
     if revert_to_seed:
         backend_dir = Path(__file__).resolve().parent.parent.parent
@@ -783,8 +850,15 @@ async def reset_certification_level_custom(
             with open(json_file, encoding="utf-8") as jf:
                 data = json.load(jf)
             for c_data in data.get("certifications", []):
-                if c_data.get("slug") == level.slug or c_data.get("name") == level.name:
+                seed_slug = c_data.get("slug")
+                if (
+                    seed_slug == getattr(level, "seed_slug", None)
+                    or seed_slug == level.slug
+                    or c_data.get("name") == level.name
+                ):
                     level.name = c_data.get("name", level.name)
+                    level.slug = seed_slug or level.slug
+                    level.seed_slug = seed_slug or level.seed_slug
                     level.category = c_data.get("category", level.category)
                     level.track = c_data.get("track", level.track)
                     level.status = c_data.get("status", "active")
@@ -831,6 +905,35 @@ async def reset_certification_level_custom(
                     break
 
     level.has_custom_edits = False
+    after_state = snapshot_orm_fields(
+        level,
+        [
+            "name",
+            "category",
+            "track",
+            "status",
+            "max_depth",
+            "max_depth_meters",
+            "course_summary",
+            "official_reference_url",
+            "has_custom_edits",
+            "seed_slug",
+        ],
+    )
+    log_entity_mutation(
+        db,
+        "certification_level",
+        level.id,
+        "reset_custom",
+        current_admin,
+        request=request,
+        before_state=before_state,
+        after_state=after_state,
+        metadata={
+            "organization_id": organization.id,
+            "reverted_from_seed": reverted_from_seed,
+        },
+    )
     db.commit()
     db.refresh(level)
 
@@ -943,7 +1046,9 @@ async def export_organization_curriculum(
     "/{identifier}/certifications/{cert_slug}/suggest-edit",
     response_model=CertificationEditRequestResponse,
 )
+@skip_rate_limit_for_admin("5/minute")
 async def suggest_certification_edit(
+    request: Request,
     identifier: str,
     cert_slug: str,
     suggestion: CertificationEditRequestCreate,
@@ -966,6 +1071,21 @@ async def suggest_certification_edit(
     )
     if not cert:
         raise HTTPException(status_code=404, detail="Certification not found")
+
+    existing_pending = (
+        db.query(CertificationEditRequest)
+        .filter(
+            CertificationEditRequest.certification_id == cert.id,
+            CertificationEditRequest.user_id == current_user.id,
+            CertificationEditRequest.status == "pending",
+        )
+        .first()
+    )
+    if existing_pending:
+        raise HTTPException(
+            status_code=409,
+            detail="You already have a pending edit request for this certification",
+        )
 
     edit_request = CertificationEditRequest(
         certification_id=cert.id,
@@ -1178,23 +1298,42 @@ def resolve_comparison_certs(
             elif "/" in r_slug:
                 org_prefix, clean_slug = r_slug.split("/", 1)
 
+            escaped_slug = _escape_like(clean_slug)
+            escaped_name = _escape_like(clean_slug.replace("-", " "))
+            escaped_org = _escape_like(org_prefix) if org_prefix else None
+
             query = db.query(CertificationLevel).options(
                 joinedload(CertificationLevel.diving_organization)
             )
             if org_prefix:
                 query = query.join(CertificationLevel.diving_organization).filter(
                     or_(
-                        DivingOrganization.acronym.ilike(org_prefix),
-                        DivingOrganization.name.ilike(f"{org_prefix}%"),
+                        DivingOrganization.acronym.ilike(escaped_org, escape="\\"),
+                        DivingOrganization.name.ilike(f"{escaped_org}%", escape="\\"),
                     )
                 )
 
-            cert = query.filter(
-                or_(
-                    CertificationLevel.slug == clean_slug,
-                    CertificationLevel.name.ilike(clean_slug.replace("-", " ")),
+            matches = (
+                query.filter(
+                    or_(
+                        CertificationLevel.slug == clean_slug,
+                        CertificationLevel.name.ilike(escaped_name, escape="\\"),
+                    )
                 )
-            ).first()
+                .order_by(CertificationLevel.id.asc())
+                .all()
+            )
+
+            if not org_prefix and len(matches) > 1:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"Certification slug '{clean_slug}' is ambiguous across agencies. "
+                        "Qualify with org acronym (e.g. padi:open-water-diver-owd)."
+                    ),
+                )
+
+            cert = matches[0] if matches else None
 
             if not cert:
                 # Fallback 1: Prefix/suffix matching (e.g. extended-range -> extended-range-xr)
@@ -1206,22 +1345,41 @@ def resolve_comparison_certs(
                         CertificationLevel.diving_organization
                     ).filter(
                         or_(
-                            DivingOrganization.acronym.ilike(org_prefix),
-                            DivingOrganization.name.ilike(f"{org_prefix}%"),
+                            DivingOrganization.acronym.ilike(escaped_org, escape="\\"),
+                            DivingOrganization.name.ilike(
+                                f"{escaped_org}%", escape="\\"
+                            ),
                         )
                     )
-                cert = fallback_query.filter(
-                    or_(
-                        CertificationLevel.slug.like(f"{clean_slug}-%"),
-                        CertificationLevel.slug.like(f"%-{clean_slug}"),
-                        CertificationLevel.name.ilike(
-                            f"{clean_slug.replace('-', ' ')}%"
+                fallback_matches = (
+                    fallback_query.filter(
+                        or_(
+                            CertificationLevel.slug.like(
+                                f"{escaped_slug}-%", escape="\\"
+                            ),
+                            CertificationLevel.slug.like(
+                                f"%-{escaped_slug}", escape="\\"
+                            ),
+                            CertificationLevel.name.ilike(
+                                f"{escaped_name}%", escape="\\"
+                            ),
+                        )
+                    )
+                    .order_by(CertificationLevel.id.asc())
+                    .all()
+                )
+                if not org_prefix and len(fallback_matches) > 1:
+                    raise HTTPException(
+                        status_code=409,
+                        detail=(
+                            f"Certification '{r_slug}' matches multiple courses. "
+                            "Qualify with org acronym (e.g. padi:tec-50)."
                         ),
                     )
-                ).first()
+                cert = fallback_matches[0] if fallback_matches else None
 
             if not cert:
-                # Fallback 2: Tokenized match across all hyphen-separated parts (e.g. recreational-1 -> recreational-diver-1-open-water)
+                # Fallback 2: Tokenized match across all hyphen-separated parts
                 parts = [p for p in clean_slug.split("-") if p]
                 if len(parts) >= 2:
                     cq = db.query(CertificationLevel).options(
@@ -1230,18 +1388,36 @@ def resolve_comparison_certs(
                     if org_prefix:
                         cq = cq.join(CertificationLevel.diving_organization).filter(
                             or_(
-                                DivingOrganization.acronym.ilike(org_prefix),
-                                DivingOrganization.name.ilike(f"{org_prefix}%"),
+                                DivingOrganization.acronym.ilike(
+                                    escaped_org, escape="\\"
+                                ),
+                                DivingOrganization.name.ilike(
+                                    f"{escaped_org}%", escape="\\"
+                                ),
                             )
                         )
                     for p in parts:
+                        escaped_part = _escape_like(p)
                         cq = cq.filter(
                             or_(
-                                CertificationLevel.slug.like(f"%{p}%"),
-                                CertificationLevel.name.ilike(f"%{p}%"),
+                                CertificationLevel.slug.like(
+                                    f"%{escaped_part}%", escape="\\"
+                                ),
+                                CertificationLevel.name.ilike(
+                                    f"%{escaped_part}%", escape="\\"
+                                ),
                             )
                         )
-                    cert = cq.first()
+                    token_matches = cq.order_by(CertificationLevel.id.asc()).all()
+                    if not org_prefix and len(token_matches) > 1:
+                        raise HTTPException(
+                            status_code=409,
+                            detail=(
+                                f"Certification '{r_slug}' matches multiple courses. "
+                                "Qualify with org acronym."
+                            ),
+                        )
+                    cert = token_matches[0] if token_matches else None
 
             if not cert:
                 raise HTTPException(
@@ -1399,6 +1575,8 @@ async def get_pending_certification_edit_requests(
         current_values = {}
         if cert and req.proposed_changes:
             for field in req.proposed_changes.keys():
+                if field not in CERTIFICATION_CROWDSOURCED_EDIT_FIELDS:
+                    continue
                 current_values[field] = getattr(cert, field, None)
 
         org_slug = slugify(org.acronym or org.name) if org else ""
@@ -1431,6 +1609,7 @@ async def get_pending_certification_edit_requests(
 
 @admin_certifications_router.post("/edit-requests/{request_id}/approve")
 async def approve_certification_edit_request(
+    request: Request,
     request_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
@@ -1456,12 +1635,49 @@ async def approve_certification_edit_request(
             status_code=404, detail="Associated certification not found"
         )
 
-    for field, val in edit_req.proposed_changes.items():
-        if hasattr(cert, field):
-            setattr(cert, field, val)
+    proposed = edit_req.proposed_changes or {}
+    allowed_changes = {
+        field: val
+        for field, val in proposed.items()
+        if field in CERTIFICATION_CROWDSOURCED_EDIT_FIELDS
+    }
+    if not allowed_changes:
+        raise HTTPException(
+            status_code=400,
+            detail="Edit request contains no allowed certification fields",
+        )
+
+    before_state = snapshot_orm_fields(cert, allowed_changes.keys())
+    for field, val in allowed_changes.items():
+        setattr(cert, field, val)
     cert.has_custom_edits = True
     edit_req.status = "approved"
     edit_req.reviewed_by_id = current_user.id
+
+    after_state = snapshot_orm_fields(
+        cert, set(allowed_changes.keys()) | {"has_custom_edits"}
+    )
+    log_entity_mutation(
+        db,
+        "certification_edit_request",
+        edit_req.id,
+        "approve",
+        current_user,
+        request=request,
+        after_state={"proposed_changes": allowed_changes},
+        metadata={"certification_id": cert.id},
+    )
+    log_entity_mutation(
+        db,
+        "certification_level",
+        cert.id,
+        "update",
+        current_user,
+        request=request,
+        before_state=before_state,
+        after_state=after_state,
+        metadata={"via_edit_request_id": edit_req.id},
+    )
 
     db.commit()
     return {"message": "Approved and applied to certification"}
@@ -1469,6 +1685,7 @@ async def approve_certification_edit_request(
 
 @admin_certifications_router.post("/edit-requests/{request_id}/reject")
 async def reject_certification_edit_request(
+    request: Request,
     request_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user),
@@ -1490,5 +1707,15 @@ async def reject_certification_edit_request(
 
     edit_req.status = "rejected"
     edit_req.reviewed_by_id = current_user.id
+    log_entity_mutation(
+        db,
+        "certification_edit_request",
+        edit_req.id,
+        "reject",
+        current_user,
+        request=request,
+        after_state={"status": "rejected"},
+        metadata={"certification_id": edit_req.certification_id},
+    )
     db.commit()
     return {"message": "Rejected"}

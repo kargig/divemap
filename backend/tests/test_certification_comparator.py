@@ -76,8 +76,10 @@ def test_compare_spec_matrix_and_analysis(client: TestClient, db_session):
     assert "max_deco_stages" in row_keys
     assert "allowed_rigs" in row_keys
 
-    # 2. Test Spec Matrix by Slugs
-    res_slugs = client.get("/api/v1/certifications/compare?certs=tec-50,extended-range")
+    # 2. Test Spec Matrix by Slugs (org-qualified to avoid cross-agency collisions)
+    res_slugs = client.get(
+        "/api/v1/certifications/compare?certs=padi_comp:tec-50,ssi_comp:extended-range"
+    )
     assert res_slugs.status_code == 200
     data_slugs = res_slugs.json()
     assert len(data_slugs["headers"]) == 2
@@ -244,22 +246,45 @@ def test_get_certification_options(client: TestClient, db_session):
 def test_force_analysis_regeneration_admin_only(
     client: TestClient, db_session, auth_headers, admin_headers
 ):
+    org_a = DivingOrganization(name="Force Org A", acronym="FORCE_A")
+    org_b = DivingOrganization(name="Force Org B", acronym="FORCE_B")
+    db_session.add_all([org_a, org_b])
+    db_session.commit()
+    db_session.add_all(
+        [
+            CertificationLevel(
+                diving_organization_id=org_a.id,
+                name="Force Course A",
+                slug="force-course-a",
+                status="active",
+            ),
+            CertificationLevel(
+                diving_organization_id=org_b.id,
+                name="Force Course B",
+                slug="force-course-b",
+                status="active",
+            ),
+        ]
+    )
+    db_session.commit()
+    certs_q = "force-course-a,force-course-b"
+
     # Unauthenticated force should fail with 403
     res_unauth = client.get(
-        "/api/v1/certifications/compare/analysis?certs=tec-50,extended-range&force=true"
+        f"/api/v1/certifications/compare/analysis?certs={certs_q}&force=true"
     )
     assert res_unauth.status_code == 403
 
     # Regular user force should fail with 403
     res_user = client.get(
-        "/api/v1/certifications/compare/analysis?certs=tec-50,extended-range&force=true",
+        f"/api/v1/certifications/compare/analysis?certs={certs_q}&force=true",
         headers=auth_headers,
     )
     assert res_user.status_code == 403
 
     # Admin force should succeed with 200
     res_admin = client.get(
-        "/api/v1/certifications/compare/analysis?certs=tec-50,extended-range&force=true",
+        f"/api/v1/certifications/compare/analysis?certs={certs_q}&force=true",
         headers=admin_headers,
     )
     assert res_admin.status_code == 200
@@ -342,3 +367,135 @@ def test_user_suggest_certification_edit(client: TestClient, db_session, auth_he
     req_data = res.json()
     assert req_data["status"] == "pending"
     assert req_data["proposed_changes"]["max_depth"] == "20m (65ft)"
+
+    # Duplicate pending suggestion from same user should be rejected
+    res_dup = client.post(
+        f"/api/v1/diving-organizations/{org.acronym}/certifications/{cert.slug}/suggest-edit",
+        json=payload,
+        headers=auth_headers,
+    )
+    assert res_dup.status_code == 409
+
+
+def test_suggest_edit_rejects_mass_assignment_and_bad_urls(
+    client: TestClient, db_session, auth_headers
+):
+    org = DivingOrganization(name="Secure Suggest Org", acronym="SEC_ORG")
+    db_session.add(org)
+    db_session.commit()
+    cert = CertificationLevel(
+        diving_organization_id=org.id,
+        name="Secure Suggest Diver",
+        slug="secure-suggest-diver",
+        track="recreational",
+    )
+    db_session.add(cert)
+    db_session.commit()
+
+    bad_fields = client.post(
+        f"/api/v1/diving-organizations/{org.acronym}/certifications/{cert.slug}/suggest-edit",
+        json={
+            "proposed_changes": {"diving_organization_id": 999, "slug": "hijacked"},
+            "reference_url": "https://example.com/ok",
+        },
+        headers=auth_headers,
+    )
+    assert bad_fields.status_code == 422
+
+    bad_url = client.post(
+        f"/api/v1/diving-organizations/{org.acronym}/certifications/{cert.slug}/suggest-edit",
+        json={
+            "proposed_changes": {"max_depth": "21m"},
+            "reference_url": "javascript:alert(1)",
+        },
+        headers=auth_headers,
+    )
+    assert bad_url.status_code == 422
+
+
+def test_compare_rejects_ambiguous_bare_slug(client: TestClient, db_session):
+    org_a = DivingOrganization(name="Ambiguous A", acronym="AMB_A")
+    org_b = DivingOrganization(name="Ambiguous B", acronym="AMB_B")
+    db_session.add_all([org_a, org_b])
+    db_session.commit()
+
+    shared = "shared-ambiguous-slug"
+    db_session.add_all(
+        [
+            CertificationLevel(
+                diving_organization_id=org_a.id,
+                name="Shared Course A",
+                slug=shared,
+                status="active",
+            ),
+            CertificationLevel(
+                diving_organization_id=org_b.id,
+                name="Shared Course B",
+                slug=shared,
+                status="active",
+            ),
+            CertificationLevel(
+                diving_organization_id=org_a.id,
+                name="Unique Anchor",
+                slug="unique-anchor-course",
+                status="active",
+            ),
+        ]
+    )
+    db_session.commit()
+
+    res = client.get(
+        f"/api/v1/certifications/compare?certs={shared},unique-anchor-course"
+    )
+    assert res.status_code == 409
+
+    res_ok = client.get(
+        f"/api/v1/certifications/compare?certs=amb_a:{shared},unique-anchor-course"
+    )
+    assert res_ok.status_code == 200
+
+
+def test_approve_edit_request_ignores_disallowed_fields(
+    client: TestClient, db_session, test_user, admin_headers
+):
+    from app.models import CertificationEditRequest
+
+    org = DivingOrganization(name="Approve Guard Org", acronym="APR_ORG")
+    other = DivingOrganization(name="Other Org", acronym="OTH_ORG")
+    db_session.add_all([org, other])
+    db_session.commit()
+
+    cert = CertificationLevel(
+        diving_organization_id=org.id,
+        name="Approve Guard Diver",
+        slug="approve-guard-diver",
+        max_depth="18m",
+        seed_slug="approve-guard-diver",
+    )
+    db_session.add(cert)
+    db_session.commit()
+
+    # Bypass schema by inserting a poisoned pending request directly
+    poisoned = CertificationEditRequest(
+        certification_id=cert.id,
+        user_id=test_user.id,
+        proposed_changes={
+            "max_depth": "22m",
+            "diving_organization_id": other.id,
+            "slug": "hijacked-slug",
+        },
+        status="pending",
+    )
+    db_session.add(poisoned)
+    db_session.commit()
+
+    res = client.post(
+        f"/api/v1/admin/certifications/edit-requests/{poisoned.id}/approve",
+        headers=admin_headers,
+    )
+    assert res.status_code == 200
+    db_session.refresh(cert)
+    assert cert.max_depth == "22m"
+    assert cert.diving_organization_id == org.id
+    assert cert.slug == "approve-guard-diver"
+    assert cert.has_custom_edits is True

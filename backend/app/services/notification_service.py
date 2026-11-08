@@ -668,8 +668,6 @@ class NotificationService:
     async def _notify_admins_pending_certification_edit_worker(
         self, edit_request_id: int, db: Session
     ):
-        from sqlalchemy import or_
-
         from app.models import (
             CertificationEditRequest,
             NotificationPreference,
@@ -690,12 +688,14 @@ class NotificationService:
         org_name = org.acronym or org.name if org else "Agency"
         requester_name = edit_req.user.username
 
+        # AdminLayout only allows is_admin into /admin/*; notify admins only so the
+        # link is usable. Moderators retain API approve/reject access.
         notifiable_staff = (
             db.query(User)
             .filter(
                 User.enabled == True,
                 User.deleted_at.is_(None),
-                or_(User.is_admin == True, User.is_moderator == True),
+                User.is_admin == True,
             )
             .all()
         )

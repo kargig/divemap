@@ -1,4 +1,4 @@
-"""add has_custom_edits and certification_edit_requests
+"""add has_custom_edits, seed_slug and certification_edit_requests
 
 Revision ID: 0113
 Revises: 0112
@@ -33,10 +33,20 @@ def upgrade():
             nullable=True,
         ),
     )
+    op.add_column(
+        "certification_levels",
+        sa.Column("seed_slug", sa.String(length=255), nullable=True),
+    )
     op.create_index(
         "ix_certification_levels_has_custom_edits",
         "certification_levels",
         ["has_custom_edits"],
+        unique=False,
+    )
+    op.create_index(
+        "ix_certification_levels_seed_slug",
+        "certification_levels",
+        ["seed_slug"],
         unique=False,
     )
 
@@ -80,9 +90,21 @@ def upgrade():
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
-        "ix_certification_edit_requests_cert_id",
+        "ix_certification_edit_requests_id",
+        "certification_edit_requests",
+        ["id"],
+        unique=False,
+    )
+    op.create_index(
+        "ix_certification_edit_requests_certification_id",
         "certification_edit_requests",
         ["certification_id"],
+        unique=False,
+    )
+    op.create_index(
+        "ix_certification_edit_requests_user_id",
+        "certification_edit_requests",
+        ["user_id"],
         unique=False,
     )
     op.create_index(
@@ -99,14 +121,27 @@ def downgrade():
         table_name="certification_edit_requests",
     )
     op.drop_index(
-        "ix_certification_edit_requests_cert_id",
+        "ix_certification_edit_requests_user_id",
+        table_name="certification_edit_requests",
+    )
+    op.drop_index(
+        "ix_certification_edit_requests_certification_id",
+        table_name="certification_edit_requests",
+    )
+    op.drop_index(
+        "ix_certification_edit_requests_id",
         table_name="certification_edit_requests",
     )
     op.drop_table("certification_edit_requests")
 
     op.drop_index(
+        "ix_certification_levels_seed_slug",
+        table_name="certification_levels",
+    )
+    op.drop_index(
         "ix_certification_levels_has_custom_edits",
         table_name="certification_levels",
     )
+    op.drop_column("certification_levels", "seed_slug")
     op.drop_column("certification_levels", "official_reference_url")
     op.drop_column("certification_levels", "has_custom_edits")
