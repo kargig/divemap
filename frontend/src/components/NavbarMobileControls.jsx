@@ -101,9 +101,8 @@ const NavbarMobileControls = () => {
   };
 
   const handleNavigate = path => {
-    haptics.impactLight();
     navigate(path);
-    closeMobileMenu();
+    closeMobileMenu(); // closeMobileMenu already fires impactLight
   };
 
   // Custom theme variables for antd-mobile to match the blue design

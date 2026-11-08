@@ -1,7 +1,43 @@
 import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
 import { slugify } from './slugify';
+
+const blobToBase64 = async blob => {
+  const buffer = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return window.btoa(binary);
+};
+
+const isShareCanceled = error => /cancel/i.test(error?.message || '');
+
+const shareNativeFileUri = async (fileUri, title, text) => {
+  try {
+    await Share.share({
+      title,
+      text,
+      files: [fileUri],
+      dialogTitle: title,
+    });
+    return true;
+  } catch (shareErr) {
+    if (isShareCanceled(shareErr)) return false;
+    // Older/partial Share support: file URI via url field
+    await Share.share({
+      title,
+      text,
+      url: fileUri,
+      dialogTitle: title,
+    });
+    return true;
+  }
+};
 
 /**
  * Share utilities for generating shareable URLs and platform-specific share links
@@ -322,12 +358,36 @@ export async function copyToClipboard(text) {
 }
 
 /**
- * Check whether native sharing is available on current platform
+ * Check whether native text/URL sharing is available on current platform
  * @returns {boolean}
  */
 export function canShareNatively() {
   if (Capacitor.isNativePlatform()) return true;
   return typeof navigator !== 'undefined' && Boolean(navigator.share);
+}
+
+/**
+ * Check whether file/image sharing is available (native Capacitor or Web Share Level 2)
+ * @returns {boolean}
+ */
+export function canShareFiles() {
+  if (Capacitor.isNativePlatform()) return true;
+  if (
+    typeof navigator === 'undefined' ||
+    typeof navigator.canShare !== 'function' ||
+    typeof window === 'undefined' ||
+    !window.File
+  ) {
+    return false;
+  }
+  try {
+    const probe = new window.File([new window.Blob(['x'], { type: 'image/jpeg' })], 'probe.jpg', {
+      type: 'image/jpeg',
+    });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -346,7 +406,7 @@ export async function openNativeShare(data) {
       });
       return true;
     } catch (error) {
-      if (error?.message !== 'Share canceled') {
+      if (!isShareCanceled(error)) {
         console.error('Capacitor share error:', error);
       }
       return false;
@@ -382,16 +442,34 @@ export async function openNativeShare(data) {
 export async function shareBlob(blob, fileName, metadata = {}) {
   const title = metadata.title || 'Divemap';
   const text = metadata.text || 'Shared from Divemap';
+  const safeName = (fileName || 'divemap-share.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
 
-  // 1. Try Web Share API with files (standard in modern Mobile Safari & Chrome)
+  // 1. Native Capacitor: write image to cache, then Share.files / Share.url with file URI
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const base64 = await blobToBase64(blob);
+      const written = await Filesystem.writeFile({
+        path: safeName,
+        data: base64,
+        directory: Directory.Cache,
+      });
+      return await shareNativeFileUri(written.uri, title, text);
+    } catch (err) {
+      if (isShareCanceled(err)) return false;
+      console.error('Native file share failed:', err);
+      return false;
+    }
+  }
+
+  // 2. Web Share API Level 2 (files) — do not fall back to URL-only for an image share
   if (
     typeof navigator !== 'undefined' &&
-    navigator.canShare &&
+    typeof navigator.canShare === 'function' &&
     typeof window !== 'undefined' &&
     window.File
   ) {
     try {
-      const file = new window.File([blob], fileName, { type: blob.type || 'image/jpeg' });
+      const file = new window.File([blob], safeName, { type: blob.type || 'image/jpeg' });
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
@@ -406,15 +484,6 @@ export async function shareBlob(blob, fileName, metadata = {}) {
       }
       return false;
     }
-  }
-
-  // 2. Try standard native share with URL/text fallback
-  if (canShareNatively()) {
-    return openNativeShare({
-      title,
-      text,
-      url: metadata.url || (typeof window !== 'undefined' ? window.location.href : ''),
-    });
   }
 
   return false;

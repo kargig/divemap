@@ -29,8 +29,10 @@ const config: CapacitorConfig = {
       overlaysWebView: true
     },
     SplashScreen: {
+      // Auto-hide is required when server.url is remote: if JS never loads,
+      // App.jsx cannot call SplashScreen.hide() and the splash would hang forever.
       launchShowDuration: 3000,
-      launchAutoHide: false,
+      launchAutoHide: true,
       backgroundColor: '#0072B2',
       showSpinner: false,
       splashFullScreen: true,

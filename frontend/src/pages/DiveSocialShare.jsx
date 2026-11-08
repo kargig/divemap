@@ -29,7 +29,7 @@ import { getDive, getDiveMedia, uploadDivePhoto } from '../services/dives';
 import { extractErrorMessage } from '../utils/apiErrors';
 import { formatDate } from '../utils/dateHelpers';
 import haptics from '../utils/haptics';
-import { canShareNatively, shareBlob } from '../utils/shareUtils';
+import { canShareFiles, shareBlob } from '../utils/shareUtils';
 import { generateSocialImage, downloadBlob } from '../utils/socialHelpers';
 
 /**
@@ -305,6 +305,8 @@ const DiveSocialShare = () => {
     });
     if (shared) {
       toast.success('Shared successfully!');
+    } else {
+      toast.error('Could not share image. Try downloading instead.');
     }
   };
 
@@ -464,7 +466,7 @@ const DiveSocialShare = () => {
                 </div>
 
                 <div className='space-y-3'>
-                  {canShareNatively() ? (
+                  {canShareFiles() ? (
                     <>
                       <Button
                         onClick={handleShare}

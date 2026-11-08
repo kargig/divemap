@@ -220,29 +220,33 @@ function AppContent() {
   const isAdminPath = location.pathname.startsWith('/admin');
   const { resolvedTheme } = useTheme();
 
-  // Hide splash screen smoothly on native mobile once app has hydrated
+  // Prefer an early hide once JS hydrates; launchAutoHide remains the offline safety net
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       SplashScreen.hide({ fadeDuration: 300 }).catch(() => {});
     }
   }, []);
 
-  // Intercept outbound external links on native mobile platforms to open in in-app Safari/Chrome
+  // Intercept cross-origin http(s) links on native to open in SFSafariViewController / Custom Tabs
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
 
     const handleGlobalClick = e => {
       const anchor = e.target.closest('a');
-      if (!anchor || !anchor.href) return;
+      if (!anchor || !anchor.href || anchor.hasAttribute('download')) return;
 
-      const isExternal =
-        anchor.target === '_blank' ||
-        (anchor.href.startsWith('http') && !anchor.href.startsWith(window.location.origin));
-
-      if (isExternal) {
-        e.preventDefault();
-        openExternalUrl(anchor.href);
+      let url;
+      try {
+        url = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
       }
+
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+      if (url.origin === window.location.origin) return;
+
+      e.preventDefault();
+      openExternalUrl(url.href);
     };
 
     document.addEventListener('click', handleGlobalClick, { capture: true });

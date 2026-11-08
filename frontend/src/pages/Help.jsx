@@ -144,12 +144,12 @@ const Help = () => {
   const StepGuide = ({ steps }) => (
     <div className='bg-gray-50 dark:bg-slate-800/80 p-4 sm:p-6 rounded-lg border border-gray-100 dark:border-slate-700 h-full'>
       <Steps
-        direction='vertical'
+        orientation='vertical'
         size='small'
         current={-1}
         items={steps.map((step, index) => ({
           title: <Text strong>{step.title}</Text>,
-          description: <Text type='secondary'>{step.description}</Text>,
+          content: <Text type='secondary'>{step.description}</Text>,
           icon: (
             <div className='bg-white dark:bg-slate-700 border-2 border-blue-500 text-blue-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold'>
               {index + 1}
