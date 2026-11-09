@@ -44,7 +44,7 @@ from .dives_shared import (
     r2_storage,
     router,
 )
-from .dives_utils import generate_dive_name
+from .dives_utils import _build_user_public_info, generate_dive_name
 
 
 @router.get("/admin/dives/count")
@@ -577,7 +577,10 @@ def get_all_dives_admin(
             "media": [],
             "tags": tags_list,
             "buddies": buddies_list,
-            "user_username": dive.user.username,
+            "user_username": dive.user.username if dive.user else None,
+            "user": _build_user_public_info(dive.user)[0],
+            "avatar_url": _build_user_public_info(dive.user)[1],
+            "avatar_full_url": _build_user_public_info(dive.user)[2],
             "buddy": parsed_info.get("buddy"),
             "sac": parsed_info.get("sac"),
             "otu": parsed_info.get("otu"),
@@ -852,7 +855,10 @@ def update_dive_admin(
         "diving_center": diving_center_info,
         "media": [],
         "tags": tags_dict,
-        "user_username": dive.user.username,
+        "user_username": dive.user.username if dive.user else None,
+        "user": _build_user_public_info(dive.user)[0],
+        "avatar_url": _build_user_public_info(dive.user)[1],
+        "avatar_full_url": _build_user_public_info(dive.user)[2],
     }
 
     return dive_dict

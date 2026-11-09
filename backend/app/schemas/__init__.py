@@ -1643,6 +1643,9 @@ class DiveResponse(DiveBase):
     tags: list[dict] = []
     buddies: list[UserPublicInfo] = []  # List of buddy users
     user_username: str | None = None  # For public dives
+    user: UserPublicInfo | None = None  # User who created the dive
+    avatar_url: str | None = None  # Direct avatar URL for dive creator
+    avatar_full_url: str | None = None  # Full resolved avatar URL for dive creator
 
     # Parsed from dive_information
     buddy: str | None = None

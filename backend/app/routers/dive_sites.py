@@ -4390,8 +4390,10 @@ async def get_dive_site_dives(
         tags_list = [{"id": tag.id, "name": tag.name} for tag in dive_tags]
 
         # Get user information
+        from app.routers.dives.dives_utils import _build_user_public_info
+
         user = db.query(User).filter(User.id == dive.user_id).first()
-        user_username = user.username if user else None
+        user_info, user_avatar_url, user_avatar_full_url = _build_user_public_info(user)
 
         dive_dict = {
             "id": dive.id,
@@ -4418,7 +4420,10 @@ async def get_dive_site_dives(
             "dive_site": dive_site_info,
             "media": [],  # Could be expanded to include media if needed
             "tags": tags_list,
-            "user_username": user_username,
+            "user_username": user.username if user else None,
+            "user": user_info,
+            "avatar_url": user_avatar_url,
+            "avatar_full_url": user_avatar_full_url,
         }
         dive_list.append(dive_dict)
 

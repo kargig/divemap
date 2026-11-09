@@ -17,7 +17,6 @@ import {
   Calendar,
   Grid,
   Route,
-  User,
   Award,
   MessageCircle,
   Globe,
@@ -31,6 +30,7 @@ import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from 'react-q
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 
 import api from '../api';
+import Avatar from '../components/Avatar';
 import DesktopSearchBar from '../components/DesktopSearchBar';
 import EmptyState from '../components/EmptyState';
 import ErrorPage from '../components/ErrorPage';
@@ -743,6 +743,30 @@ const Dives = () => {
 
                             {/* Meta Byline - Single line on mobile */}
                             <div className='mt-0.5 text-xs sm:text-sm text-gray-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap'>
+                              {dive.user_username && (
+                                <>
+                                  <Link
+                                    to={`/users/${dive.user_username}`}
+                                    className='inline-flex items-center gap-1.5 font-medium text-gray-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-sky-400 transition-colors'
+                                    onClick={e => e.stopPropagation()}
+                                  >
+                                    <Avatar
+                                      src={
+                                        dive.avatar_full_url ||
+                                        dive.avatar_url ||
+                                        dive.user?.avatar_full_url ||
+                                        dive.user?.avatar_url
+                                      }
+                                      alt={dive.user_username}
+                                      size='2xs'
+                                      fallbackText={dive.user_username}
+                                      className='ring-1 ring-gray-200 dark:ring-slate-700'
+                                    />
+                                    <span>{dive.user_username}</span>
+                                  </Link>
+                                  <span className='text-gray-300 dark:text-slate-600'>•</span>
+                                </>
+                              )}
                               <Calendar className='w-3 h-3 text-gray-400' />
                               {formatDate(dive.dive_date, {
                                 day: 'numeric',
@@ -892,22 +916,37 @@ const Dives = () => {
                             {dive.name || `Dive #${dive.id}`}
                           </Link>
                         </h3>
-                        <div className='text-xs text-gray-500 dark:text-slate-400 mt-1 flex items-center gap-1.5'>
-                          <Calendar className='w-3 h-3' />
+                        <div className='text-xs text-gray-500 dark:text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap'>
+                          {dive.user_username && (
+                            <>
+                              <Link
+                                to={`/users/${dive.user_username}`}
+                                className='inline-flex items-center gap-1.5 font-medium text-gray-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-sky-400 transition-colors'
+                                onClick={e => e.stopPropagation()}
+                              >
+                                <Avatar
+                                  src={
+                                    dive.avatar_full_url ||
+                                    dive.avatar_url ||
+                                    dive.user?.avatar_full_url ||
+                                    dive.user?.avatar_url
+                                  }
+                                  alt={dive.user_username}
+                                  size='2xs'
+                                  fallbackText={dive.user_username}
+                                  className='ring-1 ring-gray-200 dark:ring-slate-700'
+                                />
+                                <span>{dive.user_username}</span>
+                              </Link>
+                              <span>&bull;</span>
+                            </>
+                          )}
+                          <Calendar className='w-3 h-3 text-gray-400' />
                           {formatDate(dive.dive_date, {
                             day: 'numeric',
                             month: 'short',
                             year: 'numeric',
                           })}
-                          {dive.user_username && (
-                            <>
-                              <span>&bull;</span>
-                              <span className='inline-flex items-center gap-1'>
-                                <User className='w-3 h-3' />
-                                {dive.user_username}
-                              </span>
-                            </>
-                          )}
                         </div>
                       </div>
 

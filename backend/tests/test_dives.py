@@ -115,6 +115,7 @@ class TestDives:
             email="other@example.com",
             password_hash="hashed_password",
             enabled=True,
+            avatar_url="https://example.com/avatar.jpg",
         )
         db_session.add(other_user)
         db_session.commit()
@@ -144,7 +145,14 @@ class TestDives:
         data = response.json()
         assert data["total"] == 1
         assert len(data["items"]) == 1
-        assert data["items"][0]["user_username"] == other_user.username
+        item = data["items"][0]
+        assert item["user_username"] == other_user.username
+        assert item["user"] is not None
+        assert item["user"]["username"] == other_user.username
+        assert item["user"]["id"] == other_user.id
+        assert item["user"]["avatar_url"] == "https://example.com/avatar.jpg"
+        assert item["avatar_url"] == "https://example.com/avatar.jpg"
+        assert item["avatar_full_url"] == "https://example.com/avatar.jpg"
 
     def test_cannot_access_private_dive_from_other_user(
         self, client, auth_headers, db_session, test_dive_site

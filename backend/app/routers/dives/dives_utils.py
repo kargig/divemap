@@ -21,8 +21,9 @@ from difflib import SequenceMatcher
 from sqlalchemy.orm import Session
 
 from app.models import DiveSite, DiveSiteAlias
+from app.utils import _get_cached_avatar_url
 
-from .dives_shared import AvailableTag
+from .dives_shared import AvailableTag, User
 
 
 def generate_dive_name(
@@ -243,3 +244,28 @@ def find_dive_site_by_import_id(import_site_id, db, dive_site_name=None, sites=N
     except Exception as e:
         print(f"Error finding dive site: {e}")
         return None
+
+
+def _build_user_public_info(
+    user: User | None,
+) -> tuple[dict | None, str | None, str | None]:
+    """Helper to build UserPublicInfo dict and avatar URLs for a dive creator"""
+    if not user:
+        return None, None, None
+    avatar_full_url = None
+    if user.avatar_url:
+        avatar_type_str = (
+            user.avatar_type.value
+            if hasattr(user.avatar_type, "value")
+            else str(user.avatar_type)
+        )
+        avatar_full_url = _get_cached_avatar_url(user.avatar_url, avatar_type_str)
+    user_info = {
+        "id": user.id,
+        "username": user.username,
+        "name": user.name,
+        "avatar_url": user.avatar_url,
+        "avatar_type": user.avatar_type,
+        "avatar_full_url": avatar_full_url,
+    }
+    return user_info, user.avatar_url, avatar_full_url

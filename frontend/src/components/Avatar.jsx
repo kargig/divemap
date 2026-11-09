@@ -20,6 +20,7 @@ const Avatar = ({
   }, [src]);
 
   const sizeClasses = {
+    '2xs': 'w-5 h-5 text-[10px]',
     xs: 'w-6 h-6 text-xs',
     sm: 'w-8 h-8 text-sm',
     md: 'w-12 h-12 text-base',
@@ -86,7 +87,7 @@ const Avatar = ({
 Avatar.propTypes = {
   src: PropTypes.string,
   alt: PropTypes.string,
-  size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg', 'xl', '2xl']),
+  size: PropTypes.oneOf(['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl']),
   shape: PropTypes.oneOf(['circle', 'square', 'rounded']),
   className: PropTypes.string,
   fallbackText: PropTypes.string,

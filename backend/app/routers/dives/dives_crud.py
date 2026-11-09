@@ -51,7 +51,7 @@ from .dives_shared import (
     r2_storage,
     router,
 )
-from .dives_utils import generate_dive_name
+from .dives_utils import _build_user_public_info, generate_dive_name
 
 
 @router.post("/", response_model=DiveResponse)
@@ -341,7 +341,10 @@ async def create_dive(
             }
             for buddy in db_dive.buddies
         ],
-        "user_username": db_dive.user.username,
+        "user_username": db_dive.user.username if db_dive.user else None,
+        "user": _build_user_public_info(db_dive.user)[0],
+        "avatar_url": _build_user_public_info(db_dive.user)[1],
+        "avatar_full_url": _build_user_public_info(db_dive.user)[2],
         "buddy": parsed_info.get("buddy"),
         "sac": parsed_info.get("sac"),
         "otu": parsed_info.get("otu"),
@@ -1091,6 +1094,10 @@ def get_dives(
         # Parse dive information
         parsed_info = parse_dive_information_text(dive.dive_information)
 
+        user_info, user_avatar_url, user_avatar_full_url = _build_user_public_info(
+            dive.user
+        )
+
         dive_dict = {
             "id": dive.id,
             "user_id": dive.user_id,
@@ -1121,7 +1128,10 @@ def get_dives(
             "media": [],
             "tags": tags_list,
             "buddies": buddies_list,
-            "user_username": dive.user.username,
+            "user_username": dive.user.username if dive.user else None,
+            "user": user_info,
+            "avatar_url": user_avatar_url,
+            "avatar_full_url": user_avatar_full_url,
             "buddy": parsed_info.get("buddy"),
             "sac": parsed_info.get("sac"),
             "otu": parsed_info.get("otu"),
@@ -1352,7 +1362,10 @@ def get_dive(
         "media": [],
         "tags": tags_dict,
         "buddies": buddies_list,
-        "user_username": dive.user.username,
+        "user_username": dive.user.username if dive.user else None,
+        "user": _build_user_public_info(dive.user)[0],
+        "avatar_url": _build_user_public_info(dive.user)[1],
+        "avatar_full_url": _build_user_public_info(dive.user)[2],
         # Add parsed fields from dive_information
         "buddy": parsed_info.get("buddy"),
         "sac": parsed_info.get("sac"),
@@ -1905,6 +1918,9 @@ def update_dive(
         "tags": tags_dict,
         "buddies": buddies_list,
         "user_username": current_user.username,
+        "user": _build_user_public_info(current_user)[0],
+        "avatar_url": _build_user_public_info(current_user)[1],
+        "avatar_full_url": _build_user_public_info(current_user)[2],
     }
 
     return dive_dict
