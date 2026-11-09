@@ -36,7 +36,7 @@ import { decodeHtmlEntities } from '../utils/htmlDecode';
 import { MARKER_TYPES } from '../utils/markerTypes';
 import { getPromoEligibility } from '../utils/promoStorage';
 import { getRouteTypeLabel } from '../utils/routeUtils';
-import { slugify } from '../utils/slugify';
+import { slugify, getDiveSiteSlug } from '../utils/slugify';
 import { getSortOptions } from '../utils/sortOptions';
 import { renderTextWithLinks } from '../utils/textHelpers';
 
@@ -358,7 +358,7 @@ const DiveRoutes = () => {
                             at
                           </span>
                           <Link
-                            to={`/dive-sites/${route.dive_site_id}`}
+                            to={`/dive-sites/${route.dive_site_id}/${getDiveSiteSlug(route.dive_site) || slugify(route.dive_site.name)}`}
                             className='text-blue-600 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 hover:underline flex items-center'
                           >
                             <span className='leading-tight mt-0.5 sm:mt-1'>

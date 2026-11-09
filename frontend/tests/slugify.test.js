@@ -6,6 +6,9 @@ describe('slugify utility', () => {
     expect(slugify('Hello World!')).toBe('hello-world');
     expect(slugify('  Trim Me  ')).toBe('trim-me');
     expect(slugify('Special@#$Chars')).toBe('special-chars');
+    expect(slugify('Café')).toBe('cafe');
+    expect(slugify('Curaçao')).toBe('curacao');
+    expect(slugify('Hélène Reef')).toBe('helene-reef');
   });
 
   describe('generateCleanSlug', () => {

@@ -646,36 +646,13 @@ const DivingCenterDetail = () => {
         name: 'Diving Centers',
         item: `${window.location.origin}/diving-centers`,
       },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: center.name,
+        item: window.location.href,
+      },
     ];
-
-    let currentPosition = 3;
-
-    if (center.country) {
-      itemListElement.push({
-        '@type': 'ListItem',
-        position: currentPosition++,
-        name: center.country,
-        item: `${window.location.origin}/diving-centers?country=${encodeURIComponent(center.country)}`,
-      });
-    }
-
-    if (center.city) {
-      itemListElement.push({
-        '@type': 'ListItem',
-        position: currentPosition++,
-        name: center.city,
-        item: `${window.location.origin}/diving-centers?country=${encodeURIComponent(
-          center.country || ''
-        )}&city=${encodeURIComponent(center.city)}`,
-      });
-    }
-
-    itemListElement.push({
-      '@type': 'ListItem',
-      position: currentPosition,
-      name: center.name,
-      item: window.location.href,
-    });
 
     const schema = {
       '@context': 'https://schema.org',
@@ -817,26 +794,7 @@ const DivingCenterDetail = () => {
         {center && (
           <div className='flex-1 min-w-0'>
             <Breadcrumbs
-              items={[
-                { label: 'Diving Centers', to: '/diving-centers' },
-                ...(center.country
-                  ? [
-                      {
-                        label: center.country,
-                        to: `/diving-centers?country=${encodeURIComponent(center.country)}`,
-                      },
-                    ]
-                  : []),
-                ...(center.city
-                  ? [
-                      {
-                        label: center.city,
-                        to: `/diving-centers?country=${encodeURIComponent(center.country || '')}&city=${encodeURIComponent(center.city)}`,
-                      },
-                    ]
-                  : []),
-                { label: center.name },
-              ]}
+              items={[{ label: 'Diving Centers', to: '/diving-centers' }, { label: center.name }]}
             />
           </div>
         )}

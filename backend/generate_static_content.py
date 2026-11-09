@@ -1,8 +1,6 @@
 import os
-import re
 import sys
 import time
-import unicodedata
 from datetime import UTC, datetime
 
 import boto3
@@ -55,73 +53,22 @@ REQUIRED_FILES = [
 ]
 CANONICAL_BASE_URL = os.getenv("CANONICAL_BASE_URL", "https://divemap.blue")
 
+from app.utils import (
+    generate_clean_slug,
+    get_dive_site_slug,
+    get_dive_slug,
+    get_diving_center_slug,
+    slugify,
+)
 
-def slugify(text):
-    """
-    Generate a URL-friendly slug from text.
-    Mirrors the intent of the frontend slugify but handles unicode normalization.
-    """
-    if not text:
-        return ""
-    text = str(text)
-    # Normalize unicode characters (e.g. é -> e, Greek -> Latin equivalent if desired,
-    # but frontend doesn't seem to transliterate, so we stick to simple normalization
-    # and ASCII encoding to strip accents/non-ascii if necessary, or keep them if standard allowed.
-    # Standard slugify usually strips non-ASCII.
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("utf-8")
-    text = text.lower().strip()
-    text = re.sub(r"[\s\W-]+", "-", text)
-    text = text.strip("-")
-    return text
+__all__ = [
+    "generate_clean_slug",
+    "get_dive_site_slug",
+    "get_dive_slug",
+    "get_diving_center_slug",
+    "slugify",
+]
 
-
-def generate_clean_slug(parts):
-    """Generates a clean, deduplicated slug, removing administrative boilerplate."""
-    raw = " ".join([str(p) for p in parts if p])
-    slug = slugify(raw)
-
-    # Remove common verbose administrative boilerplate
-    boilerplates = [
-        "regional-unit-of-",
-        "municipality-of-",
-        "region-of-",
-        "prefecture-of-",
-        "province-of-",
-        "department-of-",
-        "-and-the-lesser-cyclades",
-        "municipal-unit",
-    ]
-    for b in boilerplates:
-        slug = slug.replace(b, "")
-
-    # Deduplicate words to prevent "naxos-south-aegean-naxos"
-    words = slug.split("-")
-    seen = set()
-    deduped = []
-    for w in words:
-        if w and w not in seen:
-            seen.add(w)
-            deduped.append(w)
-
-    return "-".join(deduped)
-
-
-def get_dive_site_slug(site):
-    """Generates an SEO-friendly slug for a dive site including geographical hierarchy."""
-    if not site:
-        return ""
-    parts = [site.country, site.region, site.name]
-    return generate_clean_slug(parts)
-
-
-def get_diving_center_slug(center):
-    """Generates an SEO-friendly slug for a diving center including geographical hierarchy."""
-    if not center:
-        return ""
-    # Prefer city over region to keep the slug concise. Fallback to region if city is missing.
-    local_area = center.city if center.city else center.region
-    parts = [center.country, local_area, center.name]
-    return generate_clean_slug(parts)
 
 
 def generate_trip_name(trip):

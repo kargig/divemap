@@ -34,7 +34,7 @@ def make_absolute_url(url: str, base_url: str) -> str:
     return f"{base_url.rstrip('/')}/{url.lstrip('/')}"
 
 
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 
 def is_flickr_url(url: str) -> bool:
@@ -111,8 +111,44 @@ from app.seo_geo import (
     distinct_approved_countries,
     distinct_approved_regions,
     geo_hub_path,
+    geo_slug,
     resolve_label_from_slug,
 )
+
+DIVE_SITES_FACET_KEYS = {
+    "search",
+    "difficulty_code",
+    "min_depth",
+    "max_depth",
+    "tag_ids",
+    "marine_life_ids",
+    "min_rating",
+    "exclude_unspecified_difficulty",
+    "created_by_username",
+}
+DIVES_FACET_KEYS = {
+    "search",
+    "dive_site_id",
+    "username",
+    "buddy_username",
+    "difficulty_code",
+    "exclude_unspecified_difficulty",
+    "min_depth",
+    "min_rating",
+    "start_date",
+    "end_date",
+    "tag_ids",
+    "my_dives",
+}
+DIVING_CENTERS_FACET_KEYS = {
+    "search",
+    "name",
+    "country",
+    "region",
+    "city",
+    "services",
+    "min_rating",
+}
 from generate_static_content import get_dive_site_slug, get_diving_center_slug, slugify
 from static_html import (
     _site_rating_stats,
@@ -292,6 +328,45 @@ async def get_prerendered_page(
 
         elif parts[0] == "dive-sites":
             if len(parts) == 1:
+                # Check for legacy query params: ?country=...[&region=...]
+                if request and request.query_params.get("country"):
+                    q_country = request.query_params.get("country", "").strip()
+                    q_region = request.query_params.get("region", "").strip()
+                    approved_countries = distinct_approved_countries(db)
+                    matched_country = resolve_label_from_slug(
+                        approved_countries, geo_slug(q_country)
+                    )
+                    if matched_country:
+                        matched_region = None
+                        if q_region:
+                            approved_regions = distinct_approved_regions(
+                                db, matched_country
+                            )
+                            matched_region = resolve_label_from_slug(
+                                approved_regions, geo_slug(q_region)
+                            )
+                        target_hub = geo_hub_path(matched_country, matched_region)
+                        if target_hub:
+                            remaining_params = [
+                                (k, v)
+                                for k, v in request.query_params.multi_items()
+                                if k not in ("country", "region")
+                            ]
+                            qs = (
+                                f"?{urlencode(remaining_params, doseq=True)}"
+                                if remaining_params
+                                else ""
+                            )
+                            return RedirectResponse(
+                                url=f"{base_url}{target_hub}{qs}", status_code=301
+                            )
+
+                # Faceted search on listing: mark noindex only for known facet keys
+                if request and any(
+                    k in DIVE_SITES_FACET_KEYS for k in request.query_params
+                ):
+                    noindex = True
+
                 # Dive Sites Directory Listing
                 sites = (
                     db.query(DiveSite)
@@ -695,6 +770,12 @@ async def get_prerendered_page(
 
         elif parts[0] == "diving-centers":
             if len(parts) == 1:
+                # Faceted search on diving centers: mark noindex only for known facet keys
+                if request and any(
+                    k in DIVING_CENTERS_FACET_KEYS for k in request.query_params
+                ):
+                    noindex = True
+
                 # Diving Centers Listing
                 centers = db.query(DivingCenter).limit(100).all()
                 center_links = []
@@ -849,6 +930,10 @@ async def get_prerendered_page(
 
         elif parts[0] == "dives":
             if len(parts) == 1:
+                # Faceted search on dive logs: mark noindex only for known facet keys
+                if request and any(k in DIVES_FACET_KEYS for k in request.query_params):
+                    noindex = True
+
                 # Dive Log directory listing
                 dives = (
                     db.query(Dive)

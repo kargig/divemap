@@ -42,7 +42,13 @@ from app.schemas import (
     SystemHealthResponse,
 )
 from app.services.r2_storage_service import r2_storage
-from app.utils import format_ip_for_logging, get_client_ip
+from app.utils import (
+    format_ip_for_logging,
+    get_client_ip,
+    get_dive_site_slug,
+    get_dive_slug,
+    get_diving_center_slug,
+)
 
 router = APIRouter()
 
@@ -888,6 +894,7 @@ def fetch_recent_activities(
                 "username": username,
                 "site_id": site.id,
                 "site_name": site.name,
+                "site_slug": get_dive_site_slug(site),
             }
         )
 
@@ -912,6 +919,7 @@ def fetch_recent_activities(
                 "username": username,
                 "center_id": center.id,
                 "center_name": center.name,
+                "center_slug": get_diving_center_slug(center),
             }
         )
 
@@ -939,8 +947,12 @@ def fetch_recent_activities(
                 "username": dive.user.username if dive.user else "Anonymous",
                 "dive_id": dive.id,
                 "dive_name": dive.name or "Unnamed dive",
+                "dive_slug": get_dive_slug(dive),
                 "site_id": dive.dive_site_id,
                 "site_name": dive.dive_site.name if dive.dive_site else "Unknown Site",
+                "site_slug": get_dive_site_slug(dive.dive_site)
+                if dive.dive_site
+                else "",
             }
         )
 
@@ -966,6 +978,9 @@ def fetch_recent_activities(
                 "center_name": trip.diving_center.name
                 if trip.diving_center
                 else "Unknown Center",
+                "center_slug": get_diving_center_slug(trip.diving_center)
+                if trip.diving_center
+                else "",
             }
         )
 
@@ -998,6 +1013,9 @@ def fetch_recent_activities(
                 "site_name": route.dive_site.name
                 if route.dive_site
                 else "Unknown Site",
+                "site_slug": get_dive_site_slug(route.dive_site)
+                if route.dive_site
+                else "",
             }
         )
 
@@ -1046,6 +1064,9 @@ def fetch_recent_activities(
                 "site_name": rating.dive_site.name
                 if rating.dive_site
                 else "Unknown Site",
+                "site_slug": get_dive_site_slug(rating.dive_site)
+                if rating.dive_site
+                else "",
                 "rating": int(rating.score / 2) if rating.score else None,
             }
         )
@@ -1079,6 +1100,9 @@ def fetch_recent_activities(
                 "center_name": claim.diving_center.name
                 if claim.diving_center
                 else "Unknown Center",
+                "center_slug": get_diving_center_slug(claim.diving_center)
+                if claim.diving_center
+                else "",
             }
         )
 

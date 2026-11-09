@@ -3,6 +3,7 @@ import { Trophy, Medal } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 
+import { getDivingCenterSlug, slugify } from '../../utils/slugify';
 import Avatar from '../Avatar';
 
 /**
@@ -34,7 +35,13 @@ const LeaderboardTable = ({
         const row = info.row.original;
         const name = info.getValue();
         const imgUrl = type === 'user' ? row.avatar_full_url || row.avatar_url : row.logo_url;
-        const linkTo = type === 'user' ? `/users/${name}` : `/diving-centers/${row.center_id}`;
+        const centerSlug = row.slug || getDivingCenterSlug(row) || slugify(name);
+        const linkTo =
+          type === 'user'
+            ? `/users/${name}`
+            : centerSlug
+              ? `/diving-centers/${row.center_id}/${centerSlug}`
+              : `/diving-centers/${row.center_id}`;
 
         return (
           <div className='flex items-center space-x-2 min-w-0'>

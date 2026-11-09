@@ -14,6 +14,7 @@ import re
 from typing import Any
 
 from app.models import DiveRoute, DiveSite, DivingCenter
+from app.utils import get_dive_site_slug
 
 # Re-use slug helpers from the content generator (imported at call time to avoid cycles)
 STATIC_HTML_DIR = "static-html"
@@ -222,36 +223,13 @@ def diving_center_schema(base_url: str, path: str, center: DivingCenter) -> dict
             "name": "Diving Centers",
             "item": f"{base_url}/diving-centers",
         },
-    ]
-    pos = 3
-    if center.country:
-        item_list.append(
-            {
-                "@type": "ListItem",
-                "position": pos,
-                "name": center.country,
-                "item": f"{base_url}/diving-centers?country={center.country}",
-            }
-        )
-        pos += 1
-    if center.city:
-        item_list.append(
-            {
-                "@type": "ListItem",
-                "position": pos,
-                "name": center.city,
-                "item": f"{base_url}/diving-centers?country={center.country or ''}&city={center.city}",
-            }
-        )
-        pos += 1
-    item_list.append(
         {
             "@type": "ListItem",
-            "position": pos,
+            "position": 3,
             "name": center.name,
             "item": f"{base_url}{path}",
-        }
-    )
+        },
+    ]
 
     schema: dict[str, Any] = {
         "@context": "https://schema.org",
@@ -279,6 +257,12 @@ def diving_center_schema(base_url: str, path: str, center: DivingCenter) -> dict
 def dive_route_schema(base_url: str, path: str, route: DiveRoute) -> dict:
     # Prefer site hierarchy when a dive site is known (matches nested route URLs).
     if route.dive_site:
+        site_slug = get_dive_site_slug(route.dive_site)
+        site_path = (
+            f"/dive-sites/{route.dive_site.id}/{site_slug}"
+            if site_slug
+            else f"/dive-sites/{route.dive_site.id}"
+        )
         item_list = [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": base_url},
             {
@@ -291,7 +275,7 @@ def dive_route_schema(base_url: str, path: str, route: DiveRoute) -> dict:
                 "@type": "ListItem",
                 "position": 3,
                 "name": route.dive_site.name,
-                "item": f"{base_url}/dive-sites/{route.dive_site.id}",
+                "item": f"{base_url}{site_path}",
             },
             {
                 "@type": "ListItem",
@@ -732,17 +716,7 @@ def render_map_main(country_links: list[tuple[str, str]]) -> str:
 
 
 def render_diving_center_main(center: DivingCenter) -> str:
-    crumbs = [("Home", "/"), ("Diving Centers", "/diving-centers")]
-    if center.country:
-        crumbs.append((center.country, f"/diving-centers?country={center.country}"))
-    if center.city:
-        crumbs.append(
-            (
-                center.city,
-                f"/diving-centers?country={center.country or ''}&city={center.city}",
-            )
-        )
-    crumbs.append((center.name, ""))
+    crumbs = [("Home", "/"), ("Diving Centers", "/diving-centers"), (center.name, "")]
 
     lines = [
         '<main class="seo-prerender">',

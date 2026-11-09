@@ -1336,6 +1336,9 @@ class FavoriteDiveSite(BaseModel):
     id: int
     name: str
     visit_count: int
+    country: str | None = None
+    region: str | None = None
+    slug: str | None = None
 
 
 class DivingStatsResponse(BaseModel):
@@ -2707,6 +2710,9 @@ class LeaderboardUserEntry(BaseModel):
 class LeaderboardCenterEntry(BaseModel):
     center_id: int
     name: str
+    country: str | None = None
+    city: str | None = None
+    slug: str | None = None
     logo_url: str | None = None
     count: int
     rank: int

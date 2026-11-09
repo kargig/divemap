@@ -29,7 +29,12 @@ from app.schemas import (
     GlobalSearchResponse,
     GlobalSearchResult,
 )
-from app.utils import slugify
+from app.utils import (
+    get_dive_site_slug,
+    get_dive_slug,
+    get_diving_center_slug,
+    slugify,
+)
 
 router = APIRouter()
 
@@ -93,12 +98,18 @@ def search_dive_sites(query: str, limit: int, db: Session) -> list[GlobalSearchR
         if site.max_depth:
             metadata["max_depth"] = float(site.max_depth)
 
+        site_slug = get_dive_site_slug(site)
+        route_path = (
+            f"/dive-sites/{site.id}/{site_slug}"
+            if site_slug
+            else f"/dive-sites/{site.id}"
+        )
         results.append(
             GlobalSearchResult(
                 entity_type="dive_site",
                 id=site.id,
                 name=site.name,
-                route_path=f"/dive-sites/{site.id}",
+                route_path=route_path,
                 icon_name=ENTITY_ICONS["dive_site"],
                 metadata=metadata if metadata else None,
             )
@@ -156,12 +167,18 @@ def search_diving_centers(
         if center.city:
             metadata["city"] = center.city
 
+        center_slug = get_diving_center_slug(center)
+        route_path = (
+            f"/diving-centers/{center.id}/{center_slug}"
+            if center_slug
+            else f"/diving-centers/{center.id}"
+        )
         results.append(
             GlobalSearchResult(
                 entity_type="diving_center",
                 id=center.id,
                 name=center.name,
-                route_path=f"/diving-centers/{center.id}",
+                route_path=route_path,
                 icon_name=ENTITY_ICONS["diving_center"],
                 metadata=metadata if metadata else None,
             )
@@ -207,7 +224,10 @@ def search_dives(
         dive_query = dive_query.filter(Dive.is_private == False)
 
     dives = (
-        dive_query.join(DiveSite, Dive.dive_site_id == DiveSite.id).limit(limit).all()
+        dive_query.options(joinedload(Dive.dive_site), joinedload(Dive.user))
+        .join(DiveSite, Dive.dive_site_id == DiveSite.id)
+        .limit(limit)
+        .all()
     )
 
     results = []
@@ -220,6 +240,11 @@ def search_dives(
         if dive.dive_site:
             metadata["dive_site_name"] = dive.dive_site.name
 
+        dive_slug = get_dive_slug(dive)
+        route_path = (
+            f"/dives/{dive.id}/{dive_slug}" if dive_slug else f"/dives/{dive.id}"
+        )
+
         results.append(
             GlobalSearchResult(
                 entity_type="dive",
@@ -228,7 +253,7 @@ def search_dives(
                 or f"Dive at {dive.dive_site.name if dive.dive_site else 'Unknown Site'}"
                 if dive.dive_site
                 else f"Dive on {dive.dive_date}",
-                route_path=f"/dives/{dive.id}",
+                route_path=route_path,
                 icon_name=ENTITY_ICONS["dive"],
                 metadata=metadata if metadata else None,
             )

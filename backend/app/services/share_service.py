@@ -9,10 +9,10 @@ from typing import Any
 from urllib.parse import urlencode
 
 from fastapi import Request
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models import Dive, DiveRoute, DiveSite, User
-from app.utils import slugify
+from app.utils import get_dive_site_slug, get_dive_slug, slugify
 
 
 class ShareService:
@@ -49,9 +49,22 @@ class ShareService:
 
         # Build entity-specific path
         if entity_type == "dive":
-            path = f"/dives/{entity_id}"
+            dive = (
+                self.db.query(Dive)
+                .options(joinedload(Dive.dive_site), joinedload(Dive.user))
+                .filter(Dive.id == entity_id)
+                .first()
+            )
+            slug = get_dive_slug(dive) if dive else ""
+            path = f"/dives/{entity_id}/{slug}" if slug else f"/dives/{entity_id}"
         elif entity_type == "dive-site":
-            path = f"/dive-sites/{entity_id}"
+            site = self.db.query(DiveSite).filter(DiveSite.id == entity_id).first()
+            slug = get_dive_site_slug(site) if site else ""
+            path = (
+                f"/dive-sites/{entity_id}/{slug}"
+                if slug
+                else f"/dive-sites/{entity_id}"
+            )
         elif entity_type == "route":
             route = self.db.query(DiveRoute).filter(DiveRoute.id == entity_id).first()
             slug = slugify(route.name) if route and route.name else ""

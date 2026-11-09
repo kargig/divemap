@@ -25,7 +25,7 @@ import {
   Anchor,
   Notebook,
 } from 'lucide-react';
-import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { toast } from 'react-hot-toast';
 import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from 'react-query';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -67,6 +67,7 @@ const Dives = () => {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const isInitialMount = useRef(true);
 
   const eligibility = getPromoEligibility();
   const shouldShowFeedPromo = !user && eligibility.isEligible;
@@ -158,224 +159,114 @@ const Dives = () => {
   // Initialize sorting
   const { sortBy, sortOrder, handleSortChange, resetSorting, getSortParams } = useSorting('dives');
 
-  // Debounced URL update for search inputs
-  const debouncedUpdateURL = useCallback(
-    (() => {
-      let timeoutId;
-      return (newFilters, newViewMode) => {
-        if (!newFilters || !newViewMode) {
-          return;
-        }
-
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
-          const newSearchParams = new URLSearchParams();
-
-          if (newViewMode === 'map') {
-            newSearchParams.set('view', 'map');
-          } else if (newViewMode === 'grid') {
-            newSearchParams.set('view', 'grid');
-          } else {
-            newSearchParams.delete('view');
-          }
-
-          if (
-            newFilters.search &&
-            newFilters.search.toString &&
-            newFilters.search.toString().trim()
-          ) {
-            newSearchParams.set('search', newFilters.search.toString());
-          }
-          if (
-            newFilters.dive_site_id &&
-            newFilters.dive_site_id.toString &&
-            newFilters.dive_site_id.toString().trim()
-          ) {
-            newSearchParams.set('dive_site_id', newFilters.dive_site_id.toString());
-          }
-          if (
-            newFilters.difficulty_code &&
-            newFilters.difficulty_code.toString &&
-            newFilters.difficulty_code.toString().trim()
-          ) {
-            newSearchParams.set('difficulty_code', newFilters.difficulty_code.toString());
-          }
-          if (newFilters.exclude_unspecified_difficulty) {
-            newSearchParams.set('exclude_unspecified_difficulty', 'true');
-          }
-          if (
-            newFilters.min_depth &&
-            newFilters.min_depth.toString &&
-            newFilters.min_depth.toString().trim()
-          ) {
-            newSearchParams.set('min_depth', newFilters.min_depth.toString());
-          }
-          if (
-            newFilters.min_rating &&
-            newFilters.min_rating.toString &&
-            newFilters.min_rating.toString().trim()
-          ) {
-            newSearchParams.set('min_rating', newFilters.min_rating.toString());
-          }
-          if (
-            newFilters.start_date &&
-            newFilters.start_date.toString &&
-            newFilters.start_date.toString().trim()
-          ) {
-            newSearchParams.set('start_date', newFilters.start_date.toString());
-          }
-          if (
-            newFilters.end_date &&
-            newFilters.end_date.toString &&
-            newFilters.end_date.toString().trim()
-          ) {
-            newSearchParams.set('end_date', newFilters.end_date.toString());
-          }
-          if (
-            newFilters.my_dives !== undefined &&
-            newFilters.my_dives !== null &&
-            newFilters.my_dives.toString
-          ) {
-            newSearchParams.set('my_dives', newFilters.my_dives.toString());
-          }
-
-          if (newFilters.tag_ids && Array.isArray(newFilters.tag_ids)) {
-            newFilters.tag_ids.forEach(tagId => {
-              if (tagId && tagId.toString) {
-                newSearchParams.append('tag_ids', tagId.toString());
-              }
-            });
-          }
-
-          const sortParams = getSortParams();
-          if (sortParams && sortParams.sort_by) {
-            newSearchParams.set('sort_by', sortParams.sort_by);
-          }
-          if (sortParams && sortParams.sort_order) {
-            newSearchParams.set('sort_order', sortParams.sort_order);
-          }
-
-          navigate(`?${newSearchParams.toString()}`, { replace: true });
-        }, 800);
-      };
-    })(),
-    [navigate, getSortParams]
-  );
-
-  // Immediate URL update for non-search filters
-  const immediateUpdateURL = useCallback(
+  const buildDivesURLSearchParams = useCallback(
     (newFilters, newViewMode) => {
-      if (!newFilters || !newViewMode) {
-        return;
-      }
+      if (!newFilters || !newViewMode) return new URLSearchParams();
 
-      const newSearchParams = new URLSearchParams();
+      const params = new URLSearchParams();
 
       if (newViewMode === 'map') {
-        newSearchParams.set('view', 'map');
+        params.set('view', 'map');
       } else if (newViewMode === 'grid') {
-        newSearchParams.set('view', 'grid');
-      } else {
-        newSearchParams.delete('view');
+        params.set('view', 'grid');
       }
 
-      if (newFilters.search && newFilters.search.toString && newFilters.search.toString().trim()) {
-        newSearchParams.set('search', newFilters.search.toString());
+      if (newFilters.search?.toString().trim()) {
+        params.set('search', newFilters.search.toString().trim());
       }
-      if (
-        newFilters.username &&
-        newFilters.username.toString &&
-        newFilters.username.toString().trim()
-      ) {
-        newSearchParams.set('username', newFilters.username.toString());
+      if (newFilters.username?.toString().trim()) {
+        params.set('username', newFilters.username.toString().trim());
       }
-      if (
-        newFilters.buddy_username &&
-        newFilters.buddy_username.toString &&
-        newFilters.buddy_username.toString().trim()
-      ) {
-        newSearchParams.set('buddy_username', newFilters.buddy_username.toString());
+      if (newFilters.buddy_username?.toString().trim()) {
+        params.set('buddy_username', newFilters.buddy_username.toString().trim());
       }
-      if (
-        newFilters.dive_site_id &&
-        newFilters.dive_site_id.toString &&
-        newFilters.dive_site_id.toString().trim()
-      ) {
-        newSearchParams.set('dive_site_id', newFilters.dive_site_id.toString());
+      if (newFilters.dive_site_id?.toString().trim()) {
+        params.set('dive_site_id', newFilters.dive_site_id.toString().trim());
       }
-      if (
-        newFilters.difficulty_code &&
-        newFilters.difficulty_code.toString &&
-        newFilters.difficulty_code.toString().trim()
-      ) {
-        newSearchParams.set('difficulty_code', newFilters.difficulty_code.toString());
+      if (newFilters.difficulty_code?.toString().trim()) {
+        params.set('difficulty_code', newFilters.difficulty_code.toString().trim());
       }
       if (newFilters.exclude_unspecified_difficulty) {
-        newSearchParams.set('exclude_unspecified_difficulty', 'true');
+        params.set('exclude_unspecified_difficulty', 'true');
       }
-      if (
-        newFilters.min_depth &&
-        newFilters.min_depth.toString &&
-        newFilters.min_depth.toString().trim()
-      ) {
-        newSearchParams.set('min_depth', newFilters.min_depth.toString());
+      if (newFilters.min_depth?.toString().trim()) {
+        params.set('min_depth', newFilters.min_depth.toString().trim());
       }
-      if (
-        newFilters.min_rating &&
-        newFilters.min_rating.toString &&
-        newFilters.min_rating.toString().trim()
-      ) {
-        newSearchParams.set('min_rating', newFilters.min_rating.toString());
+      if (newFilters.min_rating?.toString().trim()) {
+        params.set('min_rating', newFilters.min_rating.toString().trim());
       }
-      if (
-        newFilters.start_date &&
-        newFilters.start_date.toString &&
-        newFilters.start_date.toString().trim()
-      ) {
-        newSearchParams.set('start_date', newFilters.start_date.toString());
+      if (newFilters.start_date?.toString().trim()) {
+        params.set('start_date', newFilters.start_date.toString().trim());
       }
-      if (
-        newFilters.end_date &&
-        newFilters.end_date.toString &&
-        newFilters.end_date.toString().trim()
-      ) {
-        newSearchParams.set('end_date', newFilters.end_date.toString());
+      if (newFilters.end_date?.toString().trim()) {
+        params.set('end_date', newFilters.end_date.toString().trim());
       }
-      if (
-        newFilters.my_dives !== undefined &&
-        newFilters.my_dives !== null &&
-        newFilters.my_dives.toString
-      ) {
-        newSearchParams.set('my_dives', newFilters.my_dives.toString());
+      if (newFilters.my_dives === true || newFilters.my_dives === 'true') {
+        params.set('my_dives', 'true');
       }
 
-      if (newFilters.tag_ids && Array.isArray(newFilters.tag_ids)) {
+      if (Array.isArray(newFilters.tag_ids)) {
         newFilters.tag_ids.forEach(tagId => {
-          if (tagId && tagId.toString) {
-            newSearchParams.append('tag_ids', tagId.toString());
+          if (tagId?.toString().trim()) {
+            params.append('tag_ids', tagId.toString().trim());
           }
         });
       }
 
       const sortParams = getSortParams();
-      if (sortParams && sortParams.sort_by) {
-        newSearchParams.set('sort_by', sortParams.sort_by);
+      if (
+        sortParams?.sort_by &&
+        (sortParams.sort_by !== 'dive_date' || searchParams.has('sort_by'))
+      ) {
+        params.set('sort_by', sortParams.sort_by);
       }
-      if (sortParams && sortParams.sort_order) {
-        newSearchParams.set('sort_order', sortParams.sort_order);
+      if (
+        sortParams?.sort_order &&
+        (sortParams.sort_order !== 'desc' || searchParams.has('sort_order'))
+      ) {
+        params.set('sort_order', sortParams.sort_order);
       }
 
-      navigate(`?${newSearchParams.toString()}`, { replace: true });
+      return params;
     },
-    [navigate, getSortParams]
+    [getSortParams, searchParams]
   );
 
-  // Update URL when view mode changes
-  useEffect(() => {
-    if (filters && Object.keys(filters).length > 0) {
-      immediateUpdateURL(filters, viewMode);
-    }
-  }, [filters, viewMode, immediateUpdateURL]);
+  // Debounced URL update for search inputs
+  const debouncedUpdateURL = useCallback(
+    (() => {
+      let timeoutId;
+      return (newFilters, newViewMode) => {
+        if (!newFilters || !newViewMode) return;
+
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          const newSearchParams = buildDivesURLSearchParams(newFilters, newViewMode);
+          const currentQS = searchParams.toString();
+          const newQS = newSearchParams.toString();
+          if (currentQS !== newQS) {
+            navigate(newQS ? `?${newQS}` : location.pathname, { replace: true });
+          }
+        }, 800);
+      };
+    })(),
+    [buildDivesURLSearchParams, searchParams, location.pathname, navigate]
+  );
+
+  // Immediate URL update for non-search filters
+  const immediateUpdateURL = useCallback(
+    (newFilters, newViewMode) => {
+      if (!newFilters || !newViewMode) return;
+
+      const newSearchParams = buildDivesURLSearchParams(newFilters, newViewMode);
+      const currentQS = searchParams.toString();
+      const newQS = newSearchParams.toString();
+      if (currentQS !== newQS) {
+        navigate(newQS ? `?${newQS}` : location.pathname, { replace: true });
+      }
+    },
+    [buildDivesURLSearchParams, searchParams, location.pathname, navigate]
+  );
 
   // Debounced search terms for query key
   useEffect(() => {
@@ -387,11 +278,17 @@ const Dives = () => {
     return () => clearTimeout(timeoutId);
   }, [filters.search]);
 
-  // Immediate URL update for filters
+  // Immediate URL update for filters (skip initial mount to avoid client-side redirect)
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     immediateUpdateURL(filters, viewMode);
   }, [
     filters.search,
+    filters.username,
+    filters.buddy_username,
     filters.dive_site_id,
     filters.difficulty_code,
     filters.exclude_unspecified_difficulty,
@@ -401,7 +298,6 @@ const Dives = () => {
     filters.end_date,
     filters.my_dives,
     filters.tag_ids,
-    filters.buddy_username,
     immediateUpdateURL,
     viewMode,
   ]);
@@ -546,65 +442,7 @@ const Dives = () => {
 
   const handleSearch = e => {
     e.preventDefault();
-
-    // Update URL with current search filters
-    const newSearchParams = new URLSearchParams();
-
-    // Add view mode
-    if (viewMode === 'map') {
-      newSearchParams.set('view', 'map');
-    } else if (viewMode === 'grid') {
-      newSearchParams.set('view', 'grid');
-    } else {
-      newSearchParams.delete('view'); // Default to list view
-    }
-
-    // Add search filters with safety checks
-    if (filters.search && filters.search.toString) {
-      newSearchParams.set('search', filters.search.toString());
-    }
-
-    // Add other filters with safety checks
-    if (filters.dive_site_id && filters.dive_site_id.toString) {
-      newSearchParams.set('dive_site_id', filters.dive_site_id.toString());
-    }
-    if (filters.difficulty_code && filters.difficulty_code.toString) {
-      newSearchParams.set('difficulty_code', filters.difficulty_code.toString());
-    }
-    if (filters.exclude_unspecified_difficulty) {
-      newSearchParams.set('exclude_unspecified_difficulty', 'true');
-    }
-    if (filters.min_depth && filters.min_depth.toString) {
-      newSearchParams.set('min_depth', filters.min_depth.toString());
-    }
-    if (filters.min_rating && filters.min_rating.toString) {
-      newSearchParams.set('min_rating', filters.min_rating.toString());
-    }
-    if (filters.start_date && filters.start_date.toString) {
-      newSearchParams.set('start_date', filters.start_date.toString());
-    }
-    if (filters.end_date && filters.end_date.toString) {
-      newSearchParams.set('end_date', filters.end_date.toString());
-    }
-    if (filters.my_dives !== undefined && filters.my_dives !== null && filters.my_dives.toString) {
-      newSearchParams.set('my_dives', filters.my_dives.toString());
-    }
-
-    // Add sorting parameters
-    if (sortBy) newSearchParams.set('sort_by', sortBy);
-    if (sortOrder) newSearchParams.set('sort_order', sortOrder);
-
-    // Add tag IDs with safety check
-    if (filters.tag_ids && Array.isArray(filters.tag_ids)) {
-      filters.tag_ids.forEach(tagId => {
-        if (tagId && tagId.toString) {
-          newSearchParams.append('tag_ids', tagId.toString());
-        }
-      });
-    }
-
-    // Update URL without triggering a page reload
-    navigate(`?${newSearchParams.toString()}`, { replace: true });
+    immediateUpdateURL(filters, viewMode);
   };
 
   const handleSearchChange = e => {
@@ -692,19 +530,6 @@ const Dives = () => {
 
   const handleViewModeChange = newViewMode => {
     setViewMode(newViewMode);
-
-    // Update URL with new view mode
-    const urlParams = new URLSearchParams(window.location.search);
-    if (newViewMode === 'map') {
-      urlParams.set('view', 'map');
-    } else if (newViewMode === 'grid') {
-      urlParams.set('view', 'grid');
-    } else {
-      urlParams.delete('view'); // Default to list view
-    }
-
-    // Update URL without triggering a page reload
-    navigate(`?${urlParams.toString()}`, { replace: true });
   };
 
   // Delete dive mutation

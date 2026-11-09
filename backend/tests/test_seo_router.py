@@ -538,3 +538,69 @@ def test_seo_map_landing(client, sample_data):
     assert 'rel="canonical" href="https://localhost/map"' in response.text
     assert 'href="/dive-sites"' in response.text
     assert "/dive-sites/greece" in response.text
+
+
+def test_seo_dive_sites_query_country_redirects_to_geo_hub(client, sample_data):
+    response = client.get(
+        "/api/v1/seo/html/dive-sites?country=Greece", follow_redirects=False
+    )
+    assert response.status_code == 301
+    assert response.headers["location"].endswith("/dive-sites/greece")
+
+
+def test_seo_dive_sites_query_country_and_region_redirects(client, sample_data):
+    response = client.get(
+        "/api/v1/seo/html/dive-sites?country=Greece&region=Cyclades",
+        follow_redirects=False,
+    )
+    assert response.status_code == 301
+    assert response.headers["location"].endswith("/dive-sites/greece/cyclades")
+
+
+def test_seo_dives_faceted_filters_include_noindex(client, sample_data):
+    response = client.get("/api/v1/seo/html/dives?dive_site_id=123")
+    assert response.status_code == 200
+    assert 'name="robots" content="noindex, follow"' in response.text
+    assert 'rel="canonical" href="https://localhost/dives"' in response.text
+
+
+def test_seo_dive_sites_unknown_country_does_not_redirect_to_404(client, sample_data):
+    # Atlantis does not exist in approved dive sites
+    response = client.get(
+        "/api/v1/seo/html/dive-sites?country=Atlantis", follow_redirects=False
+    )
+    assert response.status_code == 200
+    assert 'rel="canonical" href="https://localhost/dive-sites"' in response.text
+
+
+def test_seo_dive_sites_unknown_region_falls_back_to_country_hub(client, sample_data):
+    # Greece exists, but NotARegion does not
+    response = client.get(
+        "/api/v1/seo/html/dive-sites?country=Greece&region=NotARegion",
+        follow_redirects=False,
+    )
+    assert response.status_code == 301
+    assert response.headers["location"].endswith("/dive-sites/greece")
+
+
+def test_seo_dive_sites_repeated_query_params_preserved(client, sample_data):
+    response = client.get(
+        "/api/v1/seo/html/dive-sites?country=Greece&tag_ids=1&tag_ids=2",
+        follow_redirects=False,
+    )
+    assert response.status_code == 301
+    loc = response.headers["location"]
+    assert (
+        loc.endswith("/dive-sites/greece?tag_ids=1&tag_ids=2")
+        or "tag_ids=1" in loc
+        and "tag_ids=2" in loc
+    )
+
+
+def test_seo_tracking_params_do_not_trigger_noindex(client, sample_data):
+    response = client.get(
+        "/api/v1/seo/html/dives?utm_source=newsletter&utm_medium=email"
+    )
+    assert response.status_code == 200
+    assert 'name="robots" content="noindex' not in response.text
+    assert 'rel="canonical" href="https://localhost/dives"' in response.text

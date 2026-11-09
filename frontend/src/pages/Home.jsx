@@ -43,7 +43,7 @@ import { getDives } from '../services/dives';
 import { getDiveSites, getDiveRoutes } from '../services/diveSites';
 import { getManagedDivingCenters, getDivingCenters } from '../services/divingCenters';
 import { getMonthlyLeaderboard, getCategoryLeaderboard } from '../services/leaderboard';
-import { slugify, getDiveSlug } from '../utils/slugify';
+import { slugify, getDiveSlug, getDiveSiteSlug } from '../utils/slugify';
 
 const ScubaTools = lazy(() => import('../components/calculators/ScubaTools'));
 
@@ -393,45 +393,51 @@ const Home = () => {
 
       return (
         <div className='grid grid-cols-1 sm:grid-cols-3 gap-6'>
-          {recentSites.map((site, index) => (
-            <div
-              key={site.id}
-              className={`bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-all items-center space-x-4 min-w-0 ${
-                index > 0 ? 'hidden sm:flex' : 'flex'
-              }`}
-            >
-              <Link
-                to={`/dive-sites/${site.id}/${slugify(site.name)}`}
-                className='shrink-0 w-12 h-12 rounded-full bg-blue-50 dark:bg-slate-700 flex items-center justify-center text-blue-600 dark:text-sky-400 hover:bg-blue-100 dark:hover:bg-slate-600 transition-colors'
+          {recentSites.map((site, index) => {
+            const siteSlug = getDiveSiteSlug(site) || slugify(site.name);
+            const sitePath = siteSlug
+              ? `/dive-sites/${site.id}/${siteSlug}`
+              : `/dive-sites/${site.id}`;
+            return (
+              <div
+                key={site.id}
+                className={`bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-all items-center space-x-4 min-w-0 ${
+                  index > 0 ? 'hidden sm:flex' : 'flex'
+                }`}
               >
-                <MapPin className='w-6 h-6' />
-              </Link>
-              <div className='min-w-0 flex-1 text-left'>
                 <Link
-                  to={`/dive-sites/${site.id}/${slugify(site.name)}`}
-                  className='font-bold text-gray-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-sky-400 transition-colors block truncate font-sans text-base'
-                  title={site.name}
+                  to={sitePath}
+                  className='shrink-0 w-12 h-12 rounded-full bg-blue-50 dark:bg-slate-700 flex items-center justify-center text-blue-600 dark:text-sky-400 hover:bg-blue-100 dark:hover:bg-slate-600 transition-colors'
                 >
-                  {site.name}
+                  <MapPin className='w-6 h-6' />
                 </Link>
-                <p className='text-xs text-gray-500 dark:text-slate-400 truncate'>
-                  {site.region && `${site.region}, `}
-                  {site.country}
-                  {site.created_by_username && (
-                    <>
-                      {' • by '}
-                      <Link
-                        to={`/users/${site.created_by_username}`}
-                        className='font-semibold text-blue-600 dark:text-sky-400 hover:underline'
-                      >
-                        @{site.created_by_username}
-                      </Link>
-                    </>
-                  )}
-                </p>
+                <div className='min-w-0 flex-1 text-left'>
+                  <Link
+                    to={sitePath}
+                    className='font-bold text-gray-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-sky-400 transition-colors block truncate font-sans text-base'
+                    title={site.name}
+                  >
+                    {site.name}
+                  </Link>
+                  <p className='text-xs text-gray-500 dark:text-slate-400 truncate'>
+                    {site.region && `${site.region}, `}
+                    {site.country}
+                    {site.created_by_username && (
+                      <>
+                        {' • by '}
+                        <Link
+                          to={`/users/${site.created_by_username}`}
+                          className='font-semibold text-blue-600 dark:text-sky-400 hover:underline'
+                        >
+                          @{site.created_by_username}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       );
     }
@@ -1309,6 +1315,21 @@ const Home = () => {
                   }
                 };
 
+                const siteSlug =
+                  activity.site_slug || (activity.site_name ? slugify(activity.site_name) : '');
+                const siteLink = siteSlug
+                  ? `/dive-sites/${activity.site_id}/${siteSlug}`
+                  : `/dive-sites/${activity.site_id}`;
+                const centerSlug =
+                  activity.center_slug ||
+                  (activity.center_name ? slugify(activity.center_name) : '');
+                const centerLink = centerSlug
+                  ? `/diving-centers/${activity.center_id}/${centerSlug}`
+                  : `/diving-centers/${activity.center_id}`;
+                const diveSlug =
+                  activity.dive_slug || (activity.dive_name ? slugify(activity.dive_name) : 'dive');
+                const diveLink = `/dives/${activity.dive_id}/${diveSlug}`;
+
                 return (
                   <div
                     key={index}
@@ -1329,7 +1350,7 @@ const Home = () => {
                             </Link>{' '}
                             is now the verified owner of{' '}
                             <Link
-                              to={`/diving-centers/${activity.center_id}/${slugify(activity.center_name)}`}
+                              to={centerLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.center_name}
@@ -1345,7 +1366,7 @@ const Home = () => {
                             </Link>{' '}
                             listed a new diving center:{' '}
                             <Link
-                              to={`/diving-centers/${activity.center_id}/${slugify(activity.center_name)}`}
+                              to={centerLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.center_name}
@@ -1366,7 +1387,7 @@ const Home = () => {
                             )}{' '}
                             was created by{' '}
                             <Link
-                              to={`/diving-centers/${activity.center_id}/${slugify(activity.center_name)}`}
+                              to={centerLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.center_name}
@@ -1393,7 +1414,7 @@ const Home = () => {
                             )}{' '}
                             at{' '}
                             <Link
-                              to={`/dive-sites/${activity.site_id}`}
+                              to={siteLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.site_name}
@@ -1410,7 +1431,7 @@ const Home = () => {
                             logged a new dive{' '}
                             {activity.dive_id ? (
                               <Link
-                                to={`/dives/${activity.dive_id}/${slugify(activity.dive_name || 'dive')}`}
+                                to={diveLink}
                                 className='text-[#0072B2] dark:text-sky-400 font-bold hover:underline'
                               >
                                 {activity.dive_name || 'Unnamed dive'}
@@ -1420,7 +1441,7 @@ const Home = () => {
                             )}{' '}
                             at{' '}
                             <Link
-                              to={`/dive-sites/${activity.site_id}/${slugify(activity.site_name || 'dive-site')}`}
+                              to={siteLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.site_name}
@@ -1436,7 +1457,7 @@ const Home = () => {
                             </Link>{' '}
                             rated{' '}
                             <Link
-                              to={`/dive-sites/${activity.site_id}/${slugify(activity.site_name || 'dive-site')}`}
+                              to={siteLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.site_name}
@@ -1464,7 +1485,7 @@ const Home = () => {
                             </Link>{' '}
                             discovered a new dive site:{' '}
                             <Link
-                              to={`/dive-sites/${activity.site_id}`}
+                              to={siteLink}
                               className='text-blue-600 dark:text-sky-400 font-bold hover:underline'
                             >
                               {activity.site_name}

@@ -27,7 +27,7 @@ from app.schemas import (
     LeaderboardUserEntry,
     LeaderboardUserResponse,
 )
-from app.utils import populate_avatar_full_url
+from app.utils import get_diving_center_slug, populate_avatar_full_url
 
 router = APIRouter()
 
@@ -625,7 +625,15 @@ async def get_center_leaderboard(
     )
 
     results = (
-        db.query(DivingCenter.id, DivingCenter.name, DivingCenter.logo_url, subq.c.cnt)
+        db.query(
+            DivingCenter.id,
+            DivingCenter.name,
+            DivingCenter.country,
+            DivingCenter.city,
+            DivingCenter.region,
+            DivingCenter.logo_url,
+            subq.c.cnt,
+        )
         .join(subq, DivingCenter.id == subq.c.diving_center_id)
         .order_by(desc("cnt"))
         .limit(limit)
@@ -638,6 +646,9 @@ async def get_center_leaderboard(
             LeaderboardCenterEntry(
                 center_id=r.id,
                 name=r.name,
+                country=r.country,
+                city=r.city,
+                slug=get_diving_center_slug(r),
                 logo_url=r.logo_url,
                 count=r.cnt,
                 rank=i + 1,

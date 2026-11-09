@@ -88,7 +88,12 @@ from app.schemas import (
 from app.services.image_processing import image_processing
 from app.services.nitrox_service import is_instructor_certification
 from app.services.r2_storage_service import r2_storage
-from app.utils import get_client_ip, populate_avatar_full_url, utcnow
+from app.utils import (
+    get_client_ip,
+    get_dive_site_slug,
+    populate_avatar_full_url,
+    utcnow,
+)
 
 router = APIRouter()
 
@@ -969,17 +974,30 @@ async def get_user_public_profile(
 
     # 3. Favorite Dive Sites (Top 3)
     favorite_sites_query = (
-        db.query(DiveSite.id, DiveSite.name, func.count(Dive.id).label("visit_count"))
+        db.query(
+            DiveSite.id,
+            DiveSite.name,
+            DiveSite.country,
+            DiveSite.region,
+            func.count(Dive.id).label("visit_count"),
+        )
         .join(Dive, Dive.dive_site_id == DiveSite.id)
         .filter(Dive.user_id == user.id, Dive.is_private == False)
-        .group_by(DiveSite.id, DiveSite.name)
+        .group_by(DiveSite.id, DiveSite.name, DiveSite.country, DiveSite.region)
         .order_by(desc(func.count(Dive.id)))
         .limit(3)
         .all()
     )
 
     favorite_sites = [
-        {"id": site.id, "name": site.name, "visit_count": site.visit_count}
+        {
+            "id": site.id,
+            "name": site.name,
+            "visit_count": site.visit_count,
+            "country": site.country,
+            "region": site.region,
+            "slug": get_dive_site_slug(site),
+        }
         for site in favorite_sites_query
     ]
 

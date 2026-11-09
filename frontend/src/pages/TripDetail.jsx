@@ -49,7 +49,7 @@ import { formatDate } from '../utils/dateHelpers';
 import haptics from '../utils/haptics';
 import { decodeHtmlEntities } from '../utils/htmlDecode';
 import { openNativeShare } from '../utils/shareUtils';
-import { slugify } from '../utils/slugify';
+import { slugify, getDiveSiteSlug, getDiveSlug } from '../utils/slugify';
 import { renderTextWithLinks } from '../utils/textHelpers';
 import { generateTripName } from '../utils/tripNameGenerator';
 
@@ -109,6 +109,18 @@ const DiveSiteInfo = ({ dive, index }) => {
     }
   };
 
+  const siteSlug =
+    getDiveSiteSlug(diveSite) || slugify(dive.dive_site_name || diveSite?.name || '');
+  const siteLink = siteSlug
+    ? `/dive-sites/${dive.dive_site_id}/${siteSlug}`
+    : `/dive-sites/${dive.dive_site_id}`;
+  const userDiveSlug = getDiveSlug({
+    id: dive.user_dive_id,
+    name: dive.user_dive_name,
+    dive_site: diveSite,
+  });
+  const userDiveLink = `/dives/${dive.user_dive_id}/${userDiveSlug || 'dive'}`;
+
   return (
     <div className='bg-gray-50 dark:bg-slate-700/50 rounded-lg p-4 border border-transparent dark:border-slate-600'>
       <div className='flex items-center justify-between mb-3'>
@@ -116,7 +128,7 @@ const DiveSiteInfo = ({ dive, index }) => {
           Dive {index + 1}:{' '}
           {dive.dive_site_id ? (
             <Link
-              to={`/dive-sites/${dive.dive_site_id}`}
+              to={siteLink}
               state={{ from: window.location.pathname + window.location.search }}
               className='text-blue-600 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 hover:underline transition-colors'
             >
@@ -165,10 +177,7 @@ const DiveSiteInfo = ({ dive, index }) => {
             <CheckCircle className='w-4 h-4 flex-shrink-0' />
             <span className='min-w-0 flex-1'>
               Matched with your dive:{' '}
-              <Link
-                to={`/dives/${dive.user_dive_id}/${slugify(dive.user_dive_name || 'dive')}`}
-                className='font-bold hover:underline transition-colors'
-              >
+              <Link to={userDiveLink} className='font-bold hover:underline transition-colors'>
                 {dive.user_dive_name || 'My Dive'}
               </Link>
             </span>

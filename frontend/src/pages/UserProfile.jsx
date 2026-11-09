@@ -67,7 +67,7 @@ import { getSocialMediaIcon } from '../components/SocialMediaIcons';
 import DepthIcon from '../components/ui/DepthIcon';
 import { useAuth } from '../contexts/AuthContext';
 import { formatDate } from '../utils/dateHelpers';
-import { slugify } from '../utils/slugify';
+import { slugify, getDiveSiteSlug } from '../utils/slugify';
 import { formatGases } from '../utils/textHelpers';
 
 const ActivityHeatmap = ({ data }) => {
@@ -983,23 +983,29 @@ const UserProfile = () => {
 
                     {profile.diving_stats.favorite_sites?.length > 0 ? (
                       <div className='flex flex-wrap gap-2'>
-                        {profile.diving_stats.favorite_sites.map((site, index) => (
-                          <Link
-                            key={site.id}
-                            to={`/dive-sites/${site.id}`}
-                            className='inline-flex items-center gap-2 py-1.5 px-3 rounded-lg bg-gray-50/80 dark:bg-slate-700/50 hover:bg-blue-50 dark:hover:bg-slate-700 border border-gray-100 dark:border-slate-600/40 text-xs font-semibold text-gray-800 dark:text-slate-200 transition-all hover:scale-[1.01] group'
-                          >
-                            <span className='w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-sky-300 text-[10px] font-bold flex items-center justify-center shrink-0'>
-                              {index + 1}
-                            </span>
-                            <span className='group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors'>
-                              {site.name}
-                            </span>
-                            <span className='px-1.5 py-0.5 rounded text-[10px] bg-blue-100/70 dark:bg-blue-950/50 text-blue-700 dark:text-sky-300 font-bold'>
-                              {site.visit_count}x
-                            </span>
-                          </Link>
-                        ))}
+                        {profile.diving_stats.favorite_sites.map((site, index) => {
+                          const siteSlug = site.slug || getDiveSiteSlug(site) || slugify(site.name);
+                          const sitePath = siteSlug
+                            ? `/dive-sites/${site.id}/${siteSlug}`
+                            : `/dive-sites/${site.id}`;
+                          return (
+                            <Link
+                              key={site.id}
+                              to={sitePath}
+                              className='inline-flex items-center gap-2 py-1.5 px-3 rounded-lg bg-gray-50/80 dark:bg-slate-700/50 hover:bg-blue-50 dark:hover:bg-slate-700 border border-gray-100 dark:border-slate-600/40 text-xs font-semibold text-gray-800 dark:text-slate-200 transition-all hover:scale-[1.01] group'
+                            >
+                              <span className='w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-sky-300 text-[10px] font-bold flex items-center justify-center shrink-0'>
+                                {index + 1}
+                              </span>
+                              <span className='group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors'>
+                                {site.name}
+                              </span>
+                              <span className='px-1.5 py-0.5 rounded text-[10px] bg-blue-100/70 dark:bg-blue-950/50 text-blue-700 dark:text-sky-300 font-bold'>
+                                {site.visit_count}x
+                              </span>
+                            </Link>
+                          );
+                        })}
                       </div>
                     ) : (
                       <p className='text-xs text-gray-400 dark:text-slate-500 italic'>

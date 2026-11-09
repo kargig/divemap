@@ -920,7 +920,11 @@ const RouteDetail = () => {
                   <p className='text-sm text-gray-600 dark:text-slate-400 flex items-center gap-1'>
                     <span className='leading-tight mt-1'>Route for</span>
                     <Link
-                      to={`/dive-sites/${diveSiteId}`}
+                      to={
+                        diveSite && getDiveSiteSlug(diveSite)
+                          ? `/dive-sites/${diveSite.id}/${getDiveSiteSlug(diveSite)}`
+                          : `/dive-sites/${diveSiteId}`
+                      }
                       className='text-blue-600 dark:text-blue-400 hover:underline font-medium flex items-center'
                     >
                       <span className='leading-tight mt-1'>

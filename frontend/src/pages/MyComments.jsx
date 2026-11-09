@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { getMyComments } from '../api';
 import SEO from '../components/SEO';
 import InfiniteScrollTrigger from '../components/ui/InfiniteScrollTrigger';
+import { getDiveSiteSlug } from '../utils/slugify';
 
 const { Title, Paragraph } = Typography;
 
@@ -119,38 +120,44 @@ const MyComments = () => {
           </Card>
         ) : (
           <div className='space-y-4 flex flex-col'>
-            {comments.map(comment => (
-              <div
-                key={comment.id}
-                className='bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:bg-blue-100/50 dark:hover:bg-blue-900/40 transition-all duration-200 group'
-              >
-                <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3'>
-                  <Link
-                    to={`/dive-sites/${comment.dive_site?.id}`}
-                    className='text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100 hover:text-divemap-blue dark:hover:text-blue-400 transition-colors'
-                  >
-                    {comment.dive_site?.name || 'Unknown Dive Site'}
-                  </Link>
-                  <div className='flex flex-wrap items-center gap-4 text-xs text-gray-400 dark:text-gray-500'>
-                    {(comment.dive_site?.region || comment.dive_site?.country) && (
+            {comments.map(comment => {
+              const siteSlug = getDiveSiteSlug(comment.dive_site);
+              const siteLink = siteSlug
+                ? `/dive-sites/${comment.dive_site?.id}/${siteSlug}`
+                : `/dive-sites/${comment.dive_site?.id}`;
+              return (
+                <div
+                  key={comment.id}
+                  className='bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm hover:bg-blue-100/50 dark:hover:bg-blue-900/40 transition-all duration-200 group'
+                >
+                  <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3'>
+                    <Link
+                      to={siteLink}
+                      className='text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100 hover:text-divemap-blue dark:hover:text-blue-400 transition-colors'
+                    >
+                      {comment.dive_site?.name || 'Unknown Dive Site'}
+                    </Link>
+                    <div className='flex flex-wrap items-center gap-4 text-xs text-gray-400 dark:text-gray-500'>
+                      {(comment.dive_site?.region || comment.dive_site?.country) && (
+                        <span className='flex items-center gap-1'>
+                          <MapPin className='h-3.5 w-3.5' />
+                          {comment.dive_site.region}
+                          {comment.dive_site.region && comment.dive_site.country && ', '}
+                          {comment.dive_site.country}
+                        </span>
+                      )}
                       <span className='flex items-center gap-1'>
-                        <MapPin className='h-3.5 w-3.5' />
-                        {comment.dive_site.region}
-                        {comment.dive_site.region && comment.dive_site.country && ', '}
-                        {comment.dive_site.country}
+                        <Calendar className='h-3.5 w-3.5' />
+                        {formatDateSafely(comment.created_at)}
                       </span>
-                    )}
-                    <span className='flex items-center gap-1'>
-                      <Calendar className='h-3.5 w-3.5' />
-                      {formatDateSafely(comment.created_at)}
-                    </span>
+                    </div>
                   </div>
+                  <p className='text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap break-words !mb-0'>
+                    {comment.comment_text}
+                  </p>
                 </div>
-                <p className='text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap break-words !mb-0'>
-                  {comment.comment_text}
-                </p>
-              </div>
-            ))}
+              );
+            })}
 
             <InfiniteScrollTrigger
               onIntersect={fetchNextPage}

@@ -7,6 +7,8 @@ export const slugify = text => {
   if (!text) return '';
   return text
     .toString()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
     .replace(/[\s\W-]+/g, '-') // Replace spaces, non-word chars and dashes with a single dash

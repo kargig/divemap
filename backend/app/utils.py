@@ -24,6 +24,77 @@ def slugify(text: str) -> str:
     return text
 
 
+def generate_clean_slug(parts: list) -> str:
+    """Generates a clean, deduplicated slug, removing administrative boilerplate."""
+    raw = " ".join([str(p) for p in parts if p])
+    slug = slugify(raw)
+
+    boilerplates = [
+        "regional-unit-of-",
+        "municipality-of-",
+        "region-of-",
+        "prefecture-of-",
+        "province-of-",
+        "department-of-",
+        "-and-the-lesser-cyclades",
+        "municipal-unit",
+    ]
+    for b in boilerplates:
+        slug = slug.replace(b, "")
+
+    words = slug.split("-")
+    seen = set()
+    deduped = []
+    for w in words:
+        if w and w not in seen:
+            seen.add(w)
+            deduped.append(w)
+
+    return "-".join(deduped)
+
+
+def get_dive_site_slug(site) -> str:
+    """Generates an SEO-friendly slug for a dive site including geographical hierarchy."""
+    if not site:
+        return ""
+    country = getattr(site, "country", None)
+    region = getattr(site, "region", None)
+    name = getattr(site, "name", None)
+    parts = [country, region, name]
+    return generate_clean_slug(parts)
+
+
+def get_diving_center_slug(center) -> str:
+    """Generates an SEO-friendly slug for a diving center including geographical hierarchy."""
+    if not center:
+        return ""
+    city = getattr(center, "city", None)
+    region = getattr(center, "region", None)
+    local_area = city if city else region
+    country = getattr(center, "country", None)
+    name = getattr(center, "name", None)
+    parts = [country, local_area, name]
+    return generate_clean_slug(parts)
+
+
+def get_dive_slug(dive) -> str:
+    """Generates an SEO-friendly slug for a dive matching backend/frontend canonical format."""
+    if not dive:
+        return ""
+    dive_site = getattr(dive, "dive_site", None)
+    site_name = getattr(dive_site, "name", "") if dive_site else ""
+    user = getattr(dive, "user", None)
+    username = getattr(user, "username", "") if user else ""
+
+    name_candidate = (
+        getattr(dive, "name", None)
+        or site_name
+        or (f"dive-by-{username}" if username else "")
+        or f"dive-{getattr(dive, 'id', '')}"
+    )
+    return slugify(name_candidate)
+
+
 def is_diving_center_reviews_enabled(db: Session) -> bool:
     """
     Check if diving center reviews (comments and ratings) are enabled.
