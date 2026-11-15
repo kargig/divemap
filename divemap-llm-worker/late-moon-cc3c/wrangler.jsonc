@@ -18,7 +18,7 @@
 			"zone_name": "divemap.gr"
 		},
 		{
-			"pattern": "divemap.gr/sitemap.xml",
+			"pattern": "divemap.gr/sitemap*",
 			"zone_name": "divemap.gr"
 		},
 		{
@@ -46,7 +46,7 @@
 			"zone_name": "divemap.blue"
 		},
 		{
-			"pattern": "divemap.blue/sitemap.xml",
+			"pattern": "divemap.blue/sitemap*",
 			"zone_name": "divemap.blue"
 		},
 		{

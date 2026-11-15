@@ -9,8 +9,10 @@ export default {
 		const url = new URL(request.url);
 		const filename = url.pathname.slice(1); // e.g. "llms.txt"
 
+		const isSitemap = filename.startsWith('sitemap') && filename.endsWith('.xml');
+
 		// 1. Only handle specific files, otherwise pass through to main site
-		if (filename !== 'llms.txt' && filename !== 'sitemap.xml' && filename !== 'robots.txt' && !filename.endsWith('.md')) {
+		if (filename !== 'llms.txt' && !isSitemap && filename !== 'robots.txt' && !filename.endsWith('.md')) {
 			return fetch(request);
 		}
 
@@ -30,6 +32,14 @@ export default {
 			object.writeHttpMetadata(headers);
 			headers.set('etag', object.httpEtag);
 
+			if (isSitemap) {
+				headers.set('Content-Type', 'application/xml; charset=utf-8');
+			} else if (filename.endsWith('.md')) {
+				headers.set('Content-Type', 'text/markdown; charset=utf-8');
+			} else if (filename === 'llms.txt' || filename === 'robots.txt') {
+				headers.set('Content-Type', 'text/plain; charset=utf-8');
+			}
+
 			// 4. Apply your requested 24h caching with stale-while-revalidate
 			headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=86400, stale-if-error=86400');
 
@@ -37,7 +47,7 @@ export default {
 			headers.set('Link', '</openapi.json>; rel="api-catalog", </docs>; rel="service-doc", </llms.txt>; rel="service-desc"');
 
 			// 6. Dynamic Hostname Replacement for text-based files
-			const isTextFile = filename === 'sitemap.xml' || filename === 'llms.txt' || filename === 'robots.txt' || filename.endsWith('.md');
+			const isTextFile = isSitemap || filename === 'llms.txt' || filename === 'robots.txt' || filename.endsWith('.md');
 			if (isTextFile) {
 				const origin = url.origin; // e.g. "https://divemap.blue"
 

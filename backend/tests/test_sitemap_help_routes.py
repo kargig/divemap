@@ -14,7 +14,11 @@ def test_sitemap_includes_all_help_subpaths():
     db = next(get_db())
     try:
         files = generate_content(db, r2_client=None)
-        sitemap_xml = files.get("sitemap.xml", "")
+        assert "sitemap.xml" in files
+        assert "sitemap-core.xml" in files
+        assert "/sitemap-core.xml" in files["sitemap.xml"]
+
+        sitemap_core_xml = files["sitemap-core.xml"]
         expected_help_paths = [
             "/help",
             "/help/getting-started",
@@ -27,8 +31,8 @@ def test_sitemap_includes_all_help_subpaths():
             "/help/business-portal",
         ]
         for path in expected_help_paths:
-            assert path in sitemap_xml, (
-                f"Expected {path} to be present in generated sitemap"
+            assert path in sitemap_core_xml, (
+                f"Expected {path} to be present in generated core sitemap"
             )
     finally:
         db.close()
@@ -38,9 +42,11 @@ def test_sitemap_excludes_user_analytics():
     db = next(get_db())
     try:
         files = generate_content(db, r2_client=None)
-        sitemap_xml = files.get("sitemap.xml", "")
-        assert "/analytics" not in sitemap_xml, (
-            "User analytics pages should not be present in sitemap.xml"
-        )
+        # Check all sitemap files generated
+        for fname, content in files.items():
+            if fname.startswith("sitemap") and fname.endswith(".xml"):
+                assert "/analytics" not in content, (
+                    f"User analytics pages should not be present in {fname}"
+                )
     finally:
         db.close()

@@ -96,12 +96,15 @@ def test_sitemap_includes_organizations_and_certifications(db_session):
 
     generated = generate_content(db_session)
     assert "sitemap.xml" in generated
-    sitemap = generated["sitemap.xml"]
+    assert "sitemap-organizations.xml" in generated
+    sitemap_index = generated["sitemap.xml"]
+    assert "/sitemap-organizations.xml" in sitemap_index
 
-    assert "/resources/diving-organizations/sta_map" in sitemap
+    org_sitemap = generated["sitemap-organizations.xml"]
+    assert "/resources/diving-organizations/sta_map" in org_sitemap
     assert (
         "/resources/diving-organizations/sta_map/certifications/sitemap-test-diver"
-        in sitemap
+        in org_sitemap
     )
-    assert "/resources/certifications/compare" in sitemap
-    assert "/resources/certifications/compare?certs=" not in sitemap
+    assert "/resources/certifications/compare" in org_sitemap
+    assert "/resources/certifications/compare?certs=" not in org_sitemap

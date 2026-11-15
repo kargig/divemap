@@ -49,6 +49,12 @@ REQUIRED_FILES = [
     "dives.md",
     "llms.txt",
     "sitemap.xml",
+    "sitemap-core.xml",
+    "sitemap-dive-sites.xml",
+    "sitemap-diving-centers.xml",
+    "sitemap-routes.xml",
+    "sitemap-organizations.xml",
+    "sitemap-dives.xml",
     "robots.txt",
 ]
 CANONICAL_BASE_URL = os.getenv("CANONICAL_BASE_URL", "https://divemap.blue")
@@ -446,16 +452,42 @@ def generate_content(db: Session, r2_client=None):
         "- [Weight Calculator](/resources/tools/weight): Estimate required lead based on exposure protection.\n",
     ]
 
-    # 6. sitemap.xml
+    # 6. Tiered Sitemaps (Sitemap Index & Child Sitemaps)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-    sitemap_entries = []
 
     def _url_entry(loc: str, lastmod: str, changefreq: str, priority: str) -> str:
         return (
             f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n"
             f"    <changefreq>{changefreq}</changefreq>\n    <priority>{priority}</priority>\n  </url>"
         )
+
+    def _urlset_xml(entries: list[str]) -> str:
+        return "\n".join([
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            *entries,
+            "</urlset>",
+        ])
+
+    def _sitemap_index_xml(sitemaps: list[tuple[str, str]]) -> str:
+        entries = []
+        for loc, lastmod in sitemaps:
+            entries.append(
+                f"  <sitemap>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n  </sitemap>"
+            )
+        return "\n".join([
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            *entries,
+            "</sitemapindex>",
+        ])
+
+    core_entries: list[str] = []
+    site_entries: list[str] = []
+    center_entries: list[str] = []
+    route_entries: list[str] = []
+    org_entries: list[str] = []
+    dive_entries: list[str] = []
 
     # High-value static hubs (no login/register — thin auth pages)
     high_priority_paths = [
@@ -470,7 +502,7 @@ def generate_content(db: Session, r2_client=None):
         "/privacy",
     ]
     for path in high_priority_paths:
-        sitemap_entries.append(_url_entry(f"{BASE_URL}{path}", now, "daily", "0.9"))
+        core_entries.append(_url_entry(f"{BASE_URL}{path}", now, "daily", "0.9"))
 
     mid_priority_paths = [
         "/map",
@@ -490,7 +522,7 @@ def generate_content(db: Session, r2_client=None):
         "/api-docs",
     ]
     for path in mid_priority_paths:
-        sitemap_entries.append(_url_entry(f"{BASE_URL}{path}", now, "weekly", "0.7"))
+        core_entries.append(_url_entry(f"{BASE_URL}{path}", now, "weekly", "0.7"))
 
     # Help Center guides (dedicated subpaths for crawling and indexation)
     help_subpaths = [
@@ -504,20 +536,20 @@ def generate_content(db: Session, r2_client=None):
         "/help/business-portal",
     ]
     for path in help_subpaths:
-        sitemap_entries.append(_url_entry(f"{BASE_URL}{path}", now, "weekly", "0.8"))
+        core_entries.append(_url_entry(f"{BASE_URL}{path}", now, "weekly", "0.8"))
 
     # Path-based geo hubs (never query-string country/region URLs)
     regions_by_country = distinct_approved_regions_by_country(db)
     for country in distinct_approved_countries(db):
         path = geo_hub_path(country)
         if path:
-            sitemap_entries.append(
+            core_entries.append(
                 _url_entry(f"{BASE_URL}{path}", now, "weekly", "0.85")
             )
         for region in regions_by_country.get(country, []):
             rpath = geo_hub_path(country, region)
             if rpath:
-                sitemap_entries.append(
+                core_entries.append(
                     _url_entry(f"{BASE_URL}{rpath}", now, "weekly", "0.85")
                 )
 
@@ -539,7 +571,24 @@ def generate_content(db: Session, r2_client=None):
     )
     for user in users:
         url = f"{BASE_URL}/users/{user.username}"
-        sitemap_entries.append(_url_entry(url, now, "weekly", "0.5"))
+        core_entries.append(_url_entry(url, now, "weekly", "0.5"))
+
+    # High-quality public curated lists only (non-empty; see seo_geo)
+    curated_lists = query_substantial_public_lists(db)
+    for lst in curated_lists:
+        if not lst.items or len(lst.items) == 0:
+            continue
+        lastmod = (
+            lst.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+            if hasattr(lst, "updated_at") and lst.updated_at
+            else now
+        )
+        username = lst.user.username if lst.user else "unknown"
+        url_slug = f"/{lst.slug}" if lst.slug else ""
+        url = f"{BASE_URL}/users/{username}/lists/{lst.id}{url_slug}"
+        core_entries.append(
+            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>"
+        )
 
     # Dive Sites
     for site in sites:
@@ -554,7 +603,7 @@ def generate_content(db: Session, r2_client=None):
             if slug
             else f"{BASE_URL}/dive-sites/{site.id}"
         )
-        sitemap_entries.append(_url_entry(url, lastmod, "weekly", "0.9"))
+        site_entries.append(_url_entry(url, lastmod, "weekly", "0.9"))
 
     # Diving Centers
     for center in centers:
@@ -569,7 +618,69 @@ def generate_content(db: Session, r2_client=None):
             if slug
             else f"{BASE_URL}/diving-centers/{center.id}"
         )
-        sitemap_entries.append(_url_entry(url, lastmod, "weekly", "0.9"))
+        center_entries.append(_url_entry(url, lastmod, "weekly", "0.9"))
+
+    # Dive Routes
+    for route in routes:
+        lastmod = (
+            route.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+            if hasattr(route, "updated_at") and route.updated_at
+            else now
+        )
+        slug = slugify(route.name)
+        url = (
+            f"{BASE_URL}/dive-routes/{route.id}/{slug}"
+            if slug
+            else f"{BASE_URL}/dive-routes/{route.id}"
+        )
+        route_entries.append(
+            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>"
+        )
+
+    # Dive Trips
+    trips = db.query(ParsedDiveTrip).all()
+    for trip in trips:
+        lastmod = (
+            trip.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+            if hasattr(trip, "updated_at") and trip.updated_at
+            else now
+        )
+        trip_name = generate_trip_name(trip)
+        slug = slugify(trip_name)
+        url = (
+            f"{BASE_URL}/dive-trips/{trip.id}/{slug}"
+            if slug
+            else f"{BASE_URL}/dive-trips/{trip.id}"
+        )
+        route_entries.append(
+            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>"
+        )
+
+    # Diving Organizations & Certifications
+    orgs = db.query(DivingOrganization).all()
+    for org in orgs:
+        lastmod = (
+            org.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+            if hasattr(org, "updated_at") and org.updated_at
+            else now
+        )
+        org_slug = org.acronym.lower() if org.acronym else slugify(org.name)
+        url = f"{BASE_URL}/resources/diving-organizations/{org_slug}"
+        org_entries.append(
+            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+        )
+
+        for cert in org.certification_levels:
+            if (cert.status or "active") == "active" and cert.slug:
+                cert_url = f"{BASE_URL}/resources/diving-organizations/{org_slug}/certifications/{cert.slug}"
+                org_entries.append(
+                    f"  <url>\n    <loc>{cert_url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
+                )
+
+    # Certification comparison main landing page (without parameterized comparison combinations)
+    org_entries.append(
+        f"  <url>\n    <loc>{BASE_URL}/resources/certifications/compare</loc>\n    <lastmod>{now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
+    )
 
     # Substantial public dive logs only (crawl-budget; not the full dives.md set)
     for dive in sitemap_dives:
@@ -590,93 +701,20 @@ def generate_content(db: Session, r2_client=None):
             if slug
             else f"{BASE_URL}/dives/{dive.id}"
         )
-        sitemap_entries.append(_url_entry(url, lastmod, "monthly", "0.3"))
+        dive_entries.append(_url_entry(url, lastmod, "monthly", "0.3"))
 
-    # Dive Routes
-    for route in routes:
-        lastmod = (
-            route.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-            if hasattr(route, "updated_at") and route.updated_at
-            else now
-        )
-        slug = slugify(route.name)
-        url = (
-            f"{BASE_URL}/dive-routes/{route.id}/{slug}"
-            if slug
-            else f"{BASE_URL}/dive-routes/{route.id}"
-        )
-        sitemap_entries.append(
-            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>"
-        )
-
-    # Dive Trips
-    trips = db.query(ParsedDiveTrip).all()
-    for trip in trips:
-        lastmod = (
-            trip.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-            if hasattr(trip, "updated_at") and trip.updated_at
-            else now
-        )
-        trip_name = generate_trip_name(trip)
-        slug = slugify(trip_name)
-        url = (
-            f"{BASE_URL}/dive-trips/{trip.id}/{slug}"
-            if slug
-            else f"{BASE_URL}/dive-trips/{trip.id}"
-        )
-        sitemap_entries.append(
-            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>"
-        )
-
-    # Diving Organizations & Certifications
-    orgs = db.query(DivingOrganization).all()
-    for org in orgs:
-        lastmod = (
-            org.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-            if hasattr(org, "updated_at") and org.updated_at
-            else now
-        )
-        org_slug = org.acronym.lower() if org.acronym else slugify(org.name)
-        url = f"{BASE_URL}/resources/diving-organizations/{org_slug}"
-        sitemap_entries.append(
-            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-        )
-
-        for cert in org.certification_levels:
-            if (cert.status or "active") == "active" and cert.slug:
-                cert_url = f"{BASE_URL}/resources/diving-organizations/{org_slug}/certifications/{cert.slug}"
-                sitemap_entries.append(
-                    f"  <url>\n    <loc>{cert_url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
-                )
-
-    # Certification comparison main landing page (without parameterized comparison combinations)
-    sitemap_entries.append(
-        f"  <url>\n    <loc>{BASE_URL}/resources/certifications/compare</loc>\n    <lastmod>{now}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>"
-    )
-
-    # High-quality public curated lists only (non-empty; see seo_geo)
-    curated_lists = query_substantial_public_lists(db)
-    for lst in curated_lists:
-        if not lst.items or len(lst.items) == 0:
-            continue
-        lastmod = (
-            lst.updated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
-            if hasattr(lst, "updated_at") and lst.updated_at
-            else now
-        )
-        username = lst.user.username if lst.user else "unknown"
-        url_slug = f"/{lst.slug}" if lst.slug else ""
-        url = f"{BASE_URL}/users/{username}/lists/{lst.id}{url_slug}"
-        sitemap_entries.append(
-            f"  <url>\n    <loc>{url}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>"
-        )
-
-    sitemap_xml = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        *sitemap_entries,
-        "</urlset>",
+    # Active child sitemaps included in the root index
+    # Option A: sitemap-dives.xml is generated and uploaded, but omitted from
+    # sitemap.xml to protect Googlebot crawl budget for high-value directory pages.
+    sub_sitemaps = [
+        (f"{BASE_URL}/sitemap-core.xml", now),
+        (f"{BASE_URL}/sitemap-dive-sites.xml", now),
+        (f"{BASE_URL}/sitemap-diving-centers.xml", now),
+        (f"{BASE_URL}/sitemap-routes.xml", now),
+        (f"{BASE_URL}/sitemap-organizations.xml", now),
     ]
+
+    sitemap_index_xml = _sitemap_index_xml(sub_sitemaps)
 
     robots_txt = [
         f"Sitemap: {BASE_URL}/sitemap.xml",
@@ -684,6 +722,14 @@ def generate_content(db: Session, r2_client=None):
         "User-agent: *",
         "Disallow: /admin/",
         "Disallow: /notifications",
+        "Disallow: /book/",
+        "Disallow: /bookings/",
+        "Disallow: /manage/",
+        "Disallow: /*?tab=media*",
+        "Disallow: /*?dive_site_id=*",
+        "Disallow: /*?username=*",
+        "Disallow: /*?created_by_username=*",
+        "Disallow: /*?search=*",
         "Allow: /",
         "",
         "User-agent: dotbot",
@@ -699,7 +745,13 @@ def generate_content(db: Session, r2_client=None):
         "diving-centers.md": "".join(content_centers),
         "dives.md": "".join(content_dives),
         "llms.txt": "".join(content_llms),
-        "sitemap.xml": "\n".join(sitemap_xml),
+        "sitemap.xml": sitemap_index_xml,
+        "sitemap-core.xml": _urlset_xml(core_entries),
+        "sitemap-dive-sites.xml": _urlset_xml(site_entries),
+        "sitemap-diving-centers.xml": _urlset_xml(center_entries),
+        "sitemap-routes.xml": _urlset_xml(route_entries),
+        "sitemap-organizations.xml": _urlset_xml(org_entries),
+        "sitemap-dives.xml": _urlset_xml(dive_entries),
         "robots.txt": "\n".join(robots_txt),
     }
 

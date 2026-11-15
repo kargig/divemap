@@ -11,6 +11,12 @@ Disallow: /notifications
 Disallow: /book/
 Disallow: /bookings/
 Disallow: /manage/
+# Block UI state and faceted query parameters
+Disallow: /*?tab=media*
+Disallow: /*?dive_site_id=*
+Disallow: /*?username=*
+Disallow: /*?created_by_username=*
+Disallow: /*?search=*
 # Allow everything else
 Allow: /
 
