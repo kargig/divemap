@@ -4,7 +4,7 @@
     "details": [
       {
         "appIDs": [
-          "XXXXXXXXXX.gr.divemap.blue"
+          "XXXXXXXXXX.blue.divemap.app"
         ],
         "components": [
           {
@@ -37,7 +37,7 @@
   },
   "webcredentials": {
     "apps": [
-      "XXXXXXXXXX.gr.divemap.blue"
+      "XXXXXXXXXX.blue.divemap.app"
     ]
   }
 }

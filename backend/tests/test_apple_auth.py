@@ -20,11 +20,11 @@ def test_is_apple_auth_configured(monkeypatch):
     monkeypatch.delenv("APPLE_APP_BUNDLE_ID", raising=False)
     assert is_apple_auth_configured() is False
 
-    monkeypatch.setenv("APPLE_CLIENT_ID", "gr.divemap.blue.web")
+    monkeypatch.setenv("APPLE_CLIENT_ID", "blue.divemap.app.web")
     assert is_apple_auth_configured() is True
 
     monkeypatch.delenv("APPLE_CLIENT_ID", raising=False)
-    monkeypatch.setenv("APPLE_APP_BUNDLE_ID", "gr.divemap.blue")
+    monkeypatch.setenv("APPLE_APP_BUNDLE_ID", "blue.divemap.app")
     assert is_apple_auth_configured() is True
 
 
@@ -32,8 +32,8 @@ def test_get_apple_client_id(monkeypatch):
     monkeypatch.delenv("APPLE_CLIENT_ID", raising=False)
     assert get_apple_client_id() is None
 
-    monkeypatch.setenv("APPLE_CLIENT_ID", "  gr.divemap.blue.web  ")
-    assert get_apple_client_id() == "gr.divemap.blue.web"
+    monkeypatch.setenv("APPLE_CLIENT_ID", "  blue.divemap.app.web  ")
+    assert get_apple_client_id() == "blue.divemap.app.web"
 
 
 def test_get_allowed_audiences_no_fallback(monkeypatch):
@@ -41,8 +41,8 @@ def test_get_allowed_audiences_no_fallback(monkeypatch):
     monkeypatch.delenv("APPLE_APP_BUNDLE_ID", raising=False)
     assert get_allowed_audiences() == []
 
-    monkeypatch.setenv("APPLE_CLIENT_ID", "gr.divemap.blue.web")
-    assert get_allowed_audiences() == ["gr.divemap.blue.web"]
+    monkeypatch.setenv("APPLE_CLIENT_ID", "blue.divemap.app.web")
+    assert get_allowed_audiences() == ["blue.divemap.app.web"]
 
 
 def test_verify_apple_token_not_configured(monkeypatch):
@@ -66,11 +66,11 @@ def test_verify_apple_token_invalid_format():
 
 
 def test_verify_apple_token_success(monkeypatch):
-    monkeypatch.setenv("APPLE_CLIENT_ID", "gr.divemap.blue.web")
+    monkeypatch.setenv("APPLE_CLIENT_ID", "blue.divemap.app.web")
     fake_token = "header.payload.signature"
     expected_claims = {
         "iss": "https://appleid.apple.com",
-        "aud": "gr.divemap.blue.web",
+        "aud": "blue.divemap.app.web",
         "sub": "001234.appleid",
         "email": "diver@privaterelay.appleid.com",
     }
@@ -87,7 +87,7 @@ def test_verify_apple_token_success(monkeypatch):
 
 
 def test_verify_apple_token_expired(monkeypatch):
-    monkeypatch.setenv("APPLE_CLIENT_ID", "gr.divemap.blue.web")
+    monkeypatch.setenv("APPLE_CLIENT_ID", "blue.divemap.app.web")
     fake_token = "header.payload.signature"
 
     mock_jwks = MagicMock()

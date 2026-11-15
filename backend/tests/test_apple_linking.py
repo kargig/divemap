@@ -7,8 +7,8 @@ from app.models import User
 
 @patch("app.routers.users.verify_apple_token")
 def test_link_and_unlink_apple(mock_verify, client, db_session, monkeypatch):
-    monkeypatch.setenv("APPLE_CLIENT_ID", "gr.divemap.blue.web")
-    monkeypatch.setenv("APPLE_APP_BUNDLE_ID", "gr.divemap.blue")
+    monkeypatch.setenv("APPLE_CLIENT_ID", "blue.divemap.app.web")
+    monkeypatch.setenv("APPLE_APP_BUNDLE_ID", "blue.divemap.app")
     mock_verify.return_value = {
         "sub": "apple_link_123",
         "email": "local@example.com",
@@ -129,7 +129,7 @@ def test_unlink_apple_allowed_with_local_password(client, db_session):
 def test_link_apple_already_linked_to_another_user(
     mock_verify, client, db_session, monkeypatch
 ):
-    monkeypatch.setenv("APPLE_CLIENT_ID", "gr.divemap.blue.web")
+    monkeypatch.setenv("APPLE_CLIENT_ID", "blue.divemap.app.web")
     mock_verify.return_value = {
         "sub": "apple_collision_999",
         "email": "diver@example.com",

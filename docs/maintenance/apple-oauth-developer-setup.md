@@ -8,8 +8,8 @@ This guide provides step-by-step instructions for configuring **Sign in with App
 
 To enable Sign in with Apple across native iOS and the web application/backend, Apple requires:
 
-1. **Primary App ID**: `gr.divemap.blue` (Represents the native iOS application).
-2. **Services ID**: `gr.divemap.blue.web` (Represents the web Apple JS / OAuth client audience).
+1. **Primary App ID**: `blue.divemap.app` (Represents the native iOS application).
+2. **Services ID**: `blue.divemap.app.web` (Represents the web Apple JS / OAuth client audience).
 
 **Current backend auth model:** The client obtains an Apple **identity token** (JWT) and posts it to `POST /api/v1/auth/apple-login`. The backend verifies that JWT against Apple's public JWKS (`https://appleid.apple.com/auth/keys`). No Apple private key (`.p8`) is required for this identity-token flow.
 
@@ -27,7 +27,7 @@ Apple Sign In stays dormant until `APPLE_CLIENT_ID` and/or `APPLE_APP_BUNDLE_ID`
 
 ---
 
-## Step 2: Register the Primary App ID (`gr.divemap.blue`)
+## Step 2: Register the Primary App ID (`blue.divemap.app`)
 
 1. Go to **Certificates, Identifiers & Profiles** → **Identifiers** in the left sidebar.
 2. Click the blue **`+`** icon next to *Identifiers*.
@@ -37,7 +37,7 @@ Apple Sign In stays dormant until `APPLE_CLIENT_ID` and/or `APPLE_APP_BUNDLE_ID`
    * **Description**: `Divemap App`
    * **Bundle ID**: Select **Explicit** and enter:
      ```
-     gr.divemap.blue
+     blue.divemap.app
      ```
 6. Scroll down the **Capabilities** list:
    * Check the box for **Sign in with Apple**.
@@ -58,7 +58,7 @@ Apple uses *Services IDs* as the client identifier (`aud` claim) for web Apple J
    * **Description**: `Divemap Web Auth`
    * **Identifier**:
      ```
-     gr.divemap.blue.web
+     blue.divemap.app.web
      ```
 5. Click **Continue**, then click **Register**.
 
@@ -66,10 +66,10 @@ Apple uses *Services IDs* as the client identifier (`aud` claim) for web Apple J
 
 ## Step 4: Configure Sign in with Apple on the Services ID
 
-1. From the **Services IDs** list, click on the newly registered **Divemap Web Auth** (`gr.divemap.blue.web`).
+1. From the **Services IDs** list, click on the newly registered **Divemap Web Auth** (`blue.divemap.app.web`).
 2. Check the box next to **Sign in with Apple**, then click the **Configure** button beside it.
 3. In the modal:
-   * **Primary App ID**: Select `gr.divemap.blue` (the App ID created in Step 2).
+   * **Primary App ID**: Select `blue.divemap.app` (the App ID created in Step 2).
    * **Domains and Subdomains**:
      ```
      divemap.blue
@@ -102,7 +102,7 @@ Create a `.p8` key only when implementing Apple's authorization-code exchange (s
 3. **Key Name**: `Divemap Sign In with Apple Key`.
 4. Under *Key Capabilities*, check **Sign in with Apple**.
 5. Click **Configure** beside it:
-   * Under **Primary App ID**, select `gr.divemap.blue`.
+   * Under **Primary App ID**, select `blue.divemap.app`.
    * Click **Save**.
 6. Click **Continue**, then click **Register**.
 7. **Important**:
@@ -118,8 +118,8 @@ Minimum credentials for the current identity-token flow:
 
 ```env
 # Apple Sign In Credentials (identity token / JWKS verification)
-APPLE_CLIENT_ID="gr.divemap.blue.web"           # Services ID from Step 3 (web audience)
-APPLE_APP_BUNDLE_ID="gr.divemap.blue"           # App ID from Step 2 (native iOS audience)
+APPLE_CLIENT_ID="blue.divemap.app.web"           # Services ID from Step 3 (web audience)
+APPLE_APP_BUNDLE_ID="blue.divemap.app"           # App ID from Step 2 (native iOS audience)
 ```
 
 Optional (only if you later add authorization-code / client-secret exchange):
@@ -140,10 +140,10 @@ File: `frontend/public/.well-known/apple-app-site-association`
 
 1. Replace the placeholder Team ID in **both** `applinks.details[].appIDs` and `webcredentials.apps`:
    ```
-   XXXXXXXXXX.gr.divemap.blue  →  <YOUR_10_CHAR_TEAM_ID>.gr.divemap.blue
+   XXXXXXXXXX.blue.divemap.app  →  <YOUR_10_CHAR_TEAM_ID>.blue.divemap.app
    ```
-   Example: `A1B2C3D4E5.gr.divemap.blue`.
-2. Do **not** use `*.gr.divemap.blue` — Apple rejects wildcard app IDs.
+   Example: `A1B2C3D4E5.blue.divemap.app`.
+2. Do **not** use `*.blue.divemap.app` — Apple rejects wildcard app IDs.
 3. Nginx already serves this path as `Content-Type: application/json`.
 4. Xcode entitlements include `applinks:divemap.blue` and `webcredentials:divemap.blue`.
 5. After deploy, validate with Apple’s CDN / [AASA validator](https://search.developer.apple.com/appsearch-validation-tool/).

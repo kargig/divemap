@@ -15,7 +15,7 @@ from app.models import User
 
 # Apple OAuth configuration
 APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID")
-APPLE_APP_BUNDLE_ID = os.getenv("APPLE_APP_BUNDLE_ID", "gr.divemap.blue")
+APPLE_APP_BUNDLE_ID = os.getenv("APPLE_APP_BUNDLE_ID", "blue.divemap.app")
 APPLE_JWKS_URL = "https://appleid.apple.com/auth/keys"
 
 logger = logging.getLogger(__name__)

@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const isIOS = process.argv.includes('ios') || process.env.CAP_PLATFORM === 'ios';
-const defaultAppId = isIOS ? 'gr.divemap.blue' : 'gr.divemap.twa';
+const defaultAppId = isIOS ? 'blue.divemap.app' : 'gr.divemap.twa';
 
 const config: CapacitorConfig = {
   appId: process.env.CAP_APP_ID || defaultAppId,

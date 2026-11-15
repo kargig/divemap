@@ -50,7 +50,7 @@ class AppleAuth {
 
     if (this.isNative && Capacitor.getPlatform() === 'ios') {
       const result = await SignInWithApple.authorize({
-        clientId: clientId || 'gr.divemap.blue',
+        clientId: clientId || 'blue.divemap.app',
         redirectURI,
         scopes: 'email name',
       });
