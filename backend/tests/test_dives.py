@@ -64,6 +64,203 @@ class TestDives:
         assert data["name"] == "My Custom Dive Name"
         assert data["is_private"] == True
 
+    def test_create_dive_duplicate_prevention(
+        self, client, auth_headers, test_dive_site, db_session, test_user
+    ):
+        """Test that re-submitting an existing dive returns existing dive without duplicating row."""
+        dive_data = {
+            "dive_site_id": test_dive_site.id,
+            "name": "First Entry",
+            "dive_date": "2025-06-10",
+            "dive_time": "09:15:00",
+            "max_depth": 24.2,
+            "duration": 50,
+            "is_private": False,
+        }
+
+        # 1. Create first dive
+        resp1 = client.post("/api/v1/dives/", json=dive_data, headers=auth_headers)
+        assert resp1.status_code == status.HTTP_200_OK
+        data1 = resp1.json()
+        dive_id = data1["id"]
+
+        # 2. Submit duplicate dive (depth within +/- 0.5m, e.g. 24.5 vs 24.2)
+        duplicate_data = {
+            "dive_site_id": test_dive_site.id,
+            "name": "Second Entry (Duplicate)",
+            "dive_date": "2025-06-10",
+            "dive_time": "09:15:00",
+            "max_depth": 24.5,
+            "duration": 50,
+            "is_private": False,
+        }
+        resp2 = client.post("/api/v1/dives/", json=duplicate_data, headers=auth_headers)
+        assert resp2.status_code == status.HTTP_200_OK
+        data2 = resp2.json()
+
+        # Must return the same existing dive id
+        assert data2["id"] == dive_id
+
+        # Must not create a duplicate row in database
+        total_dives = (
+            db_session.query(Dive)
+            .filter(Dive.user_id == test_user.id, Dive.dive_date == "2025-06-10")
+            .count()
+        )
+        assert total_dives == 1
+
+    def test_create_dive_distinct_dives_same_day(
+        self, client, auth_headers, test_dive_site, db_session, test_user
+    ):
+        """Test that dives on the same day but different times or depths are created as distinct records."""
+        # Dive 1: Morning deep dive
+        morning_dive = {
+            "dive_site_id": test_dive_site.id,
+            "name": "Morning Deep Dive",
+            "dive_date": "2025-07-20",
+            "dive_time": "09:30:00",
+            "max_depth": 30.0,
+            "duration": 40,
+            "is_private": False,
+        }
+        resp1 = client.post("/api/v1/dives/", json=morning_dive, headers=auth_headers)
+        assert resp1.status_code == status.HTTP_200_OK
+        dive1_id = resp1.json()["id"]
+
+        # Dive 2: Afternoon shallow dive
+        afternoon_dive = {
+            "dive_site_id": test_dive_site.id,
+            "name": "Afternoon Shallow Dive",
+            "dive_date": "2025-07-20",
+            "dive_time": "14:45:00",
+            "max_depth": 18.0,
+            "duration": 55,
+            "is_private": False,
+        }
+        resp2 = client.post("/api/v1/dives/", json=afternoon_dive, headers=auth_headers)
+        assert resp2.status_code == status.HTTP_200_OK
+        dive2_id = resp2.json()["id"]
+
+        assert dive1_id != dive2_id
+
+        total_dives = (
+            db_session.query(Dive)
+            .filter(Dive.user_id == test_user.id, Dive.dive_date == "2025-07-20")
+            .count()
+        )
+        assert total_dives == 2
+
+    def test_create_dive_duplicate_enriches_empty_fields(
+        self, client, auth_headers, db_session, test_user
+    ):
+        """Test that duplicate creation populates empty fields on the existing dive."""
+        # Create minimal dive without dive_information or gas_bottles_used or unlinked_site_name
+        initial_data = {
+            "dive_date": "2025-08-01",
+            "dive_time": "11:00:00",
+            "max_depth": 22.0,
+            "duration": 45,
+            "is_private": False,
+        }
+        resp1 = client.post("/api/v1/dives/", json=initial_data, headers=auth_headers)
+        assert resp1.status_code == status.HTTP_200_OK
+        dive_id = resp1.json()["id"]
+
+        # Duplicate dive with additional telemetry/notes
+        enriched_data = {
+            "dive_date": "2025-08-01",
+            "dive_time": "11:00:00",
+            "max_depth": 22.1,
+            "duration": 45,
+            "unlinked_site_name": "Reef Point",
+            "dive_information": "Saw a loggerhead sea turtle",
+            "gas_bottles_used": "Air 12L 200bar",
+            "suit_type": "wet_suit",
+            "visibility_rating": 4,
+            "user_rating": 5,
+        }
+        resp2 = client.post("/api/v1/dives/", json=enriched_data, headers=auth_headers)
+        assert resp2.status_code == status.HTTP_200_OK
+        data2 = resp2.json()
+
+        assert data2["id"] == dive_id
+        assert data2["unlinked_site_name"] == "Reef Point"
+        assert data2["dive_information"] == "Saw a loggerhead sea turtle"
+        assert data2["gas_bottles_used"] == "Air 12L 200bar"
+        assert data2["suit_type"] == "wet_suit"
+        assert data2["visibility_rating"] == 4
+        assert data2["user_rating"] == 5
+
+    def test_check_dive_duplicates_endpoint(self, client, auth_headers, test_dive_site):
+        """Test the POST /api/v1/dives/check-duplicates batch screening endpoint."""
+        # 1. Create a known dive
+        known_dive = {
+            "dive_site_id": test_dive_site.id,
+            "dive_date": "2025-09-12",
+            "dive_time": "10:00:00",
+            "max_depth": 25.0,
+            "duration": 48,
+        }
+        resp_create = client.post(
+            "/api/v1/dives/", json=known_dive, headers=auth_headers
+        )
+        assert resp_create.status_code == status.HTTP_200_OK
+        created_id = resp_create.json()["id"]
+
+        # 2. Check duplicates with object payload {"dives": [...]}
+        payload_object = {
+            "dives": [
+                {
+                    # Match by date + time
+                    "dive_date": "2025-09-12",
+                    "dive_time": "10:00:00",
+                    "duration": 48,
+                    "max_depth": 25.2,
+                },
+                {
+                    # New dive (different date)
+                    "dive_date": "2025-09-13",
+                    "dive_time": "10:00:00",
+                    "duration": 50,
+                    "max_depth": 20.0,
+                },
+                {
+                    # New dive (same date, different time)
+                    "dive_date": "2025-09-12",
+                    "dive_time": "16:00:00",
+                    "duration": 45,
+                    "max_depth": 15.0,
+                },
+            ]
+        }
+        resp_check = client.post(
+            "/api/v1/dives/check-duplicates", json=payload_object, headers=auth_headers
+        )
+        assert resp_check.status_code == status.HTTP_200_OK
+        data = resp_check.json()
+        assert "duplicates" in data
+        assert len(data["duplicates"]) == 1
+        assert data["duplicates"][0]["index"] == 0
+        assert data["duplicates"][0]["existing_dive_id"] == created_id
+        assert data["duplicates"][0]["dive_date"] == "2025-09-12"
+
+        # 3. Check duplicates with raw list payload
+        payload_list = [
+            {
+                "dive_date": "2025-09-12",
+                "dive_time": "10:00:00",
+                "duration": 48,
+                "max_depth": 25.0,
+            }
+        ]
+        resp_check_list = client.post(
+            "/api/v1/dives/check-duplicates", json=payload_list, headers=auth_headers
+        )
+        assert resp_check_list.status_code == status.HTTP_200_OK
+        data_list = resp_check_list.json()
+        assert len(data_list["duplicates"]) == 1
+        assert data_list["duplicates"][0]["existing_dive_id"] == created_id
+
     def test_get_own_dives(
         self, client, auth_headers, db_session, test_user, test_dive_site
     ):

@@ -27,6 +27,10 @@ from app.models import (
 from app.schemas import (
     AddBuddiesRequest,
     DiveCreate,
+    DiveDuplicateCheckItem,
+    DiveDuplicateCheckRequest,
+    DiveDuplicateCheckResponse,
+    DiveDuplicateMatchItem,
     DiveListResponse,
     DiveResponse,
     DiveUpdate,
@@ -52,6 +56,163 @@ from .dives_shared import (
     router,
 )
 from .dives_utils import _build_user_public_info, generate_dive_name
+from .imports.common import find_existing_dive
+
+
+def _format_dive_response(db: Session, dive_id: int) -> DiveResponse:
+    """Helper to query dive with all eager relationships and format as DiveResponse."""
+    db_dive = (
+        db.query(Dive)
+        .options(
+            joinedload(Dive.difficulty),
+            joinedload(Dive.user),
+            joinedload(Dive.dive_site),
+            joinedload(Dive.diving_center),
+            selectinload(Dive.buddies),
+            selectinload(Dive.tags).joinedload(DiveTag.tag),
+        )
+        .filter(Dive.id == dive_id)
+        .first()
+    )
+
+    if not db_dive:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Dive not found"
+        )
+
+    # Parse dive information
+    parsed_info = parse_dive_information_text(db_dive.dive_information)
+
+    dive_site_info = None
+    if db_dive.dive_site:
+        dive_site_info = {
+            "id": db_dive.dive_site.id,
+            "name": db_dive.dive_site.name,
+            "description": db_dive.dive_site.description,
+            "latitude": float(db_dive.dive_site.latitude)
+            if db_dive.dive_site.latitude
+            else None,
+            "longitude": float(db_dive.dive_site.longitude)
+            if db_dive.dive_site.longitude
+            else None,
+            "country": db_dive.dive_site.country,
+            "region": db_dive.dive_site.region,
+            "deleted_at": db_dive.dive_site.deleted_at.isoformat()
+            if db_dive.dive_site.deleted_at
+            else None,
+        }
+
+    diving_center_info = None
+    if db_dive.diving_center:
+        diving_center_info = {
+            "id": db_dive.diving_center.id,
+            "name": db_dive.diving_center.name,
+            "description": db_dive.diving_center.description,
+            "email": db_dive.diving_center.email,
+            "phone": db_dive.diving_center.phone,
+            "website": db_dive.diving_center.website,
+            "latitude": float(db_dive.diving_center.latitude)
+            if db_dive.diving_center.latitude
+            else None,
+            "longitude": float(db_dive.diving_center.longitude)
+            if db_dive.diving_center.longitude
+            else None,
+            "logo_url": db_dive.diving_center.logo_url,
+            "logo_full_url": r2_storage.get_photo_url(db_dive.diving_center.logo_url)
+            if db_dive.diving_center.logo_url
+            else None,
+        }
+
+    # Selected route info if available
+    selected_route_info = None
+    if db_dive.selected_route_id:
+        from app.models import DiveRoute
+
+        selected_route = (
+            db.query(DiveRoute)
+            .options(joinedload(DiveRoute.creator))
+            .filter(DiveRoute.id == db_dive.selected_route_id)
+            .first()
+        )
+        if selected_route:
+            selected_route_info = {
+                "id": selected_route.id,
+                "name": selected_route.name,
+                "description": selected_route.description,
+                "route_type": selected_route.route_type,
+                "route_data": selected_route.route_data,
+                "created_by": selected_route.created_by,
+                "creator_username": selected_route.creator.username
+                if selected_route.creator
+                else None,
+                "created_at": selected_route.created_at,
+            }
+
+    # Build response manually to ensure all fields are correctly populated
+    dive_dict = {
+        "id": db_dive.id,
+        "user_id": db_dive.user_id,
+        "dive_site_id": db_dive.dive_site_id,
+        "unlinked_site_name": db_dive.unlinked_site_name,
+        "diving_center_id": db_dive.diving_center_id,
+        "selected_route_id": db_dive.selected_route_id,
+        "name": db_dive.name,
+        "is_private": db_dive.is_private,
+        "dive_information": db_dive.dive_information,
+        "max_depth": float(db_dive.max_depth) if db_dive.max_depth else None,
+        "average_depth": float(db_dive.average_depth)
+        if db_dive.average_depth
+        else None,
+        "gas_bottles_used": db_dive.gas_bottles_used,
+        "suit_type": db_dive.suit_type.value if db_dive.suit_type else None,
+        "difficulty_code": db_dive.difficulty.code if db_dive.difficulty else None,
+        "difficulty_label": db_dive.difficulty.label if db_dive.difficulty else None,
+        "visibility_rating": db_dive.visibility_rating,
+        "user_rating": db_dive.user_rating,
+        "dive_date": db_dive.dive_date.strftime("%Y-%m-%d"),
+        "dive_time": db_dive.dive_time.strftime("%H:%M:%S")
+        if db_dive.dive_time
+        else None,
+        "duration": db_dive.duration,
+        "view_count": db_dive.view_count,
+        "created_at": db_dive.created_at,
+        "updated_at": db_dive.updated_at,
+        "dive_site": dive_site_info,
+        "diving_center": diving_center_info,
+        "selected_route": selected_route_info,
+        "media": [],
+        "tags": [{"id": t.tag.id, "name": t.tag.name} for t in db_dive.tags if t.tag],
+        "buddies": [
+            {
+                "id": buddy.id,
+                "username": buddy.username,
+                "name": buddy.name,
+                "avatar_url": buddy.avatar_url,
+                "avatar_full_url": _get_cached_avatar_url(
+                    buddy.avatar_url,
+                    buddy.avatar_type.value
+                    if hasattr(buddy.avatar_type, "value")
+                    else str(buddy.avatar_type),
+                )
+                if buddy.avatar_url
+                else None,
+            }
+            for buddy in db_dive.buddies
+        ],
+        "user_username": db_dive.user.username if db_dive.user else None,
+        "user": _build_user_public_info(db_dive.user)[0],
+        "avatar_url": _build_user_public_info(db_dive.user)[1],
+        "avatar_full_url": _build_user_public_info(db_dive.user)[2],
+        "buddy": parsed_info.get("buddy"),
+        "sac": parsed_info.get("sac"),
+        "otu": parsed_info.get("otu"),
+        "cns": parsed_info.get("cns"),
+        "water_temperature": parsed_info.get("water_temperature"),
+        "deco_model": parsed_info.get("deco_model"),
+        "weights": parsed_info.get("weights"),
+    }
+
+    return DiveResponse(**dive_dict)
 
 
 @router.post("/", response_model=DiveResponse)
@@ -142,9 +303,83 @@ async def create_dive(
     if hasattr(dive, "difficulty_code"):
         difficulty_id = get_difficulty_id_by_code(db, dive.difficulty_code)
 
+    # Check if an identical dive already exists for the authenticated user
+    existing_dive = find_existing_dive(
+        db=db,
+        user_id=current_user.id,
+        dive_date=str(dive_date),
+        dive_time=dive.dive_time,
+        duration=dive.duration,
+        max_depth=float(dive.max_depth) if dive.max_depth is not None else None,
+    )
+
+    if existing_dive:
+        # Optionally enrich empty fields on existing dive if incoming dive has data
+        updated_fields = False
+        if (
+            not existing_dive.unlinked_site_name
+            and not existing_dive.dive_site_id
+            and dive.unlinked_site_name
+        ):
+            existing_dive.unlinked_site_name = dive.unlinked_site_name
+            updated_fields = True
+        if not existing_dive.dive_site_id and dive.dive_site_id:
+            existing_dive.dive_site_id = dive.dive_site_id
+            existing_dive.unlinked_site_name = None
+            updated_fields = True
+        if not existing_dive.diving_center_id and dive.diving_center_id:
+            existing_dive.diving_center_id = dive.diving_center_id
+            updated_fields = True
+        if not existing_dive.selected_route_id and dive.selected_route_id:
+            existing_dive.selected_route_id = dive.selected_route_id
+            updated_fields = True
+        if not existing_dive.dive_information and dive.dive_information:
+            existing_dive.dive_information = dive.dive_information
+            updated_fields = True
+        if not existing_dive.gas_bottles_used and dive.gas_bottles_used:
+            existing_dive.gas_bottles_used = dive.gas_bottles_used
+            updated_fields = True
+        if not existing_dive.suit_type and dive.suit_type:
+            existing_dive.suit_type = dive.suit_type
+            updated_fields = True
+        if not existing_dive.difficulty_id and difficulty_id:
+            existing_dive.difficulty_id = difficulty_id
+            updated_fields = True
+        if (
+            existing_dive.visibility_rating is None
+            and dive.visibility_rating is not None
+        ):
+            existing_dive.visibility_rating = dive.visibility_rating
+            updated_fields = True
+        if existing_dive.user_rating is None and dive.user_rating is not None:
+            existing_dive.user_rating = dive.user_rating
+            updated_fields = True
+        if existing_dive.average_depth is None and dive.average_depth is not None:
+            existing_dive.average_depth = dive.average_depth
+            updated_fields = True
+        if existing_dive.duration is None and dive.duration is not None:
+            existing_dive.duration = dive.duration
+            updated_fields = True
+
+        if updated_fields:
+            log_entity_mutation(
+                db,
+                "dive",
+                existing_dive.id,
+                "update",
+                current_user,
+                request=request,
+                after_state=dive.model_dump(),
+            )
+            db.commit()
+            db.refresh(existing_dive)
+
+        return _format_dive_response(db, existing_dive.id)
+
     db_dive = Dive(
         user_id=current_user.id,
         dive_site_id=dive.dive_site_id,
+        unlinked_site_name=dive.unlinked_site_name if not dive.dive_site_id else None,
         diving_center_id=dive.diving_center_id,
         selected_route_id=dive.selected_route_id,
         name=dive_name,
@@ -237,124 +472,51 @@ async def create_dive(
 
         db.commit()
 
-    # Ensure relationships are loaded for response serialization
-    db_dive = (
-        db.query(Dive)
-        .options(
-            joinedload(Dive.difficulty),
-            joinedload(Dive.user),
-            joinedload(Dive.dive_site),
-            joinedload(Dive.diving_center),
-            selectinload(Dive.buddies),
-            selectinload(Dive.tags).joinedload(DiveTag.tag),
+    return _format_dive_response(db, db_dive.id)
+
+
+@router.post("/check-duplicates", response_model=DiveDuplicateCheckResponse)
+def check_dive_duplicates(
+    payload: DiveDuplicateCheckRequest | list[DiveDuplicateCheckItem],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Check a list of dives against existing logbook entries for duplicates.
+    Accepts either {"dives": [...]} or a raw JSON array of dive descriptors.
+    """
+    if not current_user.enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled"
         )
-        .filter(Dive.id == db_dive.id)
-        .first()
-    )
 
-    # Parse dive information
-    parsed_info = parse_dive_information_text(db_dive.dive_information)
+    items = payload.dives if isinstance(payload, DiveDuplicateCheckRequest) else payload
+    if not items:
+        return DiveDuplicateCheckResponse(duplicates=[])
 
-    # Build response manually to ensure all fields are correctly populated
-    # (consistent with DiveResponse schema)
-    dive_dict = {
-        "id": db_dive.id,
-        "user_id": db_dive.user_id,
-        "dive_site_id": db_dive.dive_site_id,
-        "diving_center_id": db_dive.diving_center_id,
-        "selected_route_id": db_dive.selected_route_id,
-        "name": db_dive.name,
-        "is_private": db_dive.is_private,
-        "dive_information": db_dive.dive_information,
-        "max_depth": float(db_dive.max_depth) if db_dive.max_depth else None,
-        "average_depth": float(db_dive.average_depth)
-        if db_dive.average_depth
-        else None,
-        "gas_bottles_used": db_dive.gas_bottles_used,
-        "suit_type": db_dive.suit_type.value if db_dive.suit_type else None,
-        "difficulty_code": db_dive.difficulty.code if db_dive.difficulty else None,
-        "difficulty_label": db_dive.difficulty.label if db_dive.difficulty else None,
-        "visibility_rating": db_dive.visibility_rating,
-        "user_rating": db_dive.user_rating,
-        "dive_date": db_dive.dive_date.strftime("%Y-%m-%d"),
-        "dive_time": db_dive.dive_time.strftime("%H:%M:%S")
-        if db_dive.dive_time
-        else None,
-        "duration": db_dive.duration,
-        "view_count": db_dive.view_count,
-        "created_at": db_dive.created_at,
-        "updated_at": db_dive.updated_at,
-        "dive_site": {
-            "id": db_dive.dive_site.id,
-            "name": db_dive.dive_site.name,
-            "description": db_dive.dive_site.description,
-            "latitude": float(db_dive.dive_site.latitude)
-            if db_dive.dive_site.latitude
-            else None,
-            "longitude": float(db_dive.dive_site.longitude)
-            if db_dive.dive_site.longitude
-            else None,
-            "country": db_dive.dive_site.country,
-            "region": db_dive.dive_site.region,
-            "deleted_at": db_dive.dive_site.deleted_at.isoformat()
-            if db_dive.dive_site.deleted_at
-            else None,
-        }
-        if db_dive.dive_site
-        else None,
-        "diving_center": {
-            "id": db_dive.diving_center.id,
-            "name": db_dive.diving_center.name,
-            "description": db_dive.diving_center.description,
-            "email": db_dive.diving_center.email,
-            "phone": db_dive.diving_center.phone,
-            "website": db_dive.diving_center.website,
-            "latitude": float(db_dive.diving_center.latitude)
-            if db_dive.diving_center.latitude
-            else None,
-            "longitude": float(db_dive.diving_center.longitude)
-            if db_dive.diving_center.longitude
-            else None,
-            "logo_url": db_dive.diving_center.logo_url,
-            "logo_full_url": r2_storage.get_photo_url(db_dive.diving_center.logo_url)
-            if db_dive.diving_center.logo_url
-            else None,
-        }
-        if db_dive.diving_center
-        else None,
-        "media": [],
-        "tags": [{"id": t.tag.id, "name": t.tag.name} for t in db_dive.tags if t.tag],
-        "buddies": [
-            {
-                "id": buddy.id,
-                "username": buddy.username,
-                "name": buddy.name,
-                "avatar_url": buddy.avatar_url,
-                "avatar_full_url": _get_cached_avatar_url(
-                    buddy.avatar_url,
-                    buddy.avatar_type.value
-                    if hasattr(buddy.avatar_type, "value")
-                    else str(buddy.avatar_type),
+    user_dives = db.query(Dive).filter(Dive.user_id == current_user.id).all()
+    duplicates: list[DiveDuplicateMatchItem] = []
+
+    for idx, item in enumerate(items):
+        existing = find_existing_dive(
+            db=db,
+            user_id=current_user.id,
+            dive_date=item.dive_date,
+            dive_time=item.dive_time,
+            duration=item.duration,
+            max_depth=item.max_depth,
+            user_dives=user_dives,
+        )
+        if existing:
+            duplicates.append(
+                DiveDuplicateMatchItem(
+                    index=idx,
+                    existing_dive_id=existing.id,
+                    dive_date=item.dive_date,
                 )
-                if buddy.avatar_url
-                else None,
-            }
-            for buddy in db_dive.buddies
-        ],
-        "user_username": db_dive.user.username if db_dive.user else None,
-        "user": _build_user_public_info(db_dive.user)[0],
-        "avatar_url": _build_user_public_info(db_dive.user)[1],
-        "avatar_full_url": _build_user_public_info(db_dive.user)[2],
-        "buddy": parsed_info.get("buddy"),
-        "sac": parsed_info.get("sac"),
-        "otu": parsed_info.get("otu"),
-        "cns": parsed_info.get("cns"),
-        "water_temperature": parsed_info.get("water_temperature"),
-        "deco_model": parsed_info.get("deco_model"),
-        "weights": parsed_info.get("weights"),
-    }
+            )
 
-    return DiveResponse(**dive_dict)
+    return DiveDuplicateCheckResponse(duplicates=duplicates)
 
 
 @router.get("/count")

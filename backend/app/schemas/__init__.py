@@ -1664,6 +1664,27 @@ class DiveResponse(DiveBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class DiveDuplicateCheckItem(BaseModel):
+    dive_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    dive_time: str | None = Field(None, pattern=r"^\d{2}:\d{2}(:\d{2})?$")
+    duration: int | None = Field(None, ge=1, le=1440)
+    max_depth: float | None = Field(None, ge=0, le=1000)
+
+
+class DiveDuplicateCheckRequest(BaseModel):
+    dives: list[DiveDuplicateCheckItem] = Field(default_factory=list)
+
+
+class DiveDuplicateMatchItem(BaseModel):
+    index: int
+    existing_dive_id: int
+    dive_date: str
+
+
+class DiveDuplicateCheckResponse(BaseModel):
+    duplicates: list[DiveDuplicateMatchItem] = Field(default_factory=list)
+
+
 class DiveListResponse(BaseModel):
     items: list[DiveResponse]
     total: int
