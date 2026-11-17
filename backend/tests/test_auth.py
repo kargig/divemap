@@ -1,8 +1,11 @@
+from datetime import UTC, datetime, timedelta, timezone
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
 from fastapi import status
+
 from app.models import User
-from unittest.mock import patch, MagicMock, AsyncMock
-from datetime import datetime, timezone, timedelta
+
 
 class TestAuth:
     """Test authentication endpoints."""
@@ -362,9 +365,10 @@ class TestAuth:
 
     def test_generate_valid_username_with_dots(self, db_session):
         """Test that _generate_valid_username replaces dots with underscores and handles plus signs."""
-        from app.google_auth import _generate_valid_username, GoogleAuthError
-        from app.models import User
         import pytest
+
+        from app.google_auth import GoogleAuthError, _generate_valid_username
+        from app.models import User
         
         # Test basic dot replacement
         username = _generate_valid_username(db_session, "first.last@example.com")
@@ -440,15 +444,16 @@ class TestAuth:
     def test_login_disabled_user(self, client, db_session):
         """Test login with disabled user."""
         # Create a disabled user
-        from app.auth import get_password_hash
         from datetime import datetime, timezone
+
+        from app.auth import get_password_hash
         disabled_user = User(
             username="disableduser",
             email="disabled@example.com",
             password_hash=get_password_hash("password"),
             enabled=False,
             email_verified=True,  # User is verified but disabled
-            email_verified_at=datetime.now(timezone.utc)
+            email_verified_at=datetime.now(UTC)
         )
         db_session.add(disabled_user)
         db_session.commit()
@@ -562,7 +567,7 @@ class TestAuth:
 
     def test_get_current_user_invalid_token(self, client):
         """Test getting current user with invalid token."""
-        response = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer invalid_token"})
+        response = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer invalid_token"})
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
@@ -754,9 +759,10 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_can_manage_diving_center_unapproved_owner(self, db_session, test_user, test_diving_center):
         """Test that unapproved owners cannot manage their diving center."""
+        from fastapi import HTTPException
+
         from app.auth import can_manage_diving_center
         from app.models import OwnershipStatus
-        from fastapi import HTTPException
         
         # Set the user as the owner but with unapproved status
         test_diving_center.owner_id = test_user.id
@@ -777,9 +783,10 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_can_manage_diving_center_denied_owner(self, db_session, test_user, test_diving_center):
         """Test that denied owners cannot manage their diving center."""
+        from fastapi import HTTPException
+
         from app.auth import can_manage_diving_center
         from app.models import OwnershipStatus
-        from fastapi import HTTPException
         
         # Set the user as the owner but with denied status
         test_diving_center.owner_id = test_user.id
@@ -800,9 +807,10 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_can_manage_diving_center_non_owner(self, db_session, test_user, test_diving_center):
         """Test that non-owners cannot manage diving centers."""
+        from fastapi import HTTPException
+
         from app.auth import can_manage_diving_center
         from app.models import OwnershipStatus, User
-        from fastapi import HTTPException
         
         # Create a different user to be the owner
         other_user = User(
@@ -836,8 +844,9 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_can_manage_diving_center_nonexistent_center(self, db_session, test_user):
         """Test that requests to non-existent diving centers return 404."""
-        from app.auth import can_manage_diving_center
         from fastapi import HTTPException
+
+        from app.auth import can_manage_diving_center
         
         with pytest.raises(HTTPException) as exc_info:
             await can_manage_diving_center(
@@ -852,9 +861,10 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_can_manage_diving_center_unclaimed_center(self, db_session, test_user, test_diving_center):
         """Test that unclaimed diving centers cannot be managed by regular users."""
+        from fastapi import HTTPException
+
         from app.auth import can_manage_diving_center
         from app.models import OwnershipStatus
-        from fastapi import HTTPException
         
         # Ensure the diving center is unclaimed
         test_diving_center.owner_id = None
@@ -898,9 +908,10 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_create_can_manage_diving_center_dep_factory_unauthorized(self, db_session, test_user, test_diving_center):
         """Test that the factory function correctly handles unauthorized users."""
+        from fastapi import HTTPException
+
         from app.auth import create_can_manage_diving_center_dep
         from app.models import OwnershipStatus, User
-        from fastapi import HTTPException
         
         # Create a different user to be the owner
         other_user = User(
@@ -969,9 +980,10 @@ class TestDivingCenterAuthorization:
     @pytest.mark.asyncio
     async def test_ownership_status_enum_handling_in_auth(self, db_session, test_user, test_diving_center):
         """Test that ownership status enum is handled correctly in authorization functions."""
+        from fastapi import HTTPException
+
         from app.auth import can_manage_diving_center
         from app.models import OwnershipStatus
-        from fastapi import HTTPException
         
         # Test with different ownership statuses
         statuses_to_test = [
@@ -1017,7 +1029,7 @@ class TestDivingCenterAuthorization:
             can_manage_diving_center,
             create_can_manage_diving_center_dep,
             get_current_user,
-            is_admin_or_moderator
+            is_admin_or_moderator,
         )
         
         # Verify all functions are callable
@@ -1128,6 +1140,8 @@ class TestDivingCenterAuthorization:
         monkeypatch.delenv("FACEBOOK_APP_ID", raising=False)
         monkeypatch.delenv("FACEBOOK_APP_SECRET", raising=False)
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("GOOGLE_MOBILE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("GOOGLE_ALLOWED_CLIENT_IDS", raising=False)
 
         response = client.get("/api/v1/auth/config")
         assert response.status_code == 200
@@ -1136,6 +1150,7 @@ class TestDivingCenterAuthorization:
         assert data["facebook"]["app_id"] is None
         assert data["google"]["enabled"] is False
         assert data["google"]["client_id"] is None
+        assert data["google"]["mobile_client_id"] is None
         assert "public, max-age=60" in response.headers.get("Cache-Control", "")
 
     def test_get_auth_config_with_facebook_configured(self, client, monkeypatch):
@@ -1143,6 +1158,8 @@ class TestDivingCenterAuthorization:
         monkeypatch.setenv("FACEBOOK_APP_ID", "fb_test_app_123")
         monkeypatch.setenv("FACEBOOK_APP_SECRET", "fb_test_secret_456")
         monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("GOOGLE_MOBILE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("GOOGLE_ALLOWED_CLIENT_IDS", raising=False)
 
         response = client.get("/api/v1/auth/config")
         assert response.status_code == 200
@@ -1165,6 +1182,8 @@ class TestDivingCenterAuthorization:
     def test_get_auth_config_with_google_configured(self, client, monkeypatch):
         """Test GET /api/v1/auth/config when Google is configured."""
         monkeypatch.setenv("GOOGLE_CLIENT_ID", "google_test_client_id_789")
+        monkeypatch.delenv("GOOGLE_MOBILE_CLIENT_ID", raising=False)
+        monkeypatch.delenv("GOOGLE_ALLOWED_CLIENT_IDS", raising=False)
         monkeypatch.delenv("FACEBOOK_APP_ID", raising=False)
         monkeypatch.delenv("FACEBOOK_APP_SECRET", raising=False)
 
@@ -1173,5 +1192,20 @@ class TestDivingCenterAuthorization:
         data = response.json()
         assert data["google"]["enabled"] is True
         assert data["google"]["client_id"] == "google_test_client_id_789"
+        assert data["google"]["mobile_client_id"] is None
         assert data["facebook"]["enabled"] is False
+
+    def test_get_auth_config_with_google_mobile_configured(self, client, monkeypatch):
+        """Test GET /api/v1/auth/config when Google mobile client ID is also configured."""
+        monkeypatch.setenv("GOOGLE_CLIENT_ID", "google_test_client_id_789")
+        monkeypatch.setenv("GOOGLE_MOBILE_CLIENT_ID", "google_mobile_client_id_abc")
+        monkeypatch.delenv("FACEBOOK_APP_ID", raising=False)
+        monkeypatch.delenv("FACEBOOK_APP_SECRET", raising=False)
+
+        response = client.get("/api/v1/auth/config")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["google"]["enabled"] is True
+        assert data["google"]["client_id"] == "google_test_client_id_789"
+        assert data["google"]["mobile_client_id"] == "google_mobile_client_id_abc"
 

@@ -32,6 +32,7 @@ from app.facebook_auth import (
 )
 from app.google_auth import (
     get_google_client_id,
+    get_google_mobile_client_id,
     get_or_create_google_user,
     is_google_auth_configured,
     verify_google_token,
@@ -101,6 +102,7 @@ def get_auth_config(response: Response):
         google=GoogleProviderConfig(
             enabled=google_configured,
             client_id=get_google_client_id() if google_configured else None,
+            mobile_client_id=get_google_mobile_client_id() if google_configured else None,
         ),
         facebook=FacebookProviderConfig(
             enabled=fb_configured,

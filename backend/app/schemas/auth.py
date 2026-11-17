@@ -19,6 +19,7 @@ class PasswordResetConfirm(BaseModel):
 class GoogleProviderConfig(BaseModel):
     enabled: bool
     client_id: str | None = None
+    mobile_client_id: str | None = None
 
 
 class FacebookProviderConfig(BaseModel):

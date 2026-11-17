@@ -19,6 +19,8 @@ from app.schemas import AvatarType
 # Google OAuth configuration
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+GOOGLE_MOBILE_CLIENT_ID = os.getenv("GOOGLE_MOBILE_CLIENT_ID")
+GOOGLE_ALLOWED_CLIENT_IDS = os.getenv("GOOGLE_ALLOWED_CLIENT_IDS")
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -26,22 +28,52 @@ logger = logging.getLogger(__name__)
 
 def is_google_auth_configured() -> bool:
     """Check if Google OAuth is configured."""
-    client_id = os.getenv("GOOGLE_CLIENT_ID")
-    return bool(client_id and client_id.strip())
+    client_ids = get_allowed_google_client_ids()
+    return bool(client_ids)
 
 
 def get_google_client_id() -> str | None:
-    """Get Google OAuth client ID if configured."""
-    if is_google_auth_configured():
-        return os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    """Get Google OAuth web client ID if configured."""
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    if client_id and client_id.strip():
+        return client_id.strip()
     return None
+
+
+def get_google_mobile_client_id() -> str | None:
+    """Get Google OAuth mobile client ID if configured."""
+    mobile_client_id = os.getenv("GOOGLE_MOBILE_CLIENT_ID")
+    if mobile_client_id and mobile_client_id.strip():
+        return mobile_client_id.strip()
+    return None
+
+
+def get_allowed_google_client_ids() -> set[str]:
+    """Get set of all allowed Google OAuth client IDs."""
+    client_ids = set()
+
+    web_id = os.getenv("GOOGLE_CLIENT_ID")
+    if web_id and web_id.strip():
+        client_ids.add(web_id.strip())
+
+    mobile_id = os.getenv("GOOGLE_MOBILE_CLIENT_ID")
+    if mobile_id and mobile_id.strip():
+        client_ids.add(mobile_id.strip())
+
+    extra_ids = os.getenv("GOOGLE_ALLOWED_CLIENT_IDS", "")
+    if extra_ids and extra_ids.strip():
+        for cid in extra_ids.split(","):
+            if cid.strip():
+                client_ids.add(cid.strip())
+
+    return client_ids
 
 
 # Validate Google OAuth configuration (only when actually using Google OAuth)
 def validate_google_config():
     """Validate that Google OAuth configuration is available"""
     if not is_google_auth_configured():
-        logger.error("GOOGLE_CLIENT_ID environment variable is not set")
+        logger.error("No Google Client ID environment variable is set")
         raise ValueError(
             "GOOGLE_CLIENT_ID environment variable is required for Google OAuth"
         )
@@ -58,7 +90,7 @@ def verify_google_token(token: str) -> dict[str, Any]:
     Verify Google ID token and return user information
 
     Args:
-        token: Google ID token from frontend
+        token: Google ID token from frontend or mobile client
 
     Returns:
         Dict containing user information from Google
@@ -81,16 +113,22 @@ def verify_google_token(token: str) -> dict[str, Any]:
                 "Invalid token format: JWT token must have 3 parts separated by dots"
             )
 
-        # Verify the token
-        idinfo = id_token.verify_oauth2_token(
-            token, requests.Request(), GOOGLE_CLIENT_ID
-        )
+        allowed_client_ids = get_allowed_google_client_ids()
 
-        # Check if the token is still valid
-        if idinfo["aud"] != GOOGLE_CLIENT_ID:
-            raise GoogleAuthError("Wrong audience.")
+        # Verify the token without upfront audience restriction so multi-client IDs are handled
+        idinfo = id_token.verify_oauth2_token(token, requests.Request())
 
-        if idinfo["iss"] not in ["accounts.google.com", "https://accounts.google.com"]:
+        # Validate that token audience matches one of the allowed client IDs
+        token_aud = idinfo.get("aud")
+        if token_aud not in allowed_client_ids:
+            raise GoogleAuthError(
+                f"Wrong audience: {token_aud} not in allowed client IDs"
+            )
+
+        if idinfo.get("iss") not in [
+            "accounts.google.com",
+            "https://accounts.google.com",
+        ]:
             raise GoogleAuthError("Wrong issuer.")
 
         return idinfo

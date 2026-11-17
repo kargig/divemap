@@ -1,22 +1,25 @@
 import os
 import types
+
 import pytest
 from fastapi import HTTPException
 
 from app.google_auth import (
+    GoogleAuthError,
+    authenticate_google_user,
+    get_or_create_google_user,
     validate_google_config,
     verify_google_token,
-    get_or_create_google_user,
-    authenticate_google_user,
-    GoogleAuthError,
 )
 from app.models import User
 
 
 def test_validate_google_config_missing(monkeypatch):
     import app.google_auth as gauth
-    # Ensure module-level constant reflects missing env
+    # Ensure all client ID envs are cleared
     monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_MOBILE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_ALLOWED_CLIENT_IDS", raising=False)
     monkeypatch.setattr(gauth, "GOOGLE_CLIENT_ID", None, raising=False)
     with pytest.raises(ValueError):
         gauth.validate_google_config()
@@ -34,11 +37,12 @@ def test_verify_google_token_invalid_format(monkeypatch):
 def test_verify_google_token_success(monkeypatch):
     import app.google_auth as gauth
     monkeypatch.setenv("GOOGLE_CLIENT_ID", "dummy-client-id")
-    monkeypatch.setattr(gauth, "GOOGLE_CLIENT_ID", "dummy-client-id", raising=False)
+    monkeypatch.delenv("GOOGLE_MOBILE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("GOOGLE_ALLOWED_CLIENT_IDS", raising=False)
 
     class DummyIdToken:
         @staticmethod
-        def verify_oauth2_token(token, request, client_id):
+        def verify_oauth2_token(token, request, audience=None):
             return {
                 "aud": "dummy-client-id",
                 "iss": "accounts.google.com",
@@ -46,13 +50,100 @@ def test_verify_google_token_success(monkeypatch):
                 "sub": "google-sub-123",
             }
 
-    # Patch module reference
     monkeypatch.setattr(gauth, "id_token", DummyIdToken)
-    # requests.Request() is used only for type; leave as-is
 
     info = gauth.verify_google_token("header.payload.sig")
     assert info["email"] == "user@example.com"
     assert info["sub"] == "google-sub-123"
+
+
+def test_verify_google_token_mobile_client_id_success(monkeypatch):
+    import app.google_auth as gauth
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "dummy-web-client-id")
+    monkeypatch.setenv("GOOGLE_MOBILE_CLIENT_ID", "dummy-mobile-client-id")
+    monkeypatch.delenv("GOOGLE_ALLOWED_CLIENT_IDS", raising=False)
+
+    class DummyIdToken:
+        @staticmethod
+        def verify_oauth2_token(token, request, audience=None):
+            return {
+                "aud": "dummy-mobile-client-id",
+                "iss": "https://accounts.google.com",
+                "email": "mobile_user@example.com",
+                "sub": "google-sub-456",
+            }
+
+    monkeypatch.setattr(gauth, "id_token", DummyIdToken)
+
+    info = gauth.verify_google_token("header.payload.sig")
+    assert info["email"] == "mobile_user@example.com"
+    assert info["sub"] == "google-sub-456"
+    assert info["aud"] == "dummy-mobile-client-id"
+
+
+def test_verify_google_token_allowed_client_ids_success(monkeypatch):
+    import app.google_auth as gauth
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "dummy-web-client-id")
+    monkeypatch.setenv("GOOGLE_ALLOWED_CLIENT_IDS", "extra-client-1, extra-client-2")
+
+    class DummyIdToken:
+        @staticmethod
+        def verify_oauth2_token(token, request, audience=None):
+            return {
+                "aud": "extra-client-2",
+                "iss": "accounts.google.com",
+                "email": "extra_user@example.com",
+                "sub": "google-sub-789",
+            }
+
+    monkeypatch.setattr(gauth, "id_token", DummyIdToken)
+
+    info = gauth.verify_google_token("header.payload.sig")
+    assert info["aud"] == "extra-client-2"
+
+
+def test_verify_google_token_wrong_audience(monkeypatch):
+    import app.google_auth as gauth
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "dummy-web-client-id")
+    monkeypatch.setenv("GOOGLE_MOBILE_CLIENT_ID", "dummy-mobile-client-id")
+
+    class DummyIdToken:
+        @staticmethod
+        def verify_oauth2_token(token, request, audience=None):
+            return {
+                "aud": "unauthorized-client-id",
+                "iss": "accounts.google.com",
+                "email": "attacker@example.com",
+                "sub": "google-sub-bad",
+            }
+
+    monkeypatch.setattr(gauth, "id_token", DummyIdToken)
+
+    with pytest.raises(GoogleAuthError) as exc_info:
+        gauth.verify_google_token("header.payload.sig")
+    assert "Wrong audience" in str(exc_info.value)
+    assert "unauthorized-client-id not in allowed client IDs" in str(exc_info.value)
+
+
+def test_verify_google_token_wrong_issuer(monkeypatch):
+    import app.google_auth as gauth
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "dummy-client-id")
+
+    class DummyIdToken:
+        @staticmethod
+        def verify_oauth2_token(token, request, audience=None):
+            return {
+                "aud": "dummy-client-id",
+                "iss": "https://evil-issuer.com",
+                "email": "user@example.com",
+                "sub": "google-sub-123",
+            }
+
+    monkeypatch.setattr(gauth, "id_token", DummyIdToken)
+
+    with pytest.raises(GoogleAuthError) as exc_info:
+        gauth.verify_google_token("header.payload.sig")
+    assert "Wrong issuer" in str(exc_info.value)
 
 
 def test_get_or_create_google_user_existing_updates(db_session):
