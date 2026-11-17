@@ -59,7 +59,15 @@ from .dives_utils import _build_user_public_info, generate_dive_name
 from .imports.common import find_existing_dive
 
 
-def _format_dive_response(db: Session, dive_id: int) -> DiveResponse:
+def _format_dive_response(
+    db: Session,
+    dive_id: int,
+    sync_status: str | None = "created",
+    is_duplicate: bool | None = False,
+    existing_dive_id: int | None = None,
+    existing_dive_name: str | None = None,
+    message: str | None = None,
+) -> DiveResponse:
     """Helper to query dive with all eager relationships and format as DiveResponse."""
     db_dive = (
         db.query(Dive)
@@ -210,6 +218,11 @@ def _format_dive_response(db: Session, dive_id: int) -> DiveResponse:
         "water_temperature": parsed_info.get("water_temperature"),
         "deco_model": parsed_info.get("deco_model"),
         "weights": parsed_info.get("weights"),
+        "sync_status": sync_status,
+        "is_duplicate": is_duplicate,
+        "existing_dive_id": existing_dive_id,
+        "existing_dive_name": existing_dive_name,
+        "message": message,
     }
 
     return DiveResponse(**dive_dict)
@@ -374,7 +387,19 @@ async def create_dive(
             db.commit()
             db.refresh(existing_dive)
 
-        return _format_dive_response(db, existing_dive.id)
+        message = (
+            f"Dive on {existing_dive.dive_date} was recognized as a duplicate and merged with "
+            f"existing Dive #{existing_dive.id} ('{existing_dive.name}')."
+        )
+        return _format_dive_response(
+            db,
+            existing_dive.id,
+            sync_status="duplicate_merged",
+            is_duplicate=True,
+            existing_dive_id=existing_dive.id,
+            existing_dive_name=existing_dive.name,
+            message=message,
+        )
 
     db_dive = Dive(
         user_id=current_user.id,
@@ -472,7 +497,12 @@ async def create_dive(
 
         db.commit()
 
-    return _format_dive_response(db, db_dive.id)
+    return _format_dive_response(
+        db,
+        db_dive.id,
+        sync_status="created",
+        is_duplicate=False,
+    )
 
 
 @router.post("/check-duplicates", response_model=DiveDuplicateCheckResponse)
@@ -512,6 +542,7 @@ def check_dive_duplicates(
                 DiveDuplicateMatchItem(
                     index=idx,
                     existing_dive_id=existing.id,
+                    existing_dive_name=existing.name,
                     dive_date=item.dive_date,
                 )
             )

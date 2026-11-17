@@ -83,6 +83,9 @@ class TestDives:
         assert resp1.status_code == status.HTTP_200_OK
         data1 = resp1.json()
         dive_id = data1["id"]
+        assert data1["sync_status"] == "created"
+        assert data1["is_duplicate"] is False
+        assert data1["existing_dive_id"] is None
 
         # 2. Submit duplicate dive (depth within +/- 0.5m, e.g. 24.5 vs 24.2)
         duplicate_data = {
@@ -98,8 +101,16 @@ class TestDives:
         assert resp2.status_code == status.HTTP_200_OK
         data2 = resp2.json()
 
-        # Must return the same existing dive id
+        # Must return the same existing dive id and duplicate metadata
         assert data2["id"] == dive_id
+        assert data2["sync_status"] == "duplicate_merged"
+        assert data2["is_duplicate"] is True
+        assert data2["existing_dive_id"] == dive_id
+        assert data2["existing_dive_name"] == "First Entry"
+        assert (
+            f"recognized as a duplicate and merged with existing Dive #{dive_id}"
+            in data2["message"]
+        )
 
         # Must not create a duplicate row in database
         total_dives = (
@@ -242,6 +253,10 @@ class TestDives:
         assert len(data["duplicates"]) == 1
         assert data["duplicates"][0]["index"] == 0
         assert data["duplicates"][0]["existing_dive_id"] == created_id
+        assert (
+            data["duplicates"][0]["existing_dive_name"]
+            == f"{test_dive_site.name} - 2025/09/12"
+        )
         assert data["duplicates"][0]["dive_date"] == "2025-09-12"
 
         # 3. Check duplicates with raw list payload

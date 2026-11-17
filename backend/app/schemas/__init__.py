@@ -1656,6 +1656,13 @@ class DiveResponse(DiveBase):
     deco_model: str | None = None
     weights: str | None = None
 
+    # Duplicate / sync status metadata
+    sync_status: str | None = "created"  # "created" | "duplicate_merged"
+    is_duplicate: bool | None = False
+    existing_dive_id: int | None = None
+    existing_dive_name: str | None = None
+    message: str | None = None
+
     @field_validator("created_at", "updated_at", mode="before")
     @classmethod
     def normalize_datetime_to_utc(cls, v, info: ValidationInfo):
@@ -1678,6 +1685,7 @@ class DiveDuplicateCheckRequest(BaseModel):
 class DiveDuplicateMatchItem(BaseModel):
     index: int
     existing_dive_id: int
+    existing_dive_name: str | None = None
     dive_date: str
 
 
