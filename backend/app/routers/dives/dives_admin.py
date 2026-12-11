@@ -14,25 +14,14 @@ full access to all dives regardless of ownership.
 
 from datetime import UTC, datetime
 
-import orjson
 from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi.responses import Response
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
-
-from app.services.entity_audit_service import log_entity_mutation, snapshot_orm_fields
-
-
-class ORJSONResponse(Response):
-    media_type = "application/json"
-
-    def render(self, content: any) -> bytes:
-        return orjson.dumps(content, default=str)
-
 
 from app.models import DiveSite, DiveSiteAlias, DivingCenter, get_difficulty_id_by_code
 from app.schemas import DiveListResponse, DiveResponse, DiveUpdate
 from app.services.dive_profile_parser import parse_dive_information_text
+from app.services.entity_audit_service import log_entity_mutation, snapshot_orm_fields
 
 from .dives_shared import (
     AvailableTag,

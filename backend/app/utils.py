@@ -2,7 +2,7 @@ import re
 import unicodedata
 from datetime import UTC, datetime
 
-import orjson
+import meteorjson as orjson
 from cachetools import TTLCache, cached
 from fastapi import Request
 from sqlalchemy.orm import Session

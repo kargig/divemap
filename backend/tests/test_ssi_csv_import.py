@@ -1,6 +1,6 @@
 import pytest
 import io
-import orjson
+import meteorjson as orjson
 from fastapi import UploadFile
 from app.routers.dives.imports.ssi_csv import process_csv_import
 from app.models import DivingCenter

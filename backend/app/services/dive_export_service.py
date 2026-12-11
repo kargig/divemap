@@ -5,7 +5,7 @@ from datetime import datetime, time, timedelta
 from typing import Any
 from xml.dom import minidom
 
-import orjson
+import meteorjson as orjson
 
 from app.models import Dive, DiveSite
 from app.services.dive_profile_parser import (

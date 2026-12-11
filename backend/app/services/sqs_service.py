@@ -10,7 +10,7 @@ import os
 from itertools import batched
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 
 try:
     import boto3

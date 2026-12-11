@@ -386,7 +386,7 @@ async def list_all_users(
 
     # Convert SQLAlchemy User objects to Pydantic models, then to dictionaries
     # Use orjson for optimized serialization (handles datetime natively)
-    import orjson
+    import meteorjson as orjson
     from fastapi.responses import Response
 
     user_list = []

@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, ORJSONResponse
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy import func
@@ -18,6 +18,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning, module="passlib")
 
 # Lazy imports for faster startup - only import when needed
 from app.database import engine, get_db
+from app.json_response import MeteorJSONResponse
 from app.limiter import limiter
 from app.models import (
     Base,
@@ -140,7 +141,7 @@ app = FastAPI(
     description="Scuba diving site and center review platform",
     version="1.0.0",
     lifespan=lifespan,
-    default_response_class=ORJSONResponse,
+    default_response_class=MeteorJSONResponse,
 )
 
 # Add rate limiter to app state

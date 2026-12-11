@@ -2,7 +2,7 @@ import os
 from urllib.parse import urlparse
 
 import httpx
-import orjson
+import meteorjson as orjson
 from fastapi import Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 

@@ -2,7 +2,7 @@ import logging
 from datetime import datetime
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 
 logger = logging.getLogger(__name__)
 

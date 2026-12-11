@@ -1,4 +1,4 @@
-import orjson
+import meteorjson as orjson
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 

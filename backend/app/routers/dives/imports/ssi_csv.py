@@ -2,7 +2,7 @@ import csv
 import io
 import re
 
-import orjson
+import meteorjson as orjson
 from fastapi import Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 

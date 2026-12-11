@@ -3,7 +3,7 @@ import os
 import re
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 logger = logging.getLogger(__name__)

@@ -2,7 +2,7 @@ import logging
 import os
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 
 logger = logging.getLogger(__name__)

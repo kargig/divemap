@@ -124,7 +124,7 @@ class TestDiveExportService:
         # Profile has NO cylinders
         profile_data = {"samples": []}
         # Dive has gas_bottles_used in DB
-        import orjson
+        import meteorjson as orjson
 
         sample_dive.gas_bottles_used = orjson.dumps(
             {
@@ -153,7 +153,7 @@ class TestDiveExportService:
         json_output_bytes = service.export_to_suunto_json(
             sample_dive, sample_profile_data
         )
-        import orjson
+        import meteorjson as orjson
 
         data = orjson.loads(json_output_bytes)
 

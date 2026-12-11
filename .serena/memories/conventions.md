@@ -8,7 +8,7 @@
 ## Backend
 - **Environment**: Use `backend/divemap_venv`.
 - **Validation**: Strict Pydantic schemas in `schemas.py`.
-- **Performance**: `orjson` preferred. Constant data structures at module level. O(1) membership checks.
+- **Performance**: `meteorjson` preferred (`import meteorjson as orjson`). Do not depend on the `orjson` package. Constant data structures at module level. O(1) membership checks.
 - **Tests**: Safe test script `mem:backend/core`.
 
 ## Frontend

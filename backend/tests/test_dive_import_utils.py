@@ -1,7 +1,7 @@
 
 import pytest
 import json
-import orjson
+import meteorjson as orjson
 from app.routers.dives.imports.gas_utils import create_structured_gas_data
 from app.routers.dives.imports.subsurface import parse_cylinder
 import xml.etree.ElementTree as ET

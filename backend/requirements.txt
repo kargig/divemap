@@ -115,6 +115,8 @@ markupsafe==3.0.4
     # via
     #   jinja2
     #   mako
+meteorjson==3.13.0
+    # via divemap-backend
 multidict==7.1.0
     # via
     #   aiohttp
@@ -128,8 +130,6 @@ numpy==2.4.6
 octo-deco @ https://github.com/kargig/divemap/releases/download/deps-v1/octo_deco-2.0.3-cp313-cp313-linux_x86_64.whl
     # via divemap-backend
 openai==1.98.0
-    # via divemap-backend
-orjson==3.13.0
     # via divemap-backend
 packaging==26.3
     # via limits

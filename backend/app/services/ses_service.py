@@ -27,7 +27,7 @@ except ImportError:
             yield batch
 
 
-import orjson
+import meteorjson as orjson
 
 try:
     import boto3

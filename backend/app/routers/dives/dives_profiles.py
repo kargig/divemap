@@ -18,7 +18,7 @@ import os
 import tempfile
 from datetime import datetime
 
-import orjson
+import meteorjson as orjson
 from fastapi import Depends, File, HTTPException, Response, UploadFile, status
 from sqlalchemy.orm import Session
 

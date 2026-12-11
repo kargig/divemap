@@ -8,7 +8,7 @@
 - **Authentication**: PyJWT (OAuth with Google Identity Services)
 - **Task Queue**: Celery with Redis
 - **Testing**: Pytest
-- **Other**: `orjson` for JSON performance, `pydantic` for validation.
+- **Other**: `meteorjson` for JSON performance, `pydantic` for validation.
 
 ## Frontend
 - **Framework**: React (Vite)

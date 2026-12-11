@@ -1,6 +1,6 @@
 from datetime import datetime
 
-import orjson
+import meteorjson as orjson
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 

@@ -1,6 +1,7 @@
+import meteorjson as orjson
 import pytest
 from fastapi.testclient import TestClient
-import orjson
+
 
 def test_import_suunto_json(client, auth_headers):
     # Mock data for Format A

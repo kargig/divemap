@@ -1,6 +1,8 @@
+import meteorjson as orjson
 import pytest
-import orjson
+
 from app.routers.dives.imports.suunto_parser import parse_suunto_json_file
+
 
 def test_parse_suunto_format_a():
     # Suunto D5 / EON Core style

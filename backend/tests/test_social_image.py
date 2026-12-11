@@ -87,8 +87,8 @@ def test_generate_social_image_with_string_data(client, user_token, test_dive, d
     with patch("httpx.AsyncClient.get", return_value=mock_response):
         with patch("os.getenv", side_effect=lambda k, d=None: "example.com" if k == "R2_PUBLIC_DOMAIN" else d):
             with patch("app.services.r2_storage_service.r2_storage.download_profile", return_value=io.BytesIO(b"{}").getvalue()):
-                # We mock orjson.loads to return our string-based data
-                with patch("orjson.loads", return_value=string_profile_data):
+                # Profile JSON is parsed with meteorjson (imported as orjson).
+                with patch("meteorjson.loads", return_value=string_profile_data):
                     # Update dive to have a .json path
                     test_dive.profile_xml_path = "test.json"
 

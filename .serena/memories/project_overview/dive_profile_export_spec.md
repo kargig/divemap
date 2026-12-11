@@ -62,7 +62,7 @@ A structured JSON format used internally by the Suunto App and exportable via to
 ### Phase 2: Implement Exporters
 1. **`export_to_subsurface`**: Generate XML string mapping `profile_data['samples']` to `<sample>` tags.
 2. **`export_to_fit`**: Use `garmin_fit_sdk.Encoder` to write `file_id`, `dive_summary`, `session`, and iterate samples to write `record` messages converting depth to mm.
-3. **`export_to_suunto_json`**: Construct and serialize the Suunto JSON dict structure using `orjson`.
+3. **`export_to_suunto_json`**: Construct and serialize the Suunto JSON dict structure using `meteorjson`.
 
 ### Phase 3: Router Integration
 1. Add endpoint `@router.get("/{dive_id}/export/{format}")`.

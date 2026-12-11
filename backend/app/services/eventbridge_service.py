@@ -10,7 +10,7 @@ import logging
 import os
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 
 try:
     import boto3

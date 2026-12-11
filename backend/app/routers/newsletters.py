@@ -7,7 +7,7 @@ from datetime import date, datetime, time, timedelta
 from difflib import SequenceMatcher
 from email import message_from_bytes
 
-import orjson
+import meteorjson as orjson
 from fastapi import (
     APIRouter,
     BackgroundTasks,

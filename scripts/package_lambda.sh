@@ -148,7 +148,7 @@ if [[ ! -f "app/services/ses_service.py" ]]; then
 fi
 
 # Install dependencies using uv inside an AWS Lambda compatible Docker image
-# This guarantees that C-bound libraries (orjson, cryptography) are compiled
+# This guarantees that C-bound libraries (meteorjson, cryptography) are compiled
 # specifically for the Amazon Linux environment that Lambda uses.
 echo -e "${YELLOW}Building dependencies via Docker using uv (public.ecr.aws/sam/build-python3.13)...${NC}"
 
@@ -164,7 +164,7 @@ docker run --rm -v "$PWD":/var/task "public.ecr.aws/sam/build-python3.13" \
 rm -f requirements.txt
 
 # Verify dependencies were installed
-if [[ ! -d "boto3" ]] || [[ ! -d "jinja2" ]] || [[ ! -d "pywebpush" ]] || [[ ! -d "cryptography" ]] || [[ ! -d "orjson" ]]; then
+if [[ ! -d "boto3" ]] || [[ ! -d "jinja2" ]] || [[ ! -d "pywebpush" ]] || [[ ! -d "cryptography" ]] || [[ ! -d "meteorjson" ]]; then
   echo -e "${RED}Error: Dependencies not installed correctly${NC}"
   exit 1
 fi

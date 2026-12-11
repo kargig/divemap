@@ -1,6 +1,6 @@
 import re
 
-import orjson
+import meteorjson as orjson
 
 # Tank matching constants
 TANK_DEFINITIONS = [

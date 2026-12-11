@@ -2,8 +2,8 @@ import logging
 import os
 from typing import Any
 
+import meteorjson as orjson
 import openai
-import orjson
 from pydantic import BaseModel
 from tenacity import retry, stop_after_attempt, wait_exponential
 
