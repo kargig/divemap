@@ -46,7 +46,7 @@ Merges to main do not deploy by themselves.
 
 ## Daily dump
 
-Cron runs `$DIVEMAP_ROOT/bin/dump-and-restore.sh`. Success and failure mail `MAILTO`. Keep 14 objects under `db-backups/daily/` in R2.
+Cron runs `$DIVEMAP_ROOT/bin/dump-and-restore.sh`. The script starts the Fly DB machine, pauses autostop for the restore, then turns autostop back on. Success and failure mail `MAILTO` through SES when `AWS_SES_FROM_EMAIL` is set, because unauthenticated host mail is rejected by the inbound MX. Keep 14 objects under `db-backups/daily/` in R2.
 
 ## Encrypted-disk reboot
 
