@@ -29,6 +29,7 @@ from app.models import (
     ParsedDiveTrip,
     SiteRating,
 )
+from app.read_only import is_read_only, read_only_response, request_allowed_in_read_only
 from app.utils import format_ip_for_logging, get_client_ip, is_private_ip
 
 # Startup timing for performance monitoring
@@ -249,6 +250,15 @@ app.add_middleware(
     ],
     max_age=3600,
 )
+
+
+@app.middleware("http")
+async def enforce_read_only(request: Request, call_next):
+    if is_read_only() and not request_allowed_in_read_only(
+        request.method, request.url.path
+    ):
+        return read_only_response()
+    return await call_next(request)
 
 
 # Fix request URL scheme based on X-Forwarded-Proto header

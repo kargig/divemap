@@ -67,16 +67,26 @@ done
 
 echo "🚀 Starting application..."
 
-# Generate LLM content (runs in background to not block startup)
-echo "🤖 Checking LLM content (background)..."
-python generate_static_content.py > /tmp/llm_gen.log 2>&1 &
+if [ "$READ_ONLY" = "true" ] || [ "$READ_ONLY" = "1" ]; then
+    echo "READ_ONLY set: skipping LLM content generation and migrations"
+else
+    echo "🤖 Checking LLM content (background)..."
+    python generate_static_content.py > /tmp/llm_gen.log 2>&1 &
+fi
 
 # Check if we're in development mode
 if [ "$ENVIRONMENT" = "development" ]; then
     echo "🔄 Development mode detected - enabling auto-reload with Uvicorn"
-    # python run_migrations.py && gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --reload --forwarded-allow-ips '*' --access-logfile -
-    python run_migrations.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --proxy-headers --forwarded-allow-ips '*'
+    if [ "$READ_ONLY" = "true" ] || [ "$READ_ONLY" = "1" ]; then
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --proxy-headers --forwarded-allow-ips '*'
+    else
+        python run_migrations.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --proxy-headers --forwarded-allow-ips '*'
+    fi
 else
     echo "🚀 Production mode - starting Gunicorn with 4 workers"
-    python run_migrations.py && gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --forwarded-allow-ips '*' --access-logfile -
+    if [ "$READ_ONLY" = "true" ] || [ "$READ_ONLY" = "1" ]; then
+        gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --forwarded-allow-ips '*' --access-logfile -
+    else
+        python run_migrations.py && gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --forwarded-allow-ips '*' --access-logfile -
+    fi
 fi
