@@ -15,6 +15,7 @@ test('shouldFailover on Cloudflare origin errors', () => {
   assert.equal(shouldFailover({ status: 522 }), true);
   assert.equal(shouldFailover({ status: 523 }), true);
   assert.equal(shouldFailover({ status: 530 }), true);
+  assert.equal(shouldFailover({ status: 502 }), true);
   assert.equal(shouldFailover({ status: 200 }), false);
   assert.equal(shouldFailover({ status: 503 }), false);
 });

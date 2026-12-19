@@ -1,4 +1,4 @@
-const FAILOVER_STATUSES = new Set([521, 522, 523, 530]);
+const FAILOVER_STATUSES = new Set([502, 521, 522, 523, 530]);
 
 export function buildOriginUrl(request, origin) {
   const incoming = new URL(request.url);
