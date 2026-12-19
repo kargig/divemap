@@ -1,0 +1,22 @@
+FROM nginx:alpine
+
+RUN apk add --no-cache \
+    curl \
+    && rm -rf /var/cache/apk/*
+
+COPY prod-compose.conf /etc/nginx/nginx.conf
+COPY loading.html /usr/share/nginx/html/loading.html
+COPY frontend-build/ /usr/share/nginx/html/
+
+RUN chown -R nginx:nginx /usr/share/nginx/html/ && \
+    chown -R nginx:nginx /var/cache/nginx && \
+    chown -R nginx:nginx /var/log/nginx && \
+    chown -R nginx:nginx /etc/nginx/conf.d && \
+    chown nginx:nginx /etc/nginx/nginx.conf && \
+    chmod 644 /etc/nginx/nginx.conf && \
+    touch /var/run/nginx.pid && \
+    chown -R nginx:nginx /var/run/nginx.pid
+
+EXPOSE 8000
+
+CMD ["nginx", "-g", "daemon off;"]
