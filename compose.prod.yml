@@ -1,0 +1,95 @@
+name: divemap
+
+services:
+  db:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    image: divemap-db:prod
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-divemap}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - divemap_prod
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    security_opt:
+      - no-new-privileges:true
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: divemap-backend:prod
+    restart: unless-stopped
+    env_file:
+      - ${DIVEMAP_ENV_FILE:-/opt/divemap/.env}
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE:-divemap}
+      FRONTEND_URL: ${FRONTEND_URL:-https://divemap.blue}
+      SUSPICIOUS_PROXY_CHAIN_LENGTH: ${SUSPICIOUS_PROXY_CHAIN_LENGTH:-4}
+      READ_ONLY: "false"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - divemap_prod
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+    security_opt:
+      - no-new-privileges:true
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile.compose
+    image: divemap-nginx:prod
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - divemap_prod
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/nginx-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    security_opt:
+      - no-new-privileges:true
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      nginx:
+        condition: service_healthy
+    networks:
+      - divemap_prod
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  mysql_data:
+  uploads:
+
+networks:
+  divemap_prod:
+    driver: bridge
