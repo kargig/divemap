@@ -11,6 +11,7 @@ This document provides comprehensive information about deploying the Divemap app
    - [Makefile Deployment](#2-makefile-deployment-legacy-separate-apps)
    - [Docker Compose](#3-docker-compose-development)
    - [Fly.io](#4-flyio-production)
+   - [Compose production](compose-production.md) - writable primary after the Fly-to-Compose migration
    - [Kubernetes](#5-kubernetes-enterprise)
 4. [Infrastructure Components](#infrastructure-components)
 5. [Environment Configuration](#environment-configuration)
@@ -350,6 +351,10 @@ docker run divemap_frontend_dev npm run test:e2e
 | **Security** | ⚠️ Dev tools | ✅ Clean | Enhanced |
 
 **💡 Tip**: Use `Dockerfile.dev` for development and testing, `Dockerfile` for production deployment.
+
+## Compose Production
+
+See [compose-production.md](compose-production.md) for Compose on the primary host, the manual deploy script, daily dumps, and Fly standby.
 
 ### 4. Fly.io (Production)
 
