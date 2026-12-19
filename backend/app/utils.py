@@ -151,8 +151,8 @@ def increment_view_count(db: Session, model_class, item_id: int):
 def get_client_ip(request: Request) -> str:
     """
     Get the client's real IP address checking headers in order of preference:
-    1. Fly-Client-IP (Fly.io specific)
-    2. CF-Connecting-IP (Cloudflare)
+    1. CF-Connecting-IP (Cloudflare)
+    2. Fly-Client-IP (Fly.io specific)
     3. X-Real-IP (Nginx, Apache)
     4. X-Forwarded-For (Standard proxy header)
     5. True-Client-IP (Akamai, Cloudflare)
@@ -174,17 +174,17 @@ def get_client_ip(request: Request) -> str:
         client_ip = get_client_ip(request)
         print(f"Request from IP: {client_ip}")
     """
-    # Check Fly.io specific header first
+    if "CF-Connecting-IP" in request.headers:
+        cf_ip = request.headers["CF-Connecting-IP"]
+        if not is_private_ip(cf_ip) and not is_localhost_ip(cf_ip):
+            return cf_ip
+
     if "Fly-Client-IP" in request.headers:
         fly_ip = request.headers["Fly-Client-IP"]
         # Only trust Fly-Client-IP if it's a public IP
         # This prevents internal Fly IPs (fdaa:...) from being used as client IP
         if not is_private_ip(fly_ip) and not is_localhost_ip(fly_ip):
             return fly_ip
-
-    # Check Cloudflare header
-    if "CF-Connecting-IP" in request.headers:
-        return request.headers["CF-Connecting-IP"]
 
     # Check X-Real-IP header (common with Nginx, Apache)
     if "X-Real-IP" in request.headers:
