@@ -1,0 +1,5 @@
+{
+  "name": "divemap-failover-worker",
+  "private": true,
+  "type": "module"
+}

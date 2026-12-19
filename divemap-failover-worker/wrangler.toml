@@ -1,0 +1,8 @@
+name = "divemap-failover-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+workers_dev = false
+
+routes = [
+  { pattern = "divemap.blue/*", zone_name = "divemap.blue" }
+]

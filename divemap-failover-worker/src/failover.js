@@ -1,0 +1,36 @@
+const FAILOVER_STATUSES = new Set([521, 522, 523, 530]);
+
+export function buildOriginUrl(request, origin) {
+  const incoming = new URL(request.url);
+  return `${origin}${incoming.pathname}${incoming.search}`;
+}
+
+export function shouldFailover(result) {
+  if (!result) {
+    return true;
+  }
+  if (result instanceof Error) {
+    return true;
+  }
+  return FAILOVER_STATUSES.has(result.status);
+}
+
+export function isLlmWorkerPath(pathname) {
+  if (pathname === '/llms.txt' || pathname === '/robots.txt') {
+    return true;
+  }
+  if (pathname.startsWith('/sitemap') && pathname.endsWith('.xml')) {
+    return true;
+  }
+  return pathname.endsWith('.md');
+}
+
+export function copyVisitorHeaders(request) {
+  const headers = new Headers(request.headers);
+  const connectingIp = request.headers.get('CF-Connecting-IP');
+  if (connectingIp) {
+    headers.set('CF-Connecting-IP', connectingIp);
+  }
+  headers.delete('Host');
+  return headers;
+}
