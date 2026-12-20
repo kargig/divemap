@@ -23,13 +23,16 @@ To solve this problem safely without losing data, this skill bundles a sophistic
 ### The Cleanup Strategy
 The bundled cleanup script (`scripts/cleanup_branches.sh`) performs a multi-stage validation before deleting any branch:
 
-1. **Remote Cleanup:** It first cleans up remote tracking branches (`origin/*`).
-   - If a branch is fully merged into `origin/main`, it deletes it.
-   - For squash-merged branches, it uses the GitHub CLI (`gh`) to check if the latest commit on the PR matches the latest commit on the remote branch. If they match, it deletes the branch safely.
-2. **Local Cleanup:** It performs a similar check for local branches.
-   - It attempts a native safe delete (`git branch -d`).
-   - If that fails, it verifies the branch against merged PRs using `gh`. It ensures the local commit hash matches the PR's pre-squash commit hash. If they match, it means no unpushed local work exists, and it deletes the branch (`git branch -D`).
-3. **Resiliency:** The script includes an exponential backoff mechanism (up to 8 retries, waiting up to 256 seconds) to handle GitHub API rate limit errors gracefully, preventing silent failures.
+1. **Merged PR lookup:** It loads every merged PR, not a fixed recent window. Branch names can match the PR head, or local names like `pr-261`.
+2. **Safe-delete checks:** A tip is deleted only when at least one of these is true:
+   - It is an ancestor of `main`.
+   - Every unique commit already has an equivalent patch on `main` (`git cherry`).
+   - The tip SHA matches the merged PR head.
+   - The combined branch patch matches the squash commit on `main`.
+   - The tip tree matches the merged PR head tree, even if SHAs were rewritten.
+   - The tip is an ancestor of the merged PR head, so the local branch is only behind.
+3. **Worktrees:** Branches checked out in another worktree are skipped.
+4. **Resiliency:** GitHub API calls retry with exponential backoff on rate limits.
 
 ### Running the Cleanup Script
 
@@ -37,10 +40,10 @@ To execute a safe cleanup of both local and remote branches:
 
 ```bash
 # To perform a dry run (shows what would be deleted without making any changes)
-bash scripts/cleanup_branches.sh --dry-run
+bash .gemini/skills/branch-management/scripts/cleanup_branches.sh --dry-run
 
 # To perform the actual cleanup
-bash scripts/cleanup_branches.sh
+bash .gemini/skills/branch-management/scripts/cleanup_branches.sh
 ```
 
 **Note:** The script relies on the GitHub CLI (`gh`). Ensure `gh` is installed and authenticated for squash-merge detection to function properly.
