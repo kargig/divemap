@@ -102,7 +102,9 @@ def get_auth_config(response: Response):
         google=GoogleProviderConfig(
             enabled=google_configured,
             client_id=get_google_client_id() if google_configured else None,
-            mobile_client_id=get_google_mobile_client_id() if google_configured else None,
+            mobile_client_id=get_google_mobile_client_id()
+            if google_configured
+            else None,
         ),
         facebook=FacebookProviderConfig(
             enabled=fb_configured,
