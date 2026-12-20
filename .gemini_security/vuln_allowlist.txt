@@ -1,0 +1,4 @@
+Vulnerability: VULN-001
+Location: backend/app/services/dive_profile_parser.py
+Line Content: import xml.etree.ElementTree as ET
+Justification: Modern Python versions (3.7+) are not vulnerable to XXE Expansion in ElementTree. While DoS is still a theoretical risk, the user has accepted this risk given the environment.
