@@ -34,3 +34,14 @@ export function copyVisitorHeaders(request) {
   headers.delete('Host');
   return headers;
 }
+
+export function applyOriginAuth(headers, origin, primaryOrigin, accessClientId, accessClientSecret) {
+  if (origin !== primaryOrigin) {
+    return headers;
+  }
+  if (accessClientId && accessClientSecret) {
+    headers.set('CF-Access-Client-Id', accessClientId);
+    headers.set('CF-Access-Client-Secret', accessClientSecret);
+  }
+  return headers;
+}

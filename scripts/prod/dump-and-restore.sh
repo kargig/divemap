@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT="${DIVEMAP_ROOT:-/opt/divemap}"
 SRC="$ROOT/src"
+BACKUP_ENV="$ROOT/.divemap_backups"
 COMPOSE=(docker compose --project-directory "$SRC" -f "$SRC/compose.prod.yml" --env-file "$ROOT/.env")
 STAMP=$(date -u +%F)
 WORKDIR=$(mktemp -d)
@@ -67,6 +68,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
+if [ ! -f "$BACKUP_ENV" ]; then
+  echo "missing $BACKUP_ENV" >&2
+  exit 1
+fi
+set -a
+# shellcheck disable=SC1090
+source "$BACKUP_ENV"
+set +a
+
 "${COMPOSE[@]}" exec -T db mysqldump \
   -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" \
   --single-transaction --routines --triggers --databases "${MYSQL_DATABASE:-divemap}" > "$DUMP"
@@ -77,13 +87,16 @@ import os, sys, datetime
 import boto3
 
 path, stamp = sys.argv[1], sys.argv[2]
-bucket = os.environ["R2_BUCKET_NAME"]
+for required in ("URL", "ACCESS_KEY", "SECRET_ACCESS_KEY"):
+    if not os.environ.get(required):
+        raise SystemExit(f"missing {required} in backup credentials")
+bucket = os.environ.get("BACKUP_BUCKET_NAME") or "divemap-backups"
 key = f"db-backups/daily/divemap-{stamp}.sql.gz"
 client = boto3.client(
     "s3",
-    endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
-    aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-    aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+    endpoint_url=os.environ["URL"].rstrip("/"),
+    aws_access_key_id=os.environ["ACCESS_KEY"],
+    aws_secret_access_key=os.environ["SECRET_ACCESS_KEY"],
     region_name="auto",
 )
 client.upload_file(path, bucket, key)

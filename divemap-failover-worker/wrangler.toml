@@ -6,3 +6,9 @@ workers_dev = false
 routes = [
   { pattern = "divemap.blue/*", zone_name = "divemap.blue" }
 ]
+
+# PRIMARY_ORIGIN and STANDBY_ORIGIN stay out of git.
+# Pass them on every deploy or Wrangler deletes the live bindings:
+#   npx wrangler deploy \
+#     --var PRIMARY_ORIGIN:"https://${PRIMARY_ORIGIN_HOST}" \
+#     --var STANDBY_ORIGIN:"${STANDBY_ORIGIN}"

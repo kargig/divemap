@@ -2,9 +2,10 @@
 
 Divemap utilizes Cloudflare Workers and R2 Object Storage to serve static assets directly from the edge. This entirely bypasses the Fly.io infrastructure, meaning zero compute cost for serving these files, instant global delivery, and high availability.
 
-Currently, we maintain two active workers:
+Currently, we maintain three active workers:
 1. **LLM Content Worker** (`divemap-llm-worker`)
 2. **Presentations Worker** (`divemap-presentations-worker`)
+3. **Failover Worker** (`divemap-failover-worker`)
 
 ---
 
@@ -84,6 +85,32 @@ To manually refresh the data served by the worker:
    ```bash
    npx wrangler deploy
    ```
+
+---
+
+## 3. Failover Worker (`divemap-failover-worker`)
+
+### Purpose
+Intercepts `https://divemap.blue/*` and sends traffic to the Compose primary. If that origin fails to connect or returns 502, 521, 522, 523, or 530, the Worker retries the Fly standby. LLM paths stay on `divemap-llm-worker`. `www` stays off this route so the existing 301 still fires.
+
+Origin URLs are deploy-time vars. `wrangler.toml` keeps the Worker name and route only.
+
+### How to Update the Worker Code
+1. Navigate to the worker directory:
+   ```bash
+   cd divemap-failover-worker/
+   ```
+2. Modify `src/` or `wrangler.toml`.
+3. Deploy with the operator origin vars:
+   ```bash
+   npx wrangler deploy \
+     --var PRIMARY_ORIGIN:"https://${PRIMARY_ORIGIN_HOST}" \
+     --var STANDBY_ORIGIN:"${STANDBY_ORIGIN}"
+   ```
+
+Access service-token secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` stay on the Worker across deploys. Set them once with `npx wrangler secret put`.
+
+A deploy without the two `--var` flags drops the live origin bindings, because Wrangler deletes vars that are absent from both config and the command line. Host deploy and rollback steps are in [compose-production.md](compose-production.md).
 
 ---
 

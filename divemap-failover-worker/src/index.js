@@ -1,4 +1,5 @@
 import {
+  applyOriginAuth,
   buildOriginUrl,
   copyVisitorHeaders,
   isLlmWorkerPath,
@@ -7,8 +8,15 @@ import {
 
 const PRIMARY_TIMEOUT_MS = 2500;
 
-async function fetchOrigin(request, origin, timeoutMs) {
+async function fetchOrigin(request, origin, timeoutMs, env) {
   const headers = copyVisitorHeaders(request);
+  applyOriginAuth(
+    headers,
+    origin,
+    env.PRIMARY_ORIGIN,
+    env.CF_ACCESS_CLIENT_ID,
+    env.CF_ACCESS_CLIENT_SECRET,
+  );
   const init = {
     method: request.method,
     headers,
@@ -32,7 +40,7 @@ export default {
     }
 
     try {
-      const primaryResponse = await fetchOrigin(request, env.PRIMARY_ORIGIN, PRIMARY_TIMEOUT_MS);
+      const primaryResponse = await fetchOrigin(request, env.PRIMARY_ORIGIN, PRIMARY_TIMEOUT_MS, env);
       if (!shouldFailover(primaryResponse)) {
         return primaryResponse;
       }
@@ -42,6 +50,6 @@ export default {
       }
     }
 
-    return fetchOrigin(request, env.STANDBY_ORIGIN, 0);
+    return fetchOrigin(request, env.STANDBY_ORIGIN, 0, env);
   },
 };

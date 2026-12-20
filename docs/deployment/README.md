@@ -354,7 +354,7 @@ docker run divemap_frontend_dev npm run test:e2e
 
 ## Compose Production
 
-See [compose-production.md](compose-production.md) for Compose on the primary host, the manual deploy script, daily dumps, and Fly standby.
+See [compose-production.md](compose-production.md) for Compose on the primary host, the manual deploy script, daily dumps, Fly standby, and the failover Worker Wrangler deploy. See [cloudflare-workers.md](cloudflare-workers.md) for Worker deploy commands.
 
 ### 4. Fly.io (Production)
 
