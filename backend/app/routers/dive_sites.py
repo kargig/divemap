@@ -5,6 +5,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Optional
+from urllib.parse import urlparse
 
 import requests
 from fastapi import (
@@ -94,6 +95,18 @@ from app.utils import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+_YOUTUBE_HOSTS = {
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "youtu.be",
+}
+
+
+def _is_youtube_media_url(url: str) -> bool:
+    """Return True only when the URL host is a known YouTube domain."""
+    return urlparse(url).netloc.lower() in _YOUTUBE_HOSTS
 
 
 def calculate_phrase_aware_score(
@@ -1721,14 +1734,7 @@ async def get_dive_sites(
                     r2_storage = get_r2_storage()
                     thumbnail = r2_storage.get_photo_url(thumbnail)
                 else:
-                    from urllib.parse import urlparse
-
-                    parsed_url = urlparse(thumbnail)
-                    if parsed_url.netloc in [
-                        "youtube.com",
-                        "www.youtube.com",
-                        "youtu.be",
-                    ]:
+                    if _is_youtube_media_url(thumbnail):
                         import re
 
                         youtube_regex = r"(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^?&\s]+)"
@@ -2748,7 +2754,7 @@ async def get_dive_site(
         if thumbnail.startswith("user_"):
             r2_storage = get_r2_storage()
             thumbnail = r2_storage.get_photo_url(thumbnail)
-        elif "youtube.com" in thumbnail or "youtu.be" in thumbnail:
+        elif _is_youtube_media_url(thumbnail):
             import re
 
             youtube_regex = r"(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^?&\s]+)"

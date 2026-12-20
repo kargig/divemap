@@ -8,6 +8,7 @@ Users can unsubscribe from specific categories or all emails without requiring l
 import logging
 import os
 from datetime import UTC, datetime
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import RedirectResponse
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import NotificationPreference, User
 from app.services.unsubscribe_token_service import unsubscribe_token_service
+from app.utils import DEFAULT_NOTIFICATION_CATEGORIES, OPT_IN_CATEGORIES
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +25,24 @@ router = APIRouter()
 
 # Get frontend URL for redirects
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost")
+ALLOWED_UNSUBSCRIBE_CATEGORIES = frozenset(
+    [
+        *DEFAULT_NOTIFICATION_CATEGORIES,
+        *OPT_IN_CATEGORIES,
+        "moderation",
+        "user_chat_message",
+        "collaborative_list",
+    ]
+)
+
+
+def _require_unsubscribe_category(category: str | None) -> None:
+    """Reject unknown unsubscribe categories before they reach redirects or storage."""
+    if category is not None and category not in ALLOWED_UNSUBSCRIBE_CATEGORIES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid unsubscribe category",
+        )
 
 
 def _store_previous_preferences(
@@ -108,6 +128,8 @@ async def unsubscribe(
         - If format='json': JSON response with success/error status
         - Otherwise: Redirect to frontend with success/error query parameters
     """
+    _require_unsubscribe_category(category)
+
     # Validate token
     token_obj = unsubscribe_token_service.validate_token(token, db)
 
@@ -200,7 +222,8 @@ async def unsubscribe(
             }
         else:
             success_url = (
-                f"{FRONTEND_URL}/unsubscribe?success=true&category={category or 'all'}"
+                f"{FRONTEND_URL}/unsubscribe?success=true&category="
+                f"{quote(category or 'all', safe='')}"
             )
             return RedirectResponse(url=success_url, status_code=302)
 
@@ -297,6 +320,8 @@ async def resubscribe(
     Returns:
         JSON response with success status and restored preferences
     """
+    _require_unsubscribe_category(category)
+
     # Validate token
     token_obj = unsubscribe_token_service.validate_token(token, db)
 

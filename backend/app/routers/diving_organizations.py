@@ -71,8 +71,10 @@ def slugify(text: str) -> str:
 def normalize_name(text: str) -> str:
     if not text:
         return ""
+    if len(text) > 200:
+        text = text[:200]
     # Strip uppercase acronyms like "(OWD)" or "(*)" but preserve endorsements like "(Rec Pass)" or "(Tec Pass)"
-    return re.sub(r"\s*\([A-Z0-9\*\/\-]{1,6}\)", "", text).strip().lower()
+    return re.sub(r"\s?\([A-Z0-9\*\/\-]{1,6}\)", "", text).strip().lower()
 
 
 PROGRESSION_TRACKS = [
@@ -401,6 +403,9 @@ def get_cert_by_slug_or_id(
     db: Session, org_id: int, identifier: str, eager_load: bool = False
 ) -> CertificationLevel | None:
     """Helper to find a certification by ID, slug, or name within an organization."""
+    if len(identifier) > 200:
+        return None
+
     query = db.query(CertificationLevel).filter(
         CertificationLevel.diving_organization_id == org_id
     )

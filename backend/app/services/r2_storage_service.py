@@ -20,6 +20,28 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+def _safe_filename(filename: str) -> str:
+    """Return a basename that cannot escape the intended storage directory."""
+    safe = os.path.basename(str(filename).replace("\\", "/"))
+    if not safe or safe in {".", ".."}:
+        raise ValueError("Invalid filename")
+    return safe
+
+
+def _safe_storage_key(key: str) -> str:
+    """Return a relative storage key with no empty, current, or parent segments."""
+    parts: list[str] = []
+    for part in str(key).replace("\\", "/").split("/"):
+        if part in {"", "."}:
+            continue
+        if part == "..":
+            raise ValueError("Invalid storage key")
+        parts.append(part)
+    if not parts:
+        raise ValueError("Invalid storage key")
+    return "/".join(parts)
+
+
 class R2StorageService:
     """Service for storing dive profile data in Cloudflare R2 with local fallback."""
 
@@ -63,8 +85,7 @@ class R2StorageService:
         now = datetime.now()
         year = now.strftime("%Y")
         month = now.strftime("%m")
-        # Sanitize filename to prevent path injection
-        safe_filename = os.path.basename(filename)
+        safe_filename = _safe_filename(filename)
         return f"user_{user_id}/dive_profiles/{year}/{month}/{safe_filename}"
 
     def _get_photo_path(
@@ -96,8 +117,7 @@ class R2StorageService:
         year = now.strftime("%Y")
         month = now.strftime("%m")
 
-        # Sanitize filename to prevent path injection
-        safe_filename = os.path.basename(filename)
+        safe_filename = _safe_filename(filename)
 
         if dive_id:
             return (
@@ -116,7 +136,17 @@ class R2StorageService:
     def _ensure_local_directory(self, file_path: str) -> None:
         """Ensure local directory exists for file path."""
         directory = os.path.dirname(file_path)
-        os.makedirs(directory, exist_ok=True)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+
+    def _local_path(self, *parts: str) -> str:
+        """Join a path under local storage and reject escapes from that root."""
+        joined = os.path.join(self.local_storage_base, *parts)
+        base = os.path.abspath(self.local_storage_base)
+        candidate = os.path.abspath(joined)
+        if candidate != base and not candidate.startswith(base + os.sep):
+            raise ValueError("Invalid storage path")
+        return joined
 
     def upload_profile(self, user_id: int, filename: str, content: bytes) -> str:
         """
@@ -149,13 +179,12 @@ class R2StorageService:
         now = datetime.now()
         year = now.strftime("%Y")
         month = now.strftime("%m")
-        local_path = os.path.join(
-            self.local_storage_base,
+        local_path = self._local_path(
             f"user_{user_id}",
             "dive_profiles",
             year,
             month,
-            filename,
+            _safe_filename(filename),
         )
 
         self._ensure_local_directory(local_path)
@@ -444,10 +473,10 @@ class R2StorageService:
         Returns:
             str: Path where file was stored
         """
-        r2_path = f"avatars/user_{user_id}/{filename}"
+        r2_path = f"avatars/user_{user_id}/{_safe_filename(filename)}"
 
         if not self.r2_available:
-            local_path = os.path.join(self.local_storage_base, r2_path)
+            local_path = self._local_path(r2_path)
             self._ensure_local_directory(local_path)
             with open(local_path, "wb") as f:
                 f.write(content)
@@ -466,7 +495,7 @@ class R2StorageService:
         except Exception as e:
             logger.error(f"Failed to upload avatar to R2: {e}")
             # Fallback to local
-            local_path = os.path.join(self.local_storage_base, r2_path)
+            local_path = self._local_path(r2_path)
             self._ensure_local_directory(local_path)
             with open(local_path, "wb") as f:
                 f.write(content)
@@ -496,6 +525,7 @@ class R2StorageService:
             Dict of {variant_name: path}
         """
         results = {}
+        original_filename = _safe_filename(original_filename)
 
         # Base logic to get the directory path
         # We use _get_photo_path but need to manipulate the filename part
@@ -587,7 +617,7 @@ class R2StorageService:
                 # Local path: uploads/user_1/photos/dive_7/file.jpg
                 # We should stick to existing behavior to avoid breaking things.
 
-                full_local_path = os.path.join(local_dir, os.path.basename(filename))
+                full_local_path = os.path.join(local_dir, _safe_filename(filename))
                 self._ensure_local_directory(full_local_path)
                 with open(full_local_path, "wb") as f:
                     f.write(content)
@@ -603,8 +633,7 @@ class R2StorageService:
         self, file_content: bytes, filename: str, center_id: int, content_type: str
     ) -> str:
         """Upload a logo for a diving center"""
-        # Sanitize filename
-        safe_filename = os.path.basename(filename)
+        safe_filename = _safe_filename(filename)
         path = f"centers/{center_id}/logo_{safe_filename}"
         return self.upload_file_direct(path, file_content, content_type)
 
@@ -618,8 +647,7 @@ class R2StorageService:
         diving_center_id: int | None = None,
     ) -> str:
         """Upload photo to local filesystem."""
-        # Sanitize filename
-        safe_filename = os.path.basename(filename)
+        safe_filename = _safe_filename(filename)
 
         if dive_id:
             local_path = os.path.join(
@@ -813,8 +841,9 @@ class R2StorageService:
         self, key: str, content: bytes, content_type: str = "application/octet-stream"
     ) -> str:
         """Upload file directly to a specific key."""
+        key = _safe_storage_key(key)
         if not self.r2_available:
-            local_path = os.path.join(self.local_storage_base, key)
+            local_path = self._local_path(key)
             self._ensure_local_directory(local_path)
             with open(local_path, "wb") as f:
                 f.write(content)

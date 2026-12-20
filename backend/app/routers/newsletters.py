@@ -596,7 +596,7 @@ def remove_metadata_from_content(content: str) -> str:
 
         # Remove metadata markers
         content = re.sub(
-            r"<!--\s*DIVEMAP_METADATA:.*?-->\s*", "", content, flags=re.DOTALL
+            r"<!--\s{0,20}DIVEMAP_METADATA:[^>]{0,500}-->\s{0,20}", "", content
         )
         # Remove any leading/trailing whitespace
         return content.strip()
@@ -620,7 +620,7 @@ def add_diving_center_metadata(content: str, diving_center_id: int | None) -> st
         import re
 
         content = re.sub(
-            r"<!--\s*DIVEMAP_METADATA:.*?-->\s*", metadata, content, flags=re.DOTALL
+            r"<!--\s{0,20}DIVEMAP_METADATA:[^>]{0,500}-->\s{0,20}", metadata, content
         )
         return content
     else:

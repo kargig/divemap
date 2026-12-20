@@ -14,6 +14,9 @@ on:
       - '.github/workflows/frontend-lint-format.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Cancel in-progress runs for the same PR/branch when a new push occurs
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
