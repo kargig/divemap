@@ -109,6 +109,14 @@ def test_generate_valid_username():
     assert username == "ocean_diver"
 
 
+def test_generate_valid_username_custom_domain():
+    mock_db = MagicMock()
+    # No existing user with this username
+    mock_db.query.return_value.filter.return_value.first.return_value = None
+
+    assert _generate_valid_username(mock_db, "sales@scubafoobar.com") == "sales_scubafoobar"
+
+
 def test_get_or_create_apple_user_missing_sub():
     mock_db = MagicMock()
     with pytest.raises(AppleAuthError, match="missing 'sub' claim"):

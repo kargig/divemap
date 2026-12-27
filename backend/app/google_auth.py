@@ -1,6 +1,5 @@
 import logging
 import os
-import re
 import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -15,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.auth import ACCESS_TOKEN_EXPIRE_MINUTES, create_access_token, get_password_hash
 from app.models import User
 from app.schemas import AvatarType
+from app.utils import find_base_email_account, generate_available_username
 
 # Google OAuth configuration
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
@@ -187,6 +187,17 @@ def get_or_create_google_user(db: Session, google_user_info: dict[str, Any]) -> 
             db.commit()
         return existing_user
 
+    # Prevent plus-addressing multi-accounts: george+foobar@gmail.com
+    # delivers to the same mailbox as a registered george@gmail.com, so it
+    # must not create a second account. A plus-addressed email whose base
+    # has no account yet may still register.
+    if find_base_email_account(db, email):
+        raise GoogleAuthError(
+            "An account with the base address of this email is already "
+            "registered. Please sign in with that account or reset its "
+            "password."
+        )
+
     # Create new user
     # Generate username from first part of email
     username = _generate_valid_username(db, email)
@@ -253,45 +264,23 @@ def get_or_create_google_user(db: Session, google_user_info: dict[str, Any]) -> 
 
 def _generate_valid_username(db: Session, email: str) -> str:
     """
-    Generate a valid username from the first part of the email address.
+    Generate a valid username from the user's email address.
+
     Strips any content after a '+' sign to prevent multiple registrations from the same base email.
-    If the generated username already exists, registration fails.
+    Emails from custom (non-consumer) domains also carry the domain name,
+    e.g. sales@scubafoobar.com -> sales_scubafoobar.
+    If the derived username is taken, the domain-suffixed variant is tried
+    (george@gmail.com -> george_gmail) and then a counter (george_gmail_1).
+    Users can rename their account later from their profile.
 
     Args:
         db: Database session
         email: User's email address
 
     Returns:
-        Valid username string
-
-    Raises:
-        GoogleAuthError: If the generated username is already taken.
+        Available username string
     """
-    # Extract first part of email (before @)
-    email_prefix = email.split("@")[0].lower()
-
-    # Strip everything after a '+' if it exists
-    email_prefix = email_prefix.split("+")[0]
-
-    # Replace dots with underscores instead of truncating (fixes Issue #185)
-    username = email_prefix.replace(".", "_")
-
-    # Remove any special characters that don't match the pattern ^[a-zA-Z0-9_]+$
-    username = re.sub(r"[^a-zA-Z0-9_]", "", username)
-
-    # Ensure username is not empty
-    if not username:
-        username = "user"
-
-    # Check if username already exists
-    # If it does, we fail the registration instead of appending numbers to prevent
-    # a user creating multiple accounts (e.g., first.last+spam1, first.last+spam2)
-    if db.query(User).filter(User.username == username).first():
-        raise GoogleAuthError(
-            f"Cannot create account: Username '{username}' derived from email is already in use."
-        )
-
-    return username
+    return generate_available_username(db, email)
 
 
 def authenticate_google_user(token: str, db: Session) -> str:

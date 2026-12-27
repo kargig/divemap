@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import status
 
+from app.google_auth import GoogleAuthError
 from app.models import User
 
 
@@ -63,6 +64,69 @@ class TestAuth:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "Username or email already registered" in response.json()["detail"]
 
+    def test_register_reserved_username_rejected(self, client):
+        """Test that reserved usernames (system and generic role names) are rejected."""
+        # Mock Turnstile service to be disabled for this test
+        with patch('app.routers.auth.turnstile_service') as mock_service:
+            mock_service.is_enabled.return_value = False
+
+            for username in ("sales", "Admin", "info", "hello"):
+                response = client.post("/api/v1/auth/register", json={
+                    "username": username,
+                    "email": f"{username.lower()}@scubafoobar.com",
+                    "password": "Password123!"
+                })
+
+                assert response.status_code == status.HTTP_400_BAD_REQUEST
+                assert "reserved" in response.json()["detail"].lower()
+
+    def test_register_custom_domain_username_allowed(self, client):
+        """Test that sales_scubafoobar-style usernames remain registrable."""
+        # Mock Turnstile service to be disabled for this test
+        with patch('app.routers.auth.turnstile_service') as mock_service:
+            mock_service.is_enabled.return_value = False
+            with patch('app.services.email_service.EmailService.send_verification_email') as mock_send:
+                mock_send.return_value = True
+
+                response = client.post("/api/v1/auth/register", json={
+                    "username": "sales_scubafoobar",
+                    "email": "sales_scubafoobar@example.com",
+                    "password": "Password123!"
+                })
+
+        assert response.status_code == status.HTTP_201_CREATED
+
+    def test_register_plus_addressed_variant_of_existing_email_rejected(self, client, test_user):
+        """Test that george+foobar@example.com is rejected when test@example.com exists."""
+        # Mock Turnstile service to be disabled for this test
+        with patch('app.routers.auth.turnstile_service') as mock_service:
+            mock_service.is_enabled.return_value = False
+
+            response = client.post("/api/v1/auth/register", json={
+                "username": "george2",
+                "email": "test+foobar@example.com",
+                "password": "Password123!"
+            })
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "already registered" in response.json()["detail"].lower()
+
+    def test_register_plus_addressed_first_time_allowed(self, client):
+        """Test that a plus-addressed email whose base has no account may register."""
+        # Mock Turnstile service to be disabled for this test
+        with patch('app.routers.auth.turnstile_service') as mock_service:
+            mock_service.is_enabled.return_value = False
+            with patch('app.services.email_service.EmailService.send_verification_email') as mock_send:
+                mock_send.return_value = True
+
+                response = client.post("/api/v1/auth/register", json={
+                    "username": "george_plus",
+                    "email": "george+divemap@example.com",
+                    "password": "Password123!"
+                })
+
+        assert response.status_code == status.HTTP_201_CREATED
+
     def test_register_invalid_data(self, client):
         """Test registration with invalid data."""
         # Missing required fields
@@ -94,6 +158,25 @@ class TestAuth:
         response = client.post("/api/v1/auth/google-login", json={"token": "invalid_token"})
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    @patch('app.routers.auth.verify_google_token')
+    @patch('app.routers.auth.get_or_create_google_user')
+    def test_google_login_conflict_error_reaches_user(
+        self, mock_get_or_create_user, mock_verify_token, client, db_session
+    ):
+        """GoogleAuthError must surface as 400 with its message, not a 500."""
+        mock_verify_token.return_value = {
+            "sub": "google_user_123",
+            "email": "george+foobar@gmail.com",
+        }
+        mock_get_or_create_user.side_effect = GoogleAuthError(
+            "An account with the base address of this email is already registered."
+        )
+
+        response = client.post("/api/v1/auth/google-login", json={"token": "valid_google_token"})
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "already registered" in response.json()["detail"]
 
     @patch('app.routers.auth.verify_google_token')
     @patch('app.routers.auth.get_or_create_google_user')
@@ -365,9 +448,7 @@ class TestAuth:
 
     def test_generate_valid_username_with_dots(self, db_session):
         """Test that _generate_valid_username replaces dots with underscores and handles plus signs."""
-        import pytest
-
-        from app.google_auth import GoogleAuthError, _generate_valid_username
+        from app.google_auth import _generate_valid_username
         from app.models import User
         
         # Test basic dot replacement
@@ -382,7 +463,8 @@ class TestAuth:
         username_plus = _generate_valid_username(db_session, "first.last+spam@example.com")
         assert username_plus == "first_last"
         
-        # Test when the generated username already exists
+        # Test when the generated username already exists: fall back to the
+        # domain-suffixed variant (george@gmail.com -> george_gmail)
         existing_user = User(
             username="taken_name",
             email="taken@example.com",
@@ -392,14 +474,36 @@ class TestAuth:
         db_session.add(existing_user)
         db_session.commit()
         
-        # Should raise GoogleAuthError instead of appending numbers
-        with pytest.raises(GoogleAuthError) as excinfo:
-            _generate_valid_username(db_session, "taken.name@example.com")
-        
-        assert "already in use" in str(excinfo.value)
-        
-        db_session.delete(existing_user)
+        username = _generate_valid_username(db_session, "taken.name@example.com")
+        assert username == "taken_name_example"
+
+        # And to a counter when the suffixed variant is taken as well
+        second_user = User(
+            username="taken_name_example",
+            email="taken2@example.com",
+            password_hash="dummy",
+            enabled=True
+        )
+        db_session.add(second_user)
         db_session.commit()
+
+        username = _generate_valid_username(db_session, "taken.name@example.com")
+        assert username == "taken_name_example_1"
+
+        db_session.delete(existing_user)
+        db_session.delete(second_user)
+        db_session.commit()
+
+    def test_generate_valid_username_custom_domain(self, db_session):
+        """Test that custom-domain emails carry the domain name in the username."""
+        from app.google_auth import _generate_valid_username
+
+        assert _generate_valid_username(db_session, "sales@scubafoobar.com") == "sales_scubafoobar"
+        assert (
+            _generate_valid_username(db_session, "sales@mail.scubafoobar.co.uk")
+            == "sales_scubafoobar"
+        )
+        assert _generate_valid_username(db_session, "first.last@gmail.com") == "first_last"
 
     def test_regular_registration_creates_enabled_user(self, client, db_session):
         """Test that regular registration creates a user with enabled=True and email_verified=False."""

@@ -89,6 +89,7 @@ from app.services.image_processing import image_processing
 from app.services.nitrox_service import is_instructor_certification
 from app.services.r2_storage_service import r2_storage
 from app.utils import (
+    RESERVED_USERNAMES,
     get_client_ip,
     get_dive_site_slug,
     populate_avatar_full_url,
@@ -607,15 +608,7 @@ async def update_current_user_profile(
         # Skip validation if it's the same username
         if new_username != current_user.username:
             # 1. Blacklist Check
-            restricted_usernames = {
-                "admin",
-                "divemap",
-                "moderator",
-                "system",
-                "support",
-                "root",
-            }
-            if new_username.lower() in restricted_usernames:
+            if new_username.lower() in RESERVED_USERNAMES:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="This username is reserved and cannot be used.",

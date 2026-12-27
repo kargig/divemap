@@ -159,6 +159,27 @@ def test_get_or_create_google_user_existing_updates(db_session):
     assert u.name == "Full Name"
 
 
+def test_get_or_create_google_user_blocks_plus_addressed_duplicate(db_session):
+    """george+foobar@gmail.com must not create a second account when
+    george@gmail.com is already registered."""
+    user = User(username="george", email="george@gmail.com", password_hash="x", enabled=True)
+    db_session.add(user)
+    db_session.commit()
+
+    info = {"email": "george+foobar@gmail.com", "sub": "google-sub-2"}
+    with pytest.raises(GoogleAuthError, match="base address"):
+        get_or_create_google_user(db_session, info)
+
+
+def test_get_or_create_google_user_allows_plus_addressed_first_account(db_session):
+    """A plus-addressed email whose base address has no account may
+    register exactly once."""
+    info = {"email": "george+divemap@gmail.com", "sub": "google-sub-3"}
+    u = get_or_create_google_user(db_session, info)
+    assert u.username == "george"
+    assert u.email == "george+divemap@gmail.com"
+
+
 def test_authenticate_google_user_unauthorized(monkeypatch, db_session):
     import app.google_auth as gauth
 

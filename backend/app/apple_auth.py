@@ -1,6 +1,5 @@
 import logging
 import os
-import re
 import time
 from datetime import UTC, datetime
 from typing import Any
@@ -12,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_password_hash
 from app.models import User
+from app.utils import generate_available_username
 
 # Apple OAuth configuration
 APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID")
@@ -108,20 +108,14 @@ def verify_apple_token(
 
 
 def _generate_valid_username(db: Session, email: str) -> str:
-    """Generate a valid username from email address prefix."""
-    email_prefix = email.split("@")[0].lower().split("+")[0]
-    username = email_prefix.replace(".", "_")
-    username = re.sub(r"[^a-zA-Z0-9_]", "", username)
-    if not username:
-        username = "apple_diver"
+    """Generate a valid username from the email address.
 
-    base_username = username
-    counter = 1
-    while db.query(User).filter(User.username == username).first():
-        username = f"{base_username}_{counter}"
-        counter += 1
-
-    return username
+    Emails from custom (non-consumer) domains also carry the domain name,
+    e.g. sales@scubafoobar.com -> sales_scubafoobar. Taken usernames fall
+    back to the domain variant (george@icloud.com -> george_icloud) and
+    then to a counter (george_icloud_1).
+    """
+    return generate_available_username(db, email, fallback="apple_diver")
 
 
 def get_or_create_apple_user(

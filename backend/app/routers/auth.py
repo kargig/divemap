@@ -31,6 +31,7 @@ from app.facebook_auth import (
     verify_facebook_token,
 )
 from app.google_auth import (
+    GoogleAuthError,
     get_google_client_id,
     get_google_mobile_client_id,
     get_or_create_google_user,
@@ -65,7 +66,12 @@ from app.services.email_verification_service import email_verification_service
 from app.services.notification_service import NotificationService
 from app.token_service import token_service
 from app.turnstile_service import TurnstileService
-from app.utils import get_client_ip, populate_avatar_full_url
+from app.utils import (
+    RESERVED_USERNAMES,
+    find_base_email_account,
+    get_client_ip,
+    populate_avatar_full_url,
+)
 
 # Constants
 RESEND_VERIFICATION_RATE_LIMIT = 3  # requests per day
@@ -161,6 +167,13 @@ async def register(
             detail="Password must be at least 8 characters long and contain uppercase, lowercase, number, and special character",
         )
 
+    # Reject reserved usernames (system names and generic role addresses)
+    if user_data.username.lower() in RESERVED_USERNAMES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This username is reserved and cannot be used.",
+        )
+
     # Check if user already exists
     existing_user = (
         db.query(User)
@@ -172,6 +185,19 @@ async def register(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Username or email already registered",
+        )
+
+    # Block plus-addressed variants of an already-registered email:
+    # george+foobar@gmail.com delivers to the same mailbox as a registered
+    # george@gmail.com, so it must not create a second account.
+    if find_base_email_account(db, user_data.email):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "An account with the base address of this email is already "
+                "registered. Please sign in with that account or reset its "
+                "password."
+            ),
         )
 
     # Create new user (enabled by default, email not verified)
@@ -430,22 +456,23 @@ async def google_login(
             )
     except HTTPException:
         raise
+    except GoogleAuthError as e:
+        # Client-facing OAuth failures (invalid token, blocked
+        # plus-addressed signup) must reach the user with the real reason
+        # instead of a generic server error.
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
     except Exception as e:
         # Log the actual error for debugging
         logger.error(f"Google login error: {str(e)}", exc_info=True)
 
-        # Return 400 for client errors (invalid token format, etc.)
-        # Return 500 for server errors (database issues, etc.)
-        if "Invalid token format" in str(e) or "Token is required" in str(e):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid token: {str(e)}",
-            )
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Google authentication failed",
-            )
+        # Server errors (database issues, etc.)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Google authentication failed",
+        )
 
 
 @router.post("/facebook-login", response_model=Token)

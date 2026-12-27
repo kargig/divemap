@@ -95,6 +95,296 @@ def get_dive_slug(dive) -> str:
     return slugify(name_candidate)
 
 
+# Email domains that belong to consumer mailbox providers rather than a
+# business or an organisation. Usernames derived from these emails keep only
+# the local part; emails from any other domain also carry the domain name
+# (see derive_username_from_email). Country-code variants of these providers
+# (yahoo.gr, hotmail.it, ...) are covered by CONSUMER_MAILBOX_LABELS.
+COMMON_EMAIL_DOMAINS = frozenset(
+    {
+        "gmail.com",
+        "googlemail.com",
+        "yahoo.com",
+        "ymail.com",
+        "rocketmail.com",
+        "outlook.com",
+        "hotmail.com",
+        "live.com",
+        "msn.com",
+        "icloud.com",
+        "me.com",
+        "mac.com",
+        "privaterelay.appleid.com",
+        "aol.com",
+        "protonmail.com",
+        "proton.me",
+        "pm.me",
+        "gmx.com",
+        "gmx.net",
+        "gmx.de",
+        "mail.com",
+        "zoho.com",
+        "yandex.com",
+        "yandex.ru",
+        "fastmail.com",
+        "tutanota.com",
+        "tuta.io",
+        "mailinator.com",
+        "guerrillamail.com",
+        "yopmail.com",
+        "10minutemail.com",
+        # Reserved documentation domains (RFC 2606) — never an identity.
+        "example.com",
+        "example.org",
+        "example.net",
+    }
+)
+
+# Registrable-domain labels (the part before the TLD) of consumer mailbox
+# providers. Matching the label instead of the full domain covers the many
+# country-code variants of these providers, e.g. yahoo.gr, yahoo.co.uk,
+# hotmail.it, outlook.de, live.co.uk, web.de, wanadoo.fr.
+CONSUMER_MAILBOX_LABELS = frozenset(
+    {
+        "gmail",
+        "googlemail",
+        "yahoo",
+        "ymail",
+        "rocketmail",
+        "outlook",
+        "hotmail",
+        "live",
+        "msn",
+        "icloud",
+        "aol",
+        "protonmail",
+        "proton",
+        "gmx",
+        "zoho",
+        "yandex",
+        "fastmail",
+        "tutanota",
+        "tuta",
+        "mail",
+        "email",
+        "wanadoo",
+        "orange",
+        "free",
+        "libero",
+        "virgilio",
+        "tiscali",
+        "terra",
+        "uol",
+        "bol",
+        "rediffmail",
+        "qq",
+        "163",
+        "126",
+        "sina",
+        "naver",
+        "daum",
+        "hanmail",
+        "nate",
+        "seznam",
+        "onet",
+        "wp",
+        "interia",
+        "o2",
+        "web",
+        "t-online",
+    }
+)
+
+# Public suffixes made of two labels, so diveshop.co.uk yields "diveshop"
+# instead of "co".
+MULTI_LABEL_PUBLIC_SUFFIXES = frozenset(
+    {
+        "co.uk",
+        "org.uk",
+        "ac.uk",
+        "gov.uk",
+        "com.au",
+        "net.au",
+        "org.au",
+        "co.nz",
+        "net.nz",
+        "org.nz",
+        "com.br",
+        "com.mx",
+        "com.ar",
+        "co.jp",
+        "co.kr",
+        "co.in",
+        "co.za",
+        "com.sg",
+        "com.hk",
+        "com.tr",
+        "com.cn",
+        "com.tw",
+    }
+)
+
+# Usernames that must never be handed out to (or chosen by) an account:
+# system names plus generic mailbox role addresses such as sales@ or info@.
+RESERVED_USERNAMES = frozenset(
+    {
+        "admin",
+        "administrator",
+        "moderator",
+        "system",
+        "root",
+        "divemap",
+        "support",
+        "helpdesk",
+        "service",
+        "security",
+        "abuse",
+        "postmaster",
+        "hostmaster",
+        "webmaster",
+        "sales",
+        "info",
+        "contact",
+        "hello",
+        "office",
+        "team",
+        "help",
+        "mail",
+        "email",
+        "noreply",
+        "no_reply",
+        "billing",
+        "invoice",
+        "accounting",
+        "hr",
+        "jobs",
+        "careers",
+        "marketing",
+        "newsletter",
+        "press",
+        "media",
+        "booking",
+        "bookings",
+        "enquiry",
+        "enquiries",
+        "inquiries",
+        "reception",
+        "secretary",
+    }
+)
+
+
+def derive_username_from_email(
+    email: str, fallback: str = "user", force_domain_suffix: bool = False
+) -> str:
+    """
+    Derive a username from an email address (OAuth signups).
+
+    The local part (before any '+', dots become underscores) is used as-is
+    for consumer mailbox domains such as gmail.com. Emails from any other
+    domain also carry the registrable domain without its TLD, so
+    sales@scubafoobar.com becomes sales_scubafoobar. This keeps generic role
+    names (sales, info, hello) from looking like system accounts and avoids
+    collisions between different organisations. A reserved local part
+    (e.g. hello@gmail.com) carries the domain too.
+
+    With force_domain_suffix=True the domain part is always appended, even
+    for consumer mailbox domains (george@gmail.com -> george_gmail). This
+    is the fallback used when the plain username is already taken.
+
+    The result is never empty and never exceeds the 50-character username
+    column limit.
+    """
+    local_part, _, domain = email.partition("@")
+    username = re.sub(
+        r"[^a-zA-Z0-9_]", "", local_part.lower().split("+")[0].replace(".", "_")
+    )
+    username = username or fallback
+
+    domain = domain.lower().strip()
+    labels = [label for label in domain.split(".") if label]
+    if len(labels) >= 3 and f"{labels[-2]}.{labels[-1]}" in MULTI_LABEL_PUBLIC_SUFFIXES:
+        registrable = labels[-3]
+    elif len(labels) >= 2:
+        registrable = labels[-2]
+    else:
+        registrable = ""
+
+    is_consumer_mailbox = (
+        domain in COMMON_EMAIL_DOMAINS or registrable in CONSUMER_MAILBOX_LABELS
+    )
+    force_suffix = force_domain_suffix or username in RESERVED_USERNAMES
+    if registrable and (force_suffix or not is_consumer_mailbox):
+        domain_part = re.sub(r"[^a-zA-Z0-9_]", "", registrable.replace("-", "_"))
+        if domain_part:
+            username = f"{username}_{domain_part}"
+
+    return username[:50].rstrip("_") or fallback
+
+
+def generate_available_username(db: Session, email: str, fallback: str = "user") -> str:
+    """
+    Derive an available username for an OAuth signup.
+
+    Tries the plain derived username first (george@gmail.com -> george,
+    sales@scubafoobar.com -> sales_scubafoobar). If it is taken, the
+    domain-suffixed variant is tried (george@gmail.com -> george_gmail),
+    then a counter is appended (george_gmail_1). Users can rename their
+    account later from their profile.
+
+    Args:
+        db: Database session
+        email: User's email address
+        fallback: Username used when the local part sanitizes to nothing
+
+    Returns:
+        Available username string (never taken, never empty, <= 50 chars)
+    """
+    from app.models import User  # imported lazily to keep module imports light
+
+    username = derive_username_from_email(email, fallback=fallback)
+    if not db.query(User).filter(User.username == username).first():
+        return username
+
+    suffixed = derive_username_from_email(
+        email, fallback=fallback, force_domain_suffix=True
+    )
+    if suffixed != username and not db.query(User).filter(User.username == suffixed).first():
+        return suffixed
+
+    base = suffixed[:48]
+    counter = 1
+    while db.query(User).filter(User.username == f"{base}_{counter}").first():
+        counter += 1
+    return f"{base}_{counter}"
+
+
+def get_base_email(email: str) -> str:
+    """
+    Strip the plus-addressing suffix from an email address:
+    george+foobar@gmail.com -> george@gmail.com. Returns the address
+    unchanged when the local part contains no '+'.
+    """
+    local, _, domain = email.partition("@")
+    return f"{local.split('+')[0]}@{domain}"
+
+
+def find_base_email_account(db: Session, email: str):
+    """
+    Find the account that owns the base address of a plus-addressed email
+    (george+foobar@gmail.com -> george@gmail.com). Returns None when the
+    email has no '+' in the local part or no account holds the base
+    address. Used to block plus-addressed signups that would create a
+    second account for an already-registered mailbox.
+    """
+    from app.models import User  # imported lazily to keep module imports light
+
+    base = get_base_email(email)
+    if base == email:
+        return None
+    return db.query(User).filter(User.email == base).first()
+
+
 def is_diving_center_reviews_enabled(db: Session) -> bool:
     """
     Check if diving center reviews (comments and ratings) are enabled.

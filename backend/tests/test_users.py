@@ -123,6 +123,15 @@ class TestUsers:
         assert response.status_code == 400
         assert "reserved" in response.json()["detail"].lower()
 
+    def test_update_username_restricted_generic_role(self, client, auth_headers):
+        """Test that generic role usernames (sales, info) are rejected."""
+        update_data = {"username": "sales"}
+        response = client.put(
+            "/api/v1/users/me", json=update_data, headers=auth_headers
+        )
+        assert response.status_code == 400
+        assert "reserved" in response.json()["detail"].lower()
+
     def test_update_username_taken(self, client, auth_headers, test_user_other):
         """Test that taking an existing username is rejected."""
         update_data = {"username": test_user_other.username}
