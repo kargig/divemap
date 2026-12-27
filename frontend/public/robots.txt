@@ -1,7 +1,8 @@
 # https://www.robotstxt.org/robotstxt.html
 
-# 1. Point to the sitemap (CRITICAL for discovery)
+# 1. Point to the sitemaps (CRITICAL for discovery)
 Sitemap: https://divemap.blue/sitemap.xml
+Sitemap: https://divemap.blue/blog/sitemap.xml
 
 # 2. General bot optimization
 User-agent: *

@@ -171,6 +171,9 @@ database_backups/
 wg-*.conf
 .playwright-mcp/
 nginx/frontend-build/
+# Generated blog HTML (npm run build:blog output; sources live in frontend/content/blog)
+frontend/public/blog/**/index.html
+frontend/public/blog/sitemap.xml
 .terraform*
 terraform.tfstate*
 terraform.tfvars

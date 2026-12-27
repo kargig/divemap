@@ -3,7 +3,43 @@ import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
+import fs from 'fs';
 import { visualizer } from 'rollup-plugin-visualizer';
+
+// The pre-rendered /blog/ pages are static files in the public directory.
+// Vite's dev and preview servers (sirv) serve public files by exact path
+// only, so /blog/<slug>/ falls through to the SPA shell. Production nginx
+// resolves such URLs to index.html via try_files $uri $uri/. Rewrite blog
+// directory URLs to the explicit file when it exists so local URLs behave
+// like production.
+function blogDirectoryIndex() {
+  const rewrite = (root) => (req, _res, next) => {
+    const url = req.url?.split('?')[0];
+    if (!url || path.extname(url) || !/^\/blog(\/|$)/.test(url)) {
+      next();
+      return;
+    }
+    const relative = path.posix.normalize(url);
+    if (relative !== '/blog' && !relative.startsWith('/blog/')) {
+      next();
+      return;
+    }
+    const target = `${relative}${relative.endsWith('/') ? '' : '/'}index.html`;
+    if (fs.existsSync(path.join(root, target))) {
+      req.url = target;
+    }
+    next();
+  };
+  return {
+    name: 'blog-directory-index',
+    configureServer(server) {
+      server.middlewares.use(rewrite(server.config.publicDir));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite(path.resolve(server.config.root, server.config.build.outDir)));
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -127,7 +163,8 @@ export default defineConfig(({ mode }) => {
       injectManifest: {
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       }
-    })
+    }),
+    blogDirectoryIndex(),
   ];
 
   if (mode === 'production' && gaId) {
