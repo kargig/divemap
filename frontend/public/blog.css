@@ -56,21 +56,52 @@ body {
   flex-direction: column;
 }
 
-/* Header */
+/* Header - mirrors the SPA navbar (Navbar.jsx): divemap-blue bar with the
+   sea decorations, icon links, Info dropdown (click, like antd's trigger),
+   and Login/Register buttons */
 
 .site-header {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0; /* slate-200 */
+  position: relative;
+  background: #0072b2; /* divemap-blue, same as Navbar.jsx */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
 }
 
+/* Sea creatures, same positions/opacities/sizes as Navbar.jsx */
+
+.sea {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sea img {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1)); /* .navbar-sea-component */
+}
+
+.sea .s1 { left: 2rem; top: 0.5rem; width: 32px; opacity: 0.6; }
+.sea .s2 { right: 4rem; top: 0.75rem; width: 24px; opacity: 0.7; }
+.sea .s3 { left: 25%; top: 1rem; width: 16px; opacity: 0.5; }
+.sea .s4 { left: 33.333%; top: 0.5rem; width: 40px; opacity: 0.65; }
+.sea .s5 { left: 50%; top: 0; width: 24px; opacity: 0.55; }
+.sea .s6 { left: 60%; top: 0.25rem; width: 12px; opacity: 0.45; }
+.sea .s7 { left: 66.666%; top: 0; width: 32px; opacity: 0.75; }
+.sea .s8 { right: 2rem; top: 0; width: 20px; opacity: 0.35; }
+.sea .s9 { right: 33.333%; top: 0; width: 20px; opacity: 0.4; }
+.sea .s10 { left: 25%; top: 0.25rem; width: 24px; opacity: 0.3; }
+
 .site-nav {
+  position: relative;
+  z-index: 20; /* above the sea layer, like Navbar.jsx */
   max-width: 72rem;
   margin: 0 auto;
-  padding: 0.625rem 1.25rem;
+  padding: 0 1rem;
+  min-height: 4rem; /* h-16, like the SPA navbar */
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .brand {
@@ -78,16 +109,16 @@ body {
   align-items: center;
   gap: 0.5rem;
   text-decoration: none;
-  font-family: 'Outfit', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: #004d7a; /* divemap-deep */
+  font-weight: 700; /* font-bold, like Logo */
+  font-size: 1.125rem; /* text-lg, like Logo size='small' */
+  color: #ffffff;
+  white-space: nowrap;
 }
 
 .brand img {
   display: block;
-  width: 36px;
-  height: 35px;
+  width: 41px;
+  height: 40px; /* h-10, like Logo size='small' (aspect kept) */
 }
 
 .nav-links {
@@ -95,33 +126,154 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-left: auto;
 }
 
 .nav-links a {
-  display: block;
-  padding: 0.375rem 0.75rem;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
   border-radius: 0.5rem;
   text-decoration: none;
-  font-weight: 500;
-  font-size: 0.9375rem;
-  color: #475569; /* slate-600 */
+  color: #ffffff;
 }
 
 .nav-links a:hover {
-  color: #0072b2; /* divemap-blue */
-  background: #eaf4f9; /* divemap-surface */
+  color: #bfdbfe; /* blue-200, same hover as the SPA navbar */
 }
 
-.nav-links a[aria-current="page"] {
+.nav-links a svg {
+  display: block;
+  width: 24px; /* h-6 w-6 */
+  height: 24px;
+}
+
+/* Info dropdown - click to open, like the antd Dropdown trigger=['click'] */
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown summary {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  color: #ffffff;
+}
+
+.dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.dropdown summary:hover {
+  color: #bfdbfe;
+}
+
+.dropdown summary > svg {
+  display: block;
+  width: 24px; /* h-6 w-6, like the app's navbar icons */
+  height: 24px;
+}
+
+.dropdown .chev svg {
+  width: 14px; /* h-3.5 w-3.5 */
+  height: 14px;
+  opacity: 0.8;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  margin: 0;
+  padding: 0.25rem;
+  min-width: 11rem;
+  list-style: none;
+  background: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.dropdown-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.dropdown-menu a:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.dropdown-menu svg {
+  width: 16px; /* h-4 w-4 */
+  height: 16px;
+  flex: none;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.dropdown-menu a[aria-current="page"] {
   color: #0072b2; /* divemap-blue */
   font-weight: 700;
 }
 
+.dropdown-menu a[aria-current="page"] svg {
+  color: #0072b2;
+}
+
+/* Auth buttons - antd Button look, like the logged-out navbar */
+
+.nav-auth {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-auth .btn {
+  display: inline-flex;
+  align-items: center;
+  height: 32px; /* antd md */
+  padding: 0 0.9375rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-auth .btn-primary {
+  background: #1d4ed8; /* blue-700, like the Login button */
+  color: #ffffff;
+  border: 1px solid #60a5fa; /* blue-400 */
+}
+
+.nav-auth .btn-primary:hover {
+  background: #1e40af; /* blue-800 */
+}
+
+.nav-auth .btn-white {
+  background: #ffffff;
+  color: #0072b2;
+  border: 1px solid #ffffff;
+}
+
+.nav-auth .btn-white:hover {
+  color: #004d7a;
+}
+
 @media (max-width: 620px) {
-  .nav-links {
+  /* Icons stay visible; auth buttons fold away like the app's drawer */
+  .nav-auth {
     display: none;
   }
 }
