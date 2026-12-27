@@ -258,10 +258,10 @@ const Terms = () => {
 
               <h3>3.5 Content you submit from now on</h3>
               <p>
-                By creating an account, or by submitting content, you license your
-                contributions as part of the openly licensed Divemap Database:
-                structured data under ODbL 1.0, and descriptions, photos, and other creative content
-                under CC BY-SA 4.0. This applies in addition to the service license in section 3.1.
+                By creating an account, or by submitting content, you license your contributions as
+                part of the openly licensed Divemap Database: structured data under ODbL 1.0, and
+                descriptions, photos, and other creative content under CC BY-SA 4.0. This applies in
+                addition to the service license in section 3.1.
               </p>
 
               <h3>3.6 Community editing</h3>
