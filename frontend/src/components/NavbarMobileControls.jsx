@@ -356,6 +356,10 @@ const NavbarMobileControls = () => {
                         onClick={() => handleNavigate('/changelog')}
                       />
                       <ThemedListItem label='Help' onClick={() => handleNavigate('/help')} />
+                      <ThemedListItem
+                        label='Terms of Service'
+                        onClick={() => handleNavigate('/terms')}
+                      />
                       <ThemedListItem label='Privacy' onClick={() => handleNavigate('/privacy')} />
                     </List>
                   </div>

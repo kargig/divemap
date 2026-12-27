@@ -111,6 +111,7 @@ const Register = lazy(() => import('./pages/Register'));
 const Messages = lazy(() => import('./pages/Messages'));
 const Resubscribe = lazy(() => import('./pages/Resubscribe'));
 const RouteDetail = lazy(() => import('./pages/RouteDetail'));
+const Terms = lazy(() => import('./pages/Terms'));
 const Tools = lazy(() => import('./pages/Tools'));
 const TripDetail = lazy(() => import('./pages/TripDetail'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
@@ -295,6 +296,7 @@ function AppContent() {
             <Route path='/changelog' element={<Changelog />} />
             <Route path='/help' element={<Help />} />
             <Route path='/help/:section' element={<Help />} />
+            <Route path='/terms' element={<Terms />} />
             <Route path='/privacy' element={<Privacy />} />
             <Route path='/login' element={<Login />} />
             <Route path='/forgot-password' element={<ForgotPassword />} />

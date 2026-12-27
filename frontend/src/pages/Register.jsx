@@ -460,6 +460,36 @@ const Register = () => {
                 </div>
               )}
 
+              <p className='text-xs text-gray-500 dark:text-slate-400 text-center leading-relaxed'>
+                By creating an account, you agree to our{' '}
+                <Link
+                  to='/terms'
+                  className='font-medium text-divemap-blue dark:text-sky-400 hover:opacity-80'
+                >
+                  Terms of Service
+                </Link>
+                . Content you contribute is published openly: structured data (sites, centers,
+                routes, dive logs, lists, and trips) under{' '}
+                <a
+                  href='https://opendatacommons.org/licenses/odbl/1-0/'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='font-medium text-divemap-blue dark:text-sky-400 hover:opacity-80'
+                >
+                  ODbL 1.0
+                </a>
+                , and descriptions, comments, and photos under{' '}
+                <a
+                  href='https://creativecommons.org/licenses/by-sa/4.0/'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='font-medium text-divemap-blue dark:text-sky-400 hover:opacity-80'
+                >
+                  CC BY-SA 4.0
+                </a>
+                .
+              </p>
+
               <div>
                 <button
                   type='submit'

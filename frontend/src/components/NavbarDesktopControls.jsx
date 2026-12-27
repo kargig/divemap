@@ -24,6 +24,7 @@ import {
   Calculator,
   Compass,
   Route,
+  Scale,
   LogOut,
   Users,
   Crown,
@@ -97,6 +98,12 @@ const NavbarDesktopControls = () => {
             label: 'Help',
             icon: <HelpCircle className='h-4 w-4' />,
             onClick: () => navigate('/help'),
+          },
+          {
+            key: 'terms',
+            label: 'Terms of Service',
+            icon: <Scale className='h-4 w-4' />,
+            onClick: () => navigate('/terms'),
           },
           {
             key: 'privacy',

@@ -187,6 +187,12 @@ def download_from_r2(client):
 def generate_content(db: Session, r2_client=None):
     BASE_URL = CANONICAL_BASE_URL.rstrip("/")
 
+    # License notice embedded in all AI-facing generated content
+    license_note = (
+        f"Data license: ODbL 1.0 (structured data) and CC BY-SA 4.0 (descriptions, comments, and "
+        f"photos). Attribution: © Divemap and its contributors, {BASE_URL}. Terms: {BASE_URL}/terms"
+    )
+
     # Data gathering
     sites = (
         db.query(DiveSite)
@@ -211,7 +217,7 @@ def generate_content(db: Session, r2_client=None):
 
     # 1. Dive Sites
     content_sites = [
-        "# Dive Sites\n\n> Comprehensive registry of dive sites including GPS coordinates, depth profiles, difficulty, and marine life.\n\n"
+        f"# Dive Sites\n\n> Comprehensive registry of dive sites including GPS coordinates, depth profiles, difficulty, and marine life.\n\n> {license_note}\n\n"
     ]
     for site in sites:
         # Contextual Header: Name (Region, Country)
@@ -329,7 +335,7 @@ def generate_content(db: Session, r2_client=None):
 
     # 2. Dive Routes
     content_routes = [
-        "# Dive Routes\n\n> Specific underwater navigation paths and routes for dive sites.\n\n"
+        f"# Dive Routes\n\n> Specific underwater navigation paths and routes for dive sites.\n\n> {license_note}\n\n"
     ]
     for route in routes:
         content_routes.append(f"## {route.name}\n\n")
@@ -354,7 +360,7 @@ def generate_content(db: Session, r2_client=None):
 
     # 3. Diving Centers
     content_centers = [
-        "# Diving Centers\n\n> Directory of professional diving centers, schools, and shops.\n\n"
+        f"# Diving Centers\n\n> Directory of professional diving centers, schools, and shops.\n\n> {license_note}\n\n"
     ]
     for center in centers:
         # Contextual Header: Name (City/Region, Country)
@@ -390,7 +396,7 @@ def generate_content(db: Session, r2_client=None):
 
     # 4. Public Dives
     content_dives = [
-        "# Public Dive Logs\n\n> Collection of recent public dive logs sharing conditions, visibility, and user ratings.\n\n"
+        f"# Public Dive Logs\n\n> Collection of recent public dive logs sharing conditions, visibility, and user ratings.\n\n> {license_note}\n\n"
     ]
     for dive in dives:
         title = dive.name if dive.name else "Dive Log"
@@ -412,6 +418,13 @@ def generate_content(db: Session, r2_client=None):
     content_llms = [
         "# Divemap Knowledge Base\n\n",
         "> Divemap is a platform for discovering, logging, and reviewing scuba dive sites and centers.\n\n",
+        "## Data License\n",
+        "Divemap's structured data (dive sites, diving centers, routes, public dive observations, "
+        "shared lists, and trips) is open under the [Open Database License (ODbL) 1.0]"
+        "(https://opendatacommons.org/licenses/odbl/1-0/). Descriptions, comments, and photos are "
+        "under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Commercial use is "
+        "welcome with attribution: © Divemap and its contributors, "
+        f"{BASE_URL}. Full terms: {BASE_URL}/terms\n\n",
         "## Capabilities\n",
         "- **Core Platform**: User Management (OAuth), Dive Sites CRUD, Dive Logging, and Interactive Maps using OpenLayers.\n",
         "- **Weather & Environment**: Real-time wind data overlay with intelligent dive site suitability recommendations based on weather conditions.\n",
@@ -500,6 +513,7 @@ def generate_content(db: Session, r2_client=None):
         "/dive-routes",
         "/help",
         "/privacy",
+        "/terms",
     ]
     for path in high_priority_paths:
         core_entries.append(_url_entry(f"{BASE_URL}{path}", now, "daily", "0.9"))
@@ -717,6 +731,8 @@ def generate_content(db: Session, r2_client=None):
     sitemap_index_xml = _sitemap_index_xml(sub_sitemaps)
 
     robots_txt = [
+        "# Divemap data is openly licensed: ODbL 1.0 for structured data, CC BY-SA 4.0 for text and photos.",
+        f"# Terms: {BASE_URL}/terms. AI agents: markdown knowledge base at {BASE_URL}/llms.txt",
         f"Sitemap: {BASE_URL}/sitemap.xml",
         "",
         "User-agent: *",

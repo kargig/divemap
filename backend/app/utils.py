@@ -349,7 +349,10 @@ def generate_available_username(db: Session, email: str, fallback: str = "user")
     suffixed = derive_username_from_email(
         email, fallback=fallback, force_domain_suffix=True
     )
-    if suffixed != username and not db.query(User).filter(User.username == suffixed).first():
+    if (
+        suffixed != username
+        and not db.query(User).filter(User.username == suffixed).first()
+    ):
         return suffixed
 
     base = suffixed[:48]
