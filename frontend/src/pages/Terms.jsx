@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import MaskedEmail from '../components/MaskedEmail';
 import SEO from '../components/SEO';
 
 const Terms = () => {
@@ -35,7 +36,7 @@ const Terms = () => {
                 The rules for using Divemap, and the license for its dive-site data
               </p>
               <p className='text-sm text-gray-500 mt-2 dark:text-gray-500'>
-                Effective date: December 27, 2026
+                Last updated: December 27, 2026
               </p>
             </div>
 
@@ -90,8 +91,9 @@ const Terms = () => {
                     edit your contributions afterwards, without asking you first.
                   </li>
                   <li>
-                    Dive-site positions are community-submitted single points. They are approximate
-                    and must never be used for navigation.
+                    Dive-site positions are community-submitted single points. You may use them to
+                    navigate to sites, but accuracy depends on the contributor, and any diver can
+                    improve a position that looks off.
                   </li>
                   <li>
                     Your personal data and private dive logs are not part of the licensed data; they
@@ -249,17 +251,17 @@ const Terms = () => {
               <p>
                 Commercial use is welcome under both licenses, as long as the attribution and
                 share-alike conditions are met. If your project cannot meet those conditions, for
-                example because you need a fully proprietary copy of the database, contact
-                privacy@divemap.blue to discuss a separate license.
+                example because you need a fully proprietary copy of the database, contact{' '}
+                <MaskedEmail email='privacy@divemap.blue' className='underline hover:opacity-80' />{' '}
+                to discuss a separate license.
               </p>
 
               <h3>3.5 Content you submit from now on</h3>
               <p>
-                By creating an account, or by submitting content on or after the effective date
-                above, you license your contributions as part of the openly licensed Divemap
-                Database: structured data under ODbL 1.0, and descriptions, photos, and other
-                creative content under CC BY-SA 4.0. This applies in addition to the service license
-                in section 3.1.
+                By creating an account, or by submitting content, you license your
+                contributions as part of the openly licensed Divemap Database:
+                structured data under ODbL 1.0, and descriptions, photos, and other creative content
+                under CC BY-SA 4.0. This applies in addition to the service license in section 3.1.
               </p>
 
               <h3>3.6 Community editing</h3>
@@ -272,10 +274,11 @@ const Terms = () => {
 
               <h3>3.7 Content contributed earlier</h3>
               <p>
-                Data and content contributed before the effective date is offered as part of the
+                Data and content contributed before December 27, 2026 is offered as part of the
                 Divemap Database under the same licenses. If you contributed before this date and
-                prefer that your content not be included under these terms, contact us at
-                privacy@divemap.blue and we will remove it from the licensed database.
+                prefer that your content not be included under these terms, contact us at{' '}
+                <MaskedEmail email='privacy@divemap.blue' className='underline hover:opacity-80' />{' '}
+                and we will remove it from the licensed database.
               </p>
 
               <h3>3.8 You keep your rights</h3>
@@ -338,11 +341,17 @@ const Terms = () => {
                 5. Dive Safety and Data Accuracy
               </h2>
               <p>
-                Dive-site positions on Divemap are single points submitted by community members.
-                Treat every pin as approximate. Pins are not surveyed coordinates, mooring records,
-                or navigation aids, and they must not be used for navigation. Descriptions, depths,
-                difficulties, and other attributes reflect community contributions and may be
-                incomplete or out of date.
+                Dive-site positions on Divemap are single points submitted by community members. You
+                are welcome to use them to locate and navigate to sites, but we cannot promise that
+                a pin is exactly accurate: accuracy depends on the contributor who placed it, and
+                pins are not surveyed coordinates or mooring records. Where accuracy matters, verify
+                against local knowledge or official charts. If a position looks wrong, you are
+                welcome to edit and improve it; coordinates are open to every contributor, and that
+                is how the map gets better.
+              </p>
+              <p>
+                Descriptions, depths, difficulties, and other attributes reflect community
+                contributions and may be incomplete or out of date.
               </p>
               <p>
                 Scuba diving carries inherent risks. Always dive within the limits of your training,
@@ -418,9 +427,10 @@ const Terms = () => {
               </h2>
               <p>
                 We may update these terms from time to time. The current version is always available
-                on this page, with its effective date shown above. For material changes we will
-                notify registered users in-app or by email before they take effect. If you continue
-                to use Divemap after changes take effect, you accept the updated terms.
+                on this page, with its last-updated and effective dates shown above. For material
+                changes we will notify registered users in-app or by email before they take effect.
+                If you continue to use Divemap after changes take effect, you accept the updated
+                terms.
               </p>
             </section>
 
@@ -432,10 +442,8 @@ const Terms = () => {
               </h2>
               <p>
                 For questions about these terms, the data license, or commercial licensing, contact{' '}
-                <a href='mailto:privacy@divemap.blue' className='underline hover:opacity-80'>
-                  privacy@divemap.blue
-                </a>
-                . For how we handle personal data, see our{' '}
+                <MaskedEmail email='privacy@divemap.blue' className='underline hover:opacity-80' />.
+                For how we handle personal data, see our{' '}
                 <Link to='/privacy' className='underline hover:opacity-80'>
                   Privacy Policy
                 </Link>
