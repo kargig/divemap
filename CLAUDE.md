@@ -80,3 +80,13 @@ For multi-step tasks, state a brief plan:
 ```
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+## 5. New Top-Level Paths and the PWA Service Worker
+
+Divemap is a PWA: an installed service worker serves the cached React shell for any navigation it does not know about. A new top-level path served outside the SPA (static HTML, pre-rendered pages) therefore renders "Page Not Found" for users running a stale service worker, and those failures never reach the server logs. When adding or changing any top-level path served outside the SPA router:
+
+1. Extend the NavigationRoute denylist in `frontend/src/sw.js` in the SAME pull request that adds the path. This is the actual fix; everything below only reduces exposure.
+2. Verify with the service worker active, not just in incognito: load the app, wait for the worker to control the page, then navigate to the new path and confirm the real page renders.
+3. Hold external links (cross-posts, social, newsletters) for about 24 hours after the deploy so returning users have picked up the new worker. In-app links are safe immediately: they only exist in the new bundle, which implies the new worker.
+
+The NotFound page self-heals (it forces a service worker update check and reloads once when a new worker activates), and the app checks for worker updates on every load - but both only help users already on a bundle that contains them. Never rely on them instead of the denylist entry.
