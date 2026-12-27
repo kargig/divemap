@@ -49,6 +49,9 @@ try {
       new RegExp('\\.md$'),
       new RegExp('^/\\.well-known/'),
       new RegExp('^/android'),
+      // /blog/ pages are pre-rendered static HTML served by nginx directly,
+      // not SPA routes; never hand them the React shell
+      new RegExp('^/blog(/|$)'),
     ],
   });
   registerRoute(navigationRoute);
