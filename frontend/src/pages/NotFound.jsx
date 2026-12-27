@@ -1,9 +1,40 @@
 import { Map, Search, Home } from 'lucide-react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 import SEO from '../components/SEO';
 
 const NotFound = () => {
+  // A stale service worker serves the cached SPA shell for navigations it
+  // does not know about (for example a static page released after the
+  // worker was installed), landing users here although the server has the
+  // real page. Force a service worker update check and reload once if a
+  // new worker activates - the reload then loads the real page. The
+  // sessionStorage key prevents reload loops when the path genuinely does
+  // not exist, and detail pages reusing this component are unaffected:
+  // without a newly activated worker nothing happens.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    const reloadKey = `sw-self-heal:${window.location.pathname}`;
+    if (window.sessionStorage.getItem(reloadKey)) return undefined;
+
+    let reloaded = false;
+    const onControllerChange = () => {
+      if (reloaded) return;
+      reloaded = true;
+      window.sessionStorage.setItem(reloadKey, '1');
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    navigator.serviceWorker
+      .getRegistration()
+      .then(registration => registration?.update())
+      .catch(() => {});
+
+    return () =>
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+  }, []);
+
   return (
     <div className='min-h-[70vh] flex flex-col items-center justify-center px-4 py-12 text-center'>
       <SEO

@@ -11,6 +11,14 @@ const PWAUpdater = () => {
     mountedRef.current = true;
 
     const updateSW = registerSW({
+      // Check for service worker updates on every app load. The browser
+      // only checks on navigation and at most once every 24 hours, which
+      // leaves returning visitors on a stale worker for up to a day after
+      // a release. nginx serves sw.js with no-cache, so an unchanged
+      // worker costs a single cheap revalidation.
+      onRegisteredSW(swUrl, registration) {
+        registration?.update().catch(() => {});
+      },
       onNeedRefresh() {
         toast(
           t => (
