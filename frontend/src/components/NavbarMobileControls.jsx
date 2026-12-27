@@ -343,6 +343,13 @@ const NavbarMobileControls = () => {
                       }}
                     >
                       <ThemedListItem label='About' onClick={() => handleNavigate('/about')} />
+                      {/* Full page load: /blog/ is static HTML outside the SPA router */}
+                      <ThemedListItem
+                        label='Blog'
+                        onClick={() => {
+                          window.location.href = '/blog/';
+                        }}
+                      />
                       <ThemedListItem label='API' onClick={() => handleNavigate('/api-docs')} />
                       <ThemedListItem
                         label='Changelog'

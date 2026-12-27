@@ -29,6 +29,7 @@ import {
   Crown,
   History,
   Trophy,
+  Newspaper,
 } from 'lucide-react';
 import { useQuery } from 'react-query';
 import { Link, useNavigate } from 'react-router-dom';
@@ -72,6 +73,12 @@ const NavbarDesktopControls = () => {
             label: 'About',
             icon: <Info className='h-4 w-4' />,
             onClick: () => navigate('/about'),
+          },
+          {
+            key: 'blog',
+            // Full page load: /blog/ is static HTML outside the SPA router
+            label: <a href='/blog/'>Blog</a>,
+            icon: <Newspaper className='h-4 w-4' />,
           },
           {
             key: 'api-docs',
