@@ -300,6 +300,8 @@ class UserListResponse(BaseModel):
     created_at: datetime
     last_accessed_at: datetime | None = None
     deleted_at: datetime | None = None
+    avatar_full_url: str | None = None
+    google_avatar_url: str | None = None
 
     @field_validator(
         "created_at", "email_verified_at", "last_accessed_at", mode="before"

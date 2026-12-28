@@ -16,6 +16,7 @@ from fastapi import (
     Form,
     HTTPException,
     Query,
+    Response,
     UploadFile,
     status,
 )
@@ -1635,6 +1636,7 @@ def get_trip_rental_price(trip: ParsedDiveTrip) -> float | None:
     response_model_exclude_none=True,
 )
 async def get_parsed_trips(
+    response: Response,
     start_date: date | None = None,
     end_date: date | None = None,
     diving_center_id: int | None = None,
@@ -2147,14 +2149,12 @@ async def get_parsed_trips(
         for td in trip_data
     ]
 
-    # Return response with match type headers if available
-    from fastapi.responses import Response
-
     response_data = ParsedDiveTripListResponse(
         items=items, total=total_count, page=page, size=page_size, pages=total_pages
     )
 
-    # Create response with custom headers if match types are available
+    # Attach match type info as a response header when available; the body is
+    # serialized through response_model + the default response class.
     if match_types:
         # Optimize match_types to prevent extremely large headers
         # Only include essential match information and limit size
@@ -2173,27 +2173,13 @@ async def get_parsed_trips(
             optimized_match_types, option=orjson.OPT_NON_STR_KEYS
         ).decode("utf-8")
 
-        # If header is still too large, truncate or omit it
+        # If header is too large, omit it to prevent nginx errors
         if len(match_types_json) > 8000:  # 8KB limit for headers
-            # Log warning about large header
-            import logging
-
-            logger = logging.getLogger(__name__)
             logger.warning(
                 f"X-Match-Types header too large ({len(match_types_json)} chars), omitting to prevent nginx errors"
             )
-            # Return response without the header
-            return Response(
-                content=orjson.dumps(response_data.model_dump()),
-                media_type="application/json",
-            )
-
-        response = Response(
-            content=orjson.dumps(response_data.model_dump()),
-            media_type="application/json",
-            headers={"X-Match-Types": match_types_json},
-        )
-        return response
+        else:
+            response.headers["X-Match-Types"] = match_types_json
 
     return response_data
 

@@ -11,6 +11,7 @@ from fastapi import (
     HTTPException,
     Query,
     Request,
+    Response,
     UploadFile,
     status,
 )
@@ -272,6 +273,7 @@ def calculate_certification_stats(certifications) -> CertificationStats | None:
 # Admin user management endpoints - must be defined before regular routes
 @router.get("/admin/users", response_model=list[UserListResponse])
 async def list_all_users(
+    response: Response,
     current_user: User = Depends(get_current_admin_user),
     db: Session = Depends(get_db),
     search: str | None = Query(
@@ -385,19 +387,13 @@ async def list_all_users(
     # Apply pagination
     users = query.offset(offset).limit(page_size).all()
 
-    # Convert SQLAlchemy User objects to Pydantic models, then to dictionaries
-    # Use orjson for optimized serialization (handles datetime natively)
-    import meteorjson as orjson
-    from fastapi.responses import Response
-
     user_list = []
     for user in users:
         dict_val = UserListResponse.model_validate(user).model_dump()
         user_list.append(populate_avatar_full_url(user, dict_val))
 
-    # Return response with pagination headers
-    # orjson.dumps returns bytes, so we pass it directly to content
-    response = Response(content=orjson.dumps(user_list), media_type="application/json")
+    # Pagination metadata goes into headers; the body is serialized through
+    # response_model (list[UserListResponse]) + the default response class.
     response.headers["X-Total-Count"] = str(total_count)
     response.headers["X-Total-Pages"] = str(total_pages)
     response.headers["X-Current-Page"] = str(page)
@@ -405,7 +401,7 @@ async def list_all_users(
     response.headers["X-Has-Next-Page"] = str(has_next_page).lower()
     response.headers["X-Has-Prev-Page"] = str(has_prev_page).lower()
 
-    return response
+    return user_list
 
 
 @router.post("/admin/users", response_model=UserListResponse)

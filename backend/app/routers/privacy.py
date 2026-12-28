@@ -1,9 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import meteorjson as orjson
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import Response
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
@@ -41,7 +39,7 @@ class UserDataExport(BaseModel):
     comments: dict[str, list[dict[str, Any]]]
     certifications: list[dict[str, Any]]
     owned_diving_centers: list[dict[str, Any]]
-    export_timestamp: str
+    export_timestamp: datetime
     total_records: int
 
 
@@ -341,7 +339,7 @@ async def export_user_data(
         "total_records": total_records,
     }
 
-    return Response(content=orjson.dumps(export_data), media_type="application/json")
+    return export_data
 
 
 @router.get("/audit-log", response_model=AuditLogResponse)
