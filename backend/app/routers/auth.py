@@ -21,6 +21,7 @@ from app.auth import (
     get_current_active_user,
     get_password_hash,
     validate_password_strength,
+    verify_token,
 )
 from app.database import get_db
 from app.facebook_auth import (
@@ -408,6 +409,11 @@ async def google_login(
         user = get_or_create_google_user(db, google_user_info)
 
         if user:
+            if not user.enabled:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Account is disabled or archived",
+                )
             # Update last_accessed_at
             try:
                 user.last_accessed_at = func.now()
@@ -594,6 +600,11 @@ async def apple_login(
         user = get_or_create_apple_user(db, token_claims, apple_data.user)
 
         if user:
+            if not user.enabled:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Account is disabled or archived",
+                )
             try:
                 user.last_accessed_at = func.now()
                 db.commit()
@@ -844,9 +855,13 @@ async def refresh_token(
             samesite=os.getenv("REFRESH_TOKEN_COOKIE_SAMESITE", "strict"),
         )
 
-        # Fetch user to return in response
-        username = refresh_token.split(":")[0]
-        user = db.query(User).filter(User.username == username).first()
+        # Fetch user from freshly minted access token
+        token_payload = verify_token(token_data["access_token"])
+        user = (
+            db.query(User).filter(User.username == token_payload.username).first()
+            if token_payload
+            else None
+        )
         user_dict = UserResponse.model_validate(user).model_dump() if user else None
 
         return {

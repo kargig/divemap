@@ -1,5 +1,6 @@
 import hashlib
 import os
+import secrets
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -39,6 +40,9 @@ class TokenService:
         self, user: User, request: Request, db: Session
     ) -> dict[str, Any]:
         """Create both access and refresh tokens"""
+        if not user.enabled:
+            raise ValueError("Cannot issue tokens for a disabled account")
+
         # Clean up old expired tokens
         self._cleanup_expired_tokens(user.id, db)
 
@@ -74,8 +78,33 @@ class TokenService:
         to_encode.update({"exp": expire, "iat": utcnow(), "type": "access"})
         return jwt.encode(to_encode, self.secret_key, algorithm=self.algorithm)
 
+    @staticmethod
+    def _hash_token(refresh_token: str) -> str:
+        return hashlib.sha256(refresh_token.encode()).hexdigest()
+
+    def _find_active_token(
+        self, refresh_token: str, db: Session
+    ) -> RefreshToken | None:
+        if not refresh_token or not isinstance(refresh_token, str):
+            return None
+        presented_hash = self._hash_token(refresh_token)
+        db_token = (
+            db.query(RefreshToken)
+            .filter(
+                RefreshToken.token_hash == presented_hash,
+                RefreshToken.is_revoked == False,
+                RefreshToken.expires_at > utcnow(),
+            )
+            .first()
+        )
+        if not db_token or not secrets.compare_digest(
+            presented_hash, db_token.token_hash
+        ):
+            return None
+        return db_token
+
     def create_refresh_token(self, user: User, request: Request, db: Session) -> str:
-        """Create long-lived refresh token"""
+        """Create long-lived opaque refresh token"""
         # Clean up old expired tokens
         self._cleanup_expired_tokens(user.id, db)
 
@@ -84,12 +113,10 @@ class TokenService:
             self._revoke_oldest_session(user.id, db)
 
         token_id = str(uuid.uuid4())
-        token_data = f"{user.username}:{token_id}:{utcnow().timestamp()}"
+        token_value = secrets.token_urlsafe(32)
+        token_hash = self._hash_token(token_value)
 
-        # Hash the token for storage
-        token_hash = hashlib.sha256(token_data.encode()).hexdigest()
-
-        # Store in database
+        # Store hash in database; id remains an internal surrogate key for session listing/revocation
         refresh_token = RefreshToken(
             id=token_id,
             user_id=user.id,
@@ -102,46 +129,20 @@ class TokenService:
         db.add(refresh_token)
         db.commit()
 
-        return token_data
+        return token_value
 
     def refresh_access_token(
         self, refresh_token: str, request: Request, db: Session
     ) -> str | None:
-        """Renew access token using refresh token"""
+        """Renew access token using opaque refresh token (hash lookup)"""
         try:
-            # Parse refresh token
-            parts = refresh_token.split(":")
-            if len(parts) != 3:
-                return None
-
-            username, token_id, timestamp = parts
-            token_timestamp = float(timestamp)
-
-            # Check if token is too old (prevent replay attacks)
-            current_time = utcnow().timestamp()
-            time_diff = current_time - token_timestamp
-            # Allow refresh tokens up to 1 week old (604800 seconds) to prevent replay attacks
-            # This provides good user experience while maintaining security
-            if time_diff > 604800:  # 1 week (7 days)
-                return None
-
-            # Find token in database
-            db_token = (
-                db.query(RefreshToken)
-                .filter(
-                    RefreshToken.id == token_id,
-                    RefreshToken.is_revoked == False,
-                    RefreshToken.expires_at > utcnow(),
-                )
-                .first()
-            )
-
+            db_token = self._find_active_token(refresh_token, db)
             if not db_token:
                 return None
 
-            # Verify user
-            user = db.query(User).filter(User.username == username).first()
-            if not user or user.id != db_token.user_id:
+            # Verify user and account status
+            user = db.query(User).filter(User.id == db_token.user_id).first()
+            if not user or not user.enabled:
                 return None
 
             # Update last used timestamp
@@ -160,11 +161,11 @@ class TokenService:
                     "token_refresh",
                     request,
                     True,
-                    f"Refreshed access token for user {username}",
+                    f"Refreshed access token for user {user.username}",
                 )
 
             # Create new access token
-            return self.create_access_token({"sub": username})
+            return self.create_access_token({"sub": user.username})
 
         except Exception as e:
             # Log failed token refresh
@@ -182,33 +183,36 @@ class TokenService:
     def rotate_refresh_token(
         self, old_refresh_token: str, request: Request, db: Session
     ) -> dict[str, Any] | None:
-        """Rotate refresh token for security"""
+        """Atomically rotate refresh token for security"""
         try:
-            # Validate old token
-            new_access_token = self.refresh_access_token(old_refresh_token, request, db)
-            if not new_access_token:
+            db_token = self._find_active_token(old_refresh_token, db)
+            if not db_token:
                 return None
 
-            # Parse old token to get user info
-            parts = old_refresh_token.split(":")
-            if len(parts) != 3:
+            user = db.query(User).filter(User.id == db_token.user_id).first()
+            if not user or not user.enabled:
                 return None
 
-            username = parts[0]
-            user = db.query(User).filter(User.username == username).first()
-            if not user:
-                return None
-
-            # Revoke old refresh token
-            token_id = parts[1]
-            db_token = (
-                db.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            # Atomically revoke old token so concurrent refreshes cannot both succeed
+            revoked = (
+                db.query(RefreshToken)
+                .filter(
+                    RefreshToken.id == db_token.id,
+                    RefreshToken.is_revoked == False,
+                )
+                .update(
+                    {"is_revoked": True, "last_used_at": utcnow()},
+                    synchronize_session=False,
+                )
             )
-            if db_token:
-                db_token.is_revoked = True
-                db.commit()
+            if revoked != 1:
+                db.rollback()
+                return None
 
-            # Create new refresh token
+            user.last_accessed_at = func.now()
+            db.commit()
+
+            new_access_token = self.create_access_token({"sub": user.username})
             new_refresh_token = self.create_refresh_token(user, request, db)
 
             # Log token rotation
@@ -219,7 +223,7 @@ class TokenService:
                     "token_rotated",
                     request,
                     True,
-                    f"Rotated refresh token for user {username}",
+                    f"Rotated refresh token for user {user.username}",
                 )
 
             return {
@@ -229,6 +233,7 @@ class TokenService:
                 "expires_in": int(self.access_token_expire.total_seconds()),
             }
         except Exception as e:
+            db.rollback()
             if self.enable_audit_logging:
                 self._log_auth_action(
                     db,
@@ -241,23 +246,26 @@ class TokenService:
             return None
 
     def revoke_refresh_token(self, refresh_token: str, db: Session) -> bool:
-        """Revoke a specific refresh token"""
+        """Revoke a specific refresh token by hash lookup"""
         try:
-            parts = refresh_token.split(":")
-            if len(parts) != 3:
+            if not refresh_token or not isinstance(refresh_token, str):
                 return False
 
-            token_id = parts[1]
+            presented_hash = self._hash_token(refresh_token)
             db_token = (
-                db.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+                db.query(RefreshToken)
+                .filter(RefreshToken.token_hash == presented_hash)
+                .first()
             )
 
-            if db_token:
-                db_token.is_revoked = True
-                db.commit()
-                return True
+            if not db_token or not secrets.compare_digest(
+                presented_hash, db_token.token_hash
+            ):
+                return False
 
-            return False
+            db_token.is_revoked = True
+            db.commit()
+            return True
         except Exception:
             return False
 

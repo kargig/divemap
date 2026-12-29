@@ -1,13 +1,16 @@
 import logging
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from app.models import Dive, DiveRoute, DiveSite, DivingCenter
+from app.models import Dive, DiveRoute, DiveSite, DivingCenter, User
 
 logger = logging.getLogger(__name__)
 
 
-def resolve_page_context(db: Session, page_context: dict) -> str:
+def resolve_page_context(
+    db: Session, page_context: dict | None, current_user: User | None = None
+) -> str:
     """
     Converts the raw page context from the frontend into a human-readable summary for the LLM.
     """
@@ -68,7 +71,19 @@ def resolve_page_context(db: Session, page_context: dict) -> str:
             if len(dive_id_parts) >= 3:
                 dive_id = dive_id_parts[2]
                 if dive_id.isdigit():
-                    dive = db.query(Dive).filter(Dive.id == int(dive_id)).first()
+                    dive_query = db.query(Dive).filter(Dive.id == int(dive_id))
+                    if current_user and current_user.enabled:
+                        dive_query = dive_query.filter(
+                            or_(
+                                Dive.user_id == current_user.id,
+                                Dive.is_private == False,  # noqa: E712
+                            )
+                        )
+                    else:
+                        dive_query = dive_query.filter(
+                            Dive.is_private == False  # noqa: E712
+                        )
+                    dive = dive_query.first()
                     if dive:
                         site_name = (
                             dive.dive_site.name if dive.dive_site else "Unknown Site"

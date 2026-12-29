@@ -152,7 +152,8 @@ def test_get_or_create_apple_user_link_by_email():
         username="email_diver",
         email="diver@example.com",
         apple_id=None,
-        email_verified=False,
+        email_verified=True,
+        has_local_password=True,
     )
     # First query by apple_id returns None, second by email returns existing_user
     mock_db.query.return_value.filter.return_value.first.side_effect = [
@@ -162,12 +163,41 @@ def test_get_or_create_apple_user_link_by_email():
 
     user = get_or_create_apple_user(
         mock_db,
-        {"sub": "apple.002", "email": "diver@example.com"},
+        {"sub": "apple.002", "email": "diver@example.com", "email_verified": "true"},
     )
 
     assert user.apple_id == "apple.002"
     assert user.email_verified is True
     mock_db.commit.assert_called()
+
+
+def test_get_or_create_apple_user_rejects_unverified_local_account():
+    mock_db = MagicMock()
+    existing_user = User(
+        id=3,
+        username="pre_reg",
+        email="victim@example.com",
+        apple_id=None,
+        email_verified=False,
+        has_local_password=True,
+    )
+    mock_db.query.return_value.filter.return_value.first.side_effect = [
+        None,
+        existing_user,
+    ]
+
+    with pytest.raises(AppleAuthError, match="not been verified"):
+        get_or_create_apple_user(
+            mock_db,
+            {
+                "sub": "apple.003",
+                "email": "victim@example.com",
+                "email_verified": "true",
+            },
+        )
+    assert existing_user.apple_id is None
+    assert existing_user.email_verified is False
+    mock_db.commit.assert_not_called()
 
 
 def test_get_or_create_apple_user_new_user():

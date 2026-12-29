@@ -85,6 +85,12 @@ class UserUpdate(BaseModel):
         description="Real email (allowed when upgrading from a synthetic social email)",
     )
     password: str | None = Field(None, min_length=8, max_length=128)
+    current_password: str | None = Field(
+        None,
+        min_length=1,
+        max_length=128,
+        description="Required when changing an existing local password",
+    )
     number_of_dives: int | None = Field(None, ge=0)
     buddy_visibility: str | None = Field(
         None,

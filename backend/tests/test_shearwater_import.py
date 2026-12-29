@@ -188,3 +188,37 @@ def test_shearwater_import_tank_sizes(client, auth_headers, db_session, test_use
     fifteen_l_dive = data["dives"][1]
     assert fifteen_l_dive["dive_date"] == "2022-11-12"
     assert fifteen_l_dive["cylinders"][0]["size"] == 15.0
+
+
+def test_shearwater_pnf_bomb_and_sample_caps():
+    """decompress_sw_pnf and parse_pnf_samples enforce strict bounds regardless of prefix."""
+    import gzip
+    import struct
+
+    from app.routers.dives.imports.shearwater import (
+        MAX_PNF_SAMPLES,
+        decompress_sw_pnf,
+        parse_pnf_samples,
+    )
+
+    block = b"\x01" + b"\x00" * 31
+    # Spoofed 16-byte header claiming tiny size, actual inflated payload is 32KB
+    bomb_blob = struct.pack("<I", 16) + gzip.compress(block * 1024)
+    with pytest.raises(ValueError, match="maximum decompressed size"):
+        decompress_sw_pnf(bomb_blob, max_bytes=4096)
+
+    # Concatenated gzip members must also respect combined max_bytes
+    concat_blob = (
+        struct.pack("<I", 16)
+        + gzip.compress(block * 100)
+        + gzip.compress(block * 100)
+    )
+    with pytest.raises(ValueError, match="maximum decompressed size"):
+        decompress_sw_pnf(concat_blob, max_bytes=4096)
+
+    # Zero-padded valid stream succeeds
+    padded_blob = struct.pack("<I", 64) + gzip.compress(block * 2) + b"\x00" * 128
+    assert len(decompress_sw_pnf(padded_blob, max_bytes=1024)) == 64
+
+    with pytest.raises(ValueError, match="maximum sample count"):
+        parse_pnf_samples(block * (MAX_PNF_SAMPLES + 1))

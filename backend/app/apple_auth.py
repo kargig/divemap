@@ -161,11 +161,23 @@ def get_or_create_apple_user(
     if email:
         existing_user = db.query(User).filter(User.email == email).first()
         if existing_user:
+            # Never auto-adopt an account whose email ownership was never
+            # proven (account pre-hijacking); require explicit sign-in or
+            # password reset first, then link Apple from profile settings.
+            if not existing_user.email_verified and existing_user.has_local_password:
+                raise AppleAuthError(
+                    "An account with this email exists but its email address "
+                    "has not been verified. Sign in with that account (or "
+                    "reset its password), then link Apple from your profile "
+                    "settings."
+                )
             if not existing_user.apple_id:
                 existing_user.apple_id = apple_id
             if not existing_user.name and full_name:
                 existing_user.name = full_name
             if not existing_user.email_verified:
+                if str(apple_token_data.get("email_verified", "")).lower() != "true":
+                    raise AppleAuthError("Apple has not verified this email address.")
                 existing_user.email_verified = True
                 existing_user.email_verified_at = datetime.now(UTC)
             db.commit()

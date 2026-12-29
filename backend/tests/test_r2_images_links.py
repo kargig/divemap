@@ -199,3 +199,96 @@ class TestR2ImagesLinks:
                 call('uploads/user_123/photos/img_thumbnail.webp')
             ]
             mock_remove.assert_has_calls(expected_calls)
+
+    def test_dive_media_rejects_unowned_or_traversal_storage_keys(
+        self,
+        client,
+        auth_headers,
+        db_session,
+        test_user,
+        test_user_other,
+        test_dive_site,
+    ):
+        """DiveMedia endpoints must only accept http(s) URLs or canonical keys owned by this dive."""
+        from datetime import date
+
+        from app.models import Dive, DiveMedia
+
+        dive = Dive(
+            user_id=test_user.id,
+            dive_site_id=test_dive_site.id,
+            dive_date=date(2026, 2, 10),
+            max_depth=18.0,
+            duration=45,
+        )
+        db_session.add(dive)
+        db_session.commit()
+
+        bad_trav = client.post(
+            f"/api/v1/dives/{dive.id}/media",
+            json={"media_type": "photo", "url": "uploads/../../etc/passwd"},
+            headers=auth_headers,
+        )
+        assert bad_trav.status_code == 400
+
+        bad_other = client.post(
+            f"/api/v1/dives/{dive.id}/media",
+            json={
+                "media_type": "photo",
+                "url": f"user_{test_user_other.id}/dive_profiles/2026/12/profile.json",
+            },
+            headers=auth_headers,
+        )
+        assert bad_other.status_code == 400
+
+        own_key = f"user_{test_user.id}/photos/dive_{dive.id}/photo1.jpg"
+        ok_own = client.post(
+            f"/api/v1/dives/{dive.id}/media",
+            json={"media_type": "photo", "url": own_key},
+            headers=auth_headers,
+        )
+        assert ok_own.status_code == 200
+
+        ok_ext = client.post(
+            f"/api/v1/dives/{dive.id}/media",
+            json={"media_type": "photo", "url": "https://example.com/photo.jpg"},
+            headers=auth_headers,
+        )
+        assert ok_ext.status_code == 200
+
+        bad_del_r2 = client.request(
+            "DELETE",
+            f"/api/v1/dives/{dive.id}/media/delete-r2-photo",
+            json={
+                "r2_path": f"user_{test_user.id}/photos/dive_{dive.id}/../../other.jpg"
+            },
+            headers=auth_headers,
+        )
+        assert bad_del_r2.status_code == 403
+
+        poison = DiveMedia(
+            dive_id=dive.id,
+            media_type="photo",
+            url=f"user_{test_user_other.id}/dive_profiles/2026/12/secret.json",
+        )
+        db_session.add(poison)
+        db_session.commit()
+
+        fake_r2 = MagicMock()
+        fake_r2.get_photo_url.return_value = "https://signed.example/ok"
+        fake_r2.delete_photo.return_value = True
+        with (
+            patch(
+                "app.routers.dives.dives_media.get_r2_storage", return_value=fake_r2
+            ),
+            patch("app.routers.dives.dives_media.r2_storage", fake_r2),
+        ):
+            gm = client.get(f"/api/v1/dives/{dive.id}/media", headers=auth_headers)
+            assert gm.status_code == 200
+            # Only own_key should be presigned (download_url + url)
+            assert fake_r2.get_photo_url.call_count == 2
+            dm = client.delete(
+                f"/api/v1/dives/{dive.id}/media/{poison.id}", headers=auth_headers
+            )
+            assert dm.status_code == 200
+            fake_r2.delete_photo.assert_not_called()

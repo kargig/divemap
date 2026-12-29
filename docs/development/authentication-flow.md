@@ -21,12 +21,14 @@ The application uses a **dual-token authentication system**:
 
 | Cookie Name | Value | Purpose | Expiration |
 |-------------|-------|---------|------------|
-| `refresh_token` | `username:token_id:timestamp` | Used to get new access tokens | 30 days (default) |
+| `refresh_token` | Opaque 256-bit random token (`secrets.token_urlsafe(32)`) | Used to get new access tokens | 30 days (default) |
 
 **Security Features**:
 - `httponly=True`: JavaScript cannot access this cookie (XSS protection)
 - `secure`: Only sent over HTTPS (if configured)
 - `samesite=strict`: CSRF protection
+- **Hashed lookup**: Stored only as a uniquely indexed SHA-256 hash in `refresh_tokens.token_hash` and compared with `secrets.compare_digest` (no username, ID, or timestamp is embedded in the cookie). Any pre-existing cookie whose exact SHA-256 hash is still active in `refresh_tokens` transparently rotates to an opaque token on next refresh.
+- **Atomic rotation**: Rotation revokes the old token via a conditional `UPDATE ... WHERE is_revoked = FALSE` so concurrent refreshes cannot double-rotate a session.
 
 **Security Note**: Refresh tokens are stored in cookies that JavaScript cannot access, providing better security for long-lived tokens.
 

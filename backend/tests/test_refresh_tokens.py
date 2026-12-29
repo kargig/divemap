@@ -41,22 +41,24 @@ class TestTokenService:
         assert "iat" in decoded
 
     def test_create_refresh_token(self, test_user, mock_request, db_session):
-        """Test refresh token creation"""
+        """Test opaque refresh token creation"""
+        import hashlib
+
         refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
         )
 
         assert refresh_token is not None
         assert isinstance(refresh_token, str)
+        assert ":" not in refresh_token
+        assert len(refresh_token) >= 43  # 256-bit urlsafe base64
 
-        # Verify token format: username:token_id:timestamp
-        parts = refresh_token.split(":")
-        assert len(parts) == 3
-        assert parts[0] == test_user.username
-
-        # Verify token stored in database
+        # Verify token hash stored in database (raw token is never stored)
+        expected_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == parts[1]).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == expected_hash)
+            .first()
         )
         assert db_token is not None
         assert db_token.user_id == test_user.id
@@ -121,45 +123,42 @@ class TestTokenService:
         assert result is None
 
     def test_refresh_access_token_expired(self, test_user, mock_request, db_session):
-        """Test refresh token that's too old (replay attack protection)"""
-        # Create a token with old timestamp
-        old_timestamp = (
-            datetime.now(UTC).timestamp() - 700000
-        )  # More than 1 week ago (8+ days)
-        token_id = "test_id_123"
-        old_refresh_token = f"{test_user.username}:{token_id}:{old_timestamp}"
+        """Test refresh token fails when hash does not match DB row or row is expired"""
+        import hashlib
 
-        # Manually create the database entry
+        token_value = "expired-opaque-token"
         db_token = RefreshToken(
-            id=token_id,
+            id="test_id_123",
             user_id=test_user.id,
-            token_hash="dummy_hash",
-            expires_at=datetime.now(UTC) + timedelta(days=30),
+            token_hash=hashlib.sha256(token_value.encode()).hexdigest(),
+            expires_at=datetime.now(UTC) - timedelta(seconds=1),
             device_info="Test Browser/1.0",
             ip_address="127.0.0.1",
         )
         db_session.add(db_token)
         db_session.commit()
 
-        # Try to refresh with old token
         result = token_service.refresh_access_token(
-            old_refresh_token, mock_request, db_session
+            token_value, mock_request, db_session
         )
 
         assert result is None
 
     def test_refresh_access_token_revoked(self, test_user, mock_request, db_session):
         """Test refresh token that has been revoked"""
+        import hashlib
+
         # Create a refresh token
         refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
         )
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
 
         # Revoke the token
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
         )
         db_token.is_revoked = True
         db_session.commit()
@@ -175,16 +174,19 @@ class TestTokenService:
         self, test_user, mock_request, db_session
     ):
         """Test refresh token that has expired in database"""
+        import hashlib
+
         # Create a refresh token
         refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
         )
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
 
         # Set the token as expired
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
         )
         db_token.expires_at = datetime.now(UTC) - timedelta(hours=1)
         db_session.commit()
@@ -198,6 +200,8 @@ class TestTokenService:
 
     def test_token_rotation(self, test_user, mock_request, db_session):
         """Test refresh token rotation for security"""
+        import hashlib
+
         # Create initial token pair
         old_refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
@@ -215,20 +219,22 @@ class TestTokenService:
         assert "expires_in" in new_tokens
 
         # Verify old token is revoked
-        old_parts = old_refresh_token.split(":")
-        old_token_id = old_parts[1]
+        old_hash = hashlib.sha256(old_refresh_token.encode()).hexdigest()
         old_db_token = (
             db_session.query(RefreshToken)
-            .filter(RefreshToken.id == old_token_id)
+            .filter(RefreshToken.token_hash == old_hash)
             .first()
         )
         assert old_db_token.is_revoked is True
 
-        # Verify new refresh token is different
+        # Verify new refresh token is different and opaque
         assert new_tokens["refresh_token"] != old_refresh_token
+        assert ":" not in new_tokens["refresh_token"]
 
     def test_revoke_refresh_token(self, test_user, mock_request, db_session):
         """Test revoking a specific refresh token"""
+        import hashlib
+
         # Create a refresh token
         refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
@@ -240,10 +246,11 @@ class TestTokenService:
         assert result is True
 
         # Verify token is revoked in database
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
         )
         assert db_token.is_revoked is True
 
@@ -494,10 +501,13 @@ class TestAuthEndpoints:
         assert data["message"] == "Logged out successfully"
 
         # Verify the refresh token is revoked
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        import hashlib
+
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
         )
         assert db_token.is_revoked is True
 
@@ -535,12 +545,19 @@ class TestAuthEndpoints:
 
     def test_revoke_specific_token(self, client, test_user, mock_request, db_session):
         """Test revoking a specific token"""
+        import hashlib
+
         # Create a refresh token
         refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
         )
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+        token_id = (
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
+            .id
+        )
 
         # Login to get access token
         login_response = client.post(
@@ -619,10 +636,13 @@ class TestTokenSecurity:
         )
 
         # Get the database entry
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        import hashlib
+
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
         )
 
         # Verify expiration is set correctly (MySQL may return naive UTC)
@@ -683,6 +703,71 @@ class TestTokenSecurity:
         )
 
         assert active_count <= token_service.max_active_sessions
+
+    def test_refresh_token_verifies_stored_hash(
+        self, test_user, mock_request, db_session
+    ):
+        """Opaque token lookup strictly matches SHA-256 hash; token_id alone cannot forge or revoke."""
+        import hashlib
+        from datetime import UTC, datetime, timedelta
+
+        rt = token_service.create_refresh_token(test_user, mock_request, db_session)
+        assert ":" not in rt
+        token_hash = hashlib.sha256(rt.encode()).hexdigest()
+        db_token = (
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
+        )
+        assert db_token is not None
+
+        # Knowing token_id/username or mutating the opaque token must fail both refresh and revoke
+        forged_tuple = f"{test_user.username}:{db_token.id}:{datetime.now(UTC).timestamp()}"
+        mutated = rt[:-1] + ("A" if rt[-1] != "A" else "B")
+
+        assert (
+            token_service.refresh_access_token(forged_tuple, mock_request, db_session)
+            is None
+        )
+        assert (
+            token_service.refresh_access_token(mutated, mock_request, db_session)
+            is None
+        )
+        assert token_service.revoke_refresh_token(forged_tuple, db_session) is False
+        assert token_service.revoke_refresh_token(mutated, db_session) is False
+
+        # Reusing an already-rotated token must fail
+        rotated = token_service.rotate_refresh_token(rt, mock_request, db_session)
+        assert rotated is not None
+        assert (
+            token_service.rotate_refresh_token(rt, mock_request, db_session) is None
+        )
+
+        # Any pre-existing cookie whose exact SHA-256 hash matches rotates cleanly to an opaque token
+        legacy_id = "legacy-uuid-hash-check"
+        legacy_str = f"{test_user.username}:{legacy_id}:{datetime.now(UTC).timestamp()}"
+        db_session.add(
+            RefreshToken(
+                id=legacy_id,
+                user_id=test_user.id,
+                token_hash=hashlib.sha256(legacy_str.encode()).hexdigest(),
+                expires_at=datetime.now(UTC) + timedelta(days=5),
+            )
+        )
+        db_session.commit()
+
+        bad_legacy = (
+            f"{test_user.username}:{legacy_id}:{datetime.now(UTC).timestamp() + 1}"
+        )
+        assert (
+            token_service.refresh_access_token(bad_legacy, mock_request, db_session)
+            is None
+        )
+        upgraded = token_service.rotate_refresh_token(
+            legacy_str, mock_request, db_session
+        )
+        assert upgraded is not None
+        assert ":" not in upgraded["refresh_token"]
 
     def test_audit_logging_security(self, test_user, mock_request, db_session):
         """Test that audit logging provides security visibility"""
@@ -794,13 +879,14 @@ class TestIntegration:
         assert len(tokens) == 3
 
         # Verify tokens have different device info
+        import hashlib
+
         device_infos = set()
         for token in tokens:
-            parts = token.split(":")
-            token_id = parts[1]
+            token_hash = hashlib.sha256(token.encode()).hexdigest()
             db_token = (
                 db_session.query(RefreshToken)
-                .filter(RefreshToken.id == token_id)
+                .filter(RefreshToken.token_hash == token_hash)
                 .first()
             )
             device_infos.add(db_token.device_info)
@@ -812,16 +898,19 @@ class TestIntegration:
         self, client, test_user, mock_request, db_session
     ):
         """Test handling of expired tokens"""
+        import hashlib
+
         # Create a refresh token
         refresh_token = token_service.create_refresh_token(
             test_user, mock_request, db_session
         )
 
         # Manually expire the token in database
-        parts = refresh_token.split(":")
-        token_id = parts[1]
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
         db_token = (
-            db_session.query(RefreshToken).filter(RefreshToken.id == token_id).first()
+            db_session.query(RefreshToken)
+            .filter(RefreshToken.token_hash == token_hash)
+            .first()
         )
         db_token.expires_at = datetime.now(UTC) - timedelta(hours=1)
         db_session.commit()

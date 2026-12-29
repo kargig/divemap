@@ -115,7 +115,7 @@ Page Context: {page_context_summary}
         current_date = current_dt.date().isoformat()
         current_weekday = current_dt.strftime("%A")
         page_context_summary = await run_in_threadpool(
-            lambda: resolve_page_context(self.db, request.page_context)
+            lambda: resolve_page_context(self.db, request.page_context, current_user)
         )
 
         system_prompt = self._get_system_prompt(

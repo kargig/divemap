@@ -14,7 +14,7 @@ import logging
 import re
 import uuid
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 import requests
 from fastapi import Body, Depends, File, Form, HTTPException, Query, UploadFile, status
@@ -29,7 +29,7 @@ from app.schemas import (
     DiveTagResponse,
 )
 from app.services.image_processing import image_processing
-from app.services.r2_storage_service import get_r2_storage
+from app.services.r2_storage_service import _safe_storage_key, get_r2_storage
 
 from .dives_shared import (
     AvailableTag,
@@ -45,6 +45,33 @@ from .dives_shared import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _owned_photo_key(path: str | None, user_id: int, dive_id: int) -> str | None:
+    """Return canonical storage key if path is a traversal-free key owned by (user_id, dive_id)."""
+    if not path:
+        return None
+    if path.startswith("/uploads/"):
+        rel = path[len("/uploads/") :]
+    elif path.startswith("uploads/"):
+        rel = path[len("uploads/") :]
+    elif path.startswith("user_"):
+        rel = path
+    else:
+        return None
+    if "\\" in rel:
+        return None
+    try:
+        canonical = _safe_storage_key(rel)
+    except ValueError:
+        return None
+    prefix = f"user_{user_id}/photos/dive_{dive_id}/"
+    return canonical if canonical.startswith(prefix) else None
+
+
+def _is_valid_external_url(value: str) -> bool:
+    parsed = urlparse(value)
+    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
 @router.post("/{dive_id}/media", response_model=DiveMediaResponse)
@@ -71,6 +98,22 @@ def add_dive_media(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Dive not found"
         )
+
+    # Allow external http(s) URLs or canonical storage keys owned by this user's dive
+    for field_name, field_value in (
+        ("url", media.url),
+        ("thumbnail_url", media.thumbnail_url),
+        ("medium_url", media.medium_url),
+    ):
+        if field_value is None:
+            continue
+        if _is_valid_external_url(field_value):
+            continue
+        if _owned_photo_key(field_value, current_user.id, dive_id) is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid {field_name}: must be an http(s) URL or a photo path owned by this dive",
+            )
 
     db_media = DiveMedia(
         dive_id=dive_id,
@@ -345,10 +388,9 @@ async def delete_r2_photo(
             status_code=status.HTTP_404_NOT_FOUND, detail="Dive not found"
         )
 
-    # Validate that the R2 path belongs to this user's dive
-    # R2 path format: user_{user_id}/photos/dive_{dive_id}/{filename}
-    expected_path_prefix = f"user_{current_user.id}/photos/dive_{dive_id}/"
-    if not request.r2_path.startswith(expected_path_prefix):
+    # Validate that the R2 path is canonical, traversal-free, and belongs to this user's dive
+    canonical_r2_path = _owned_photo_key(request.r2_path, current_user.id, dive_id)
+    if canonical_r2_path is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Photo does not belong to this dive",
@@ -356,7 +398,7 @@ async def delete_r2_photo(
 
     # Delete from R2 or local storage
     try:
-        success = r2_storage.delete_photo(request.r2_path)
+        success = r2_storage.delete_photo(canonical_r2_path)
         if not success:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -433,25 +475,35 @@ def get_dive_media(
             "download_url": None,
         }
 
-        # Generate presigned URLs for R2 paths
-        if media_dict["url"] and media_dict["url"].startswith("user_"):
+        # Generate presigned URLs only for canonical R2 keys owned by this dive
+        owned_url = (
+            _owned_photo_key(media_dict["url"], dive.user_id, dive.id)
+            if media_dict["url"] and media_dict["url"].startswith("user_")
+            else None
+        )
+        if owned_url:
             # Generate download URL for the original
             media_dict["download_url"] = r2_storage.get_photo_url(
-                media_dict["url"], download=True
+                owned_url, download=True
             )
-            media_dict["url"] = r2_storage.get_photo_url(media_dict["url"])
+            media_dict["url"] = r2_storage.get_photo_url(owned_url)
 
-        if media_dict["thumbnail_url"] and media_dict["thumbnail_url"].startswith(
-            "user_"
-        ):
-            media_dict["thumbnail_url"] = r2_storage.get_photo_url(
-                media_dict["thumbnail_url"]
-            )
+        owned_thumb = (
+            _owned_photo_key(media_dict["thumbnail_url"], dive.user_id, dive.id)
+            if media_dict["thumbnail_url"]
+            and media_dict["thumbnail_url"].startswith("user_")
+            else None
+        )
+        if owned_thumb:
+            media_dict["thumbnail_url"] = r2_storage.get_photo_url(owned_thumb)
 
-        if media_dict["medium_url"] and media_dict["medium_url"].startswith("user_"):
-            media_dict["medium_url"] = r2_storage.get_photo_url(
-                media_dict["medium_url"]
-            )
+        owned_medium = (
+            _owned_photo_key(media_dict["medium_url"], dive.user_id, dive.id)
+            if media_dict["medium_url"] and media_dict["medium_url"].startswith("user_")
+            else None
+        )
+        if owned_medium:
+            media_dict["medium_url"] = r2_storage.get_photo_url(owned_medium)
 
         result.append(DiveMediaResponse(**media_dict))
 
@@ -495,18 +547,18 @@ def delete_dive_media(
             status_code=status.HTTP_404_NOT_FOUND, detail="Media not found"
         )
 
-    # Delete from R2 or local storage if it's a photo stored in R2
-    # Check if URL is an R2 path (starts with 'user_') or if it's a local upload
+    # Delete from R2 or local storage only if it is a canonical key owned by this dive
     photo_path = None
     if media.media_type.value == "photo":
-        # If URL is an R2 path, use it directly
-        if media.url.startswith("user_"):
-            photo_path = media.url
-        # If URL is a local path (starts with /uploads/), extract the path
-        elif media.url.startswith("/uploads/"):
-            photo_path = media.url[1:]  # Remove leading /
-        elif media.url.startswith("uploads/"):
-            photo_path = media.url
+        owned_key = _owned_photo_key(media.url, dive.user_id, dive.id)
+        if owned_key:
+            photo_path = (
+                media.url[1:]
+                if media.url.startswith("/uploads/")
+                else media.url
+                if media.url.startswith("uploads/")
+                else owned_key
+            )
 
     # Delete from storage if it's a stored photo
     if photo_path:

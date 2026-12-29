@@ -153,6 +153,8 @@ def verify_pat_record(token: str, db: Session) -> PersonalAccessToken | None:
 
             # 2. Verify slow Bcrypt hash (only for prefix matches)
             if verify_password(token, pat.token_hash):
+                if not pat.user or not pat.user.enabled:
+                    return None
                 # Update last used timestamp
                 pat.last_used_at = now
                 db.commit()
@@ -188,6 +190,11 @@ async def get_current_user(
     if token.startswith("dm_pat_"):
         pat = verify_pat_record(token, db)
         if pat:
+            if not pat.user or not pat.user.enabled:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="User account is disabled",
+                )
             if hasattr(request, "state"):
                 request.state.auth_method = "pat"
                 request.state.pat_id = pat.id
@@ -203,6 +210,11 @@ async def get_current_user(
     user = db.query(User).filter(User.username == token_data.username).first()
     if user is None:
         raise credentials_exception
+    if not user.enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account is disabled",
+        )
 
     if hasattr(request, "state"):
         request.state.auth_method = "jwt"
@@ -223,7 +235,7 @@ async def get_current_active_user(
 
 
 async def get_current_admin_user(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_active_user),
 ) -> User:
     if not current_user.is_admin:
         raise HTTPException(
@@ -233,7 +245,7 @@ async def get_current_admin_user(
 
 
 async def get_current_moderator_user(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_active_user),
 ) -> User:
     if not (current_user.is_admin or current_user.is_moderator):
         raise HTTPException(
@@ -242,7 +254,9 @@ async def get_current_moderator_user(
     return current_user
 
 
-async def is_admin_or_moderator(current_user: User = Depends(get_current_user)) -> User:
+async def is_admin_or_moderator(
+    current_user: User = Depends(get_current_active_user),
+) -> User:
     """Check if user is admin or moderator"""
     if not (current_user.is_admin or current_user.is_moderator):
         raise HTTPException(
@@ -277,7 +291,7 @@ async def get_current_user_optional(
         # Try PAT first if it has the prefix
         if token.startswith("dm_pat_"):
             pat = verify_pat_record(token, db)
-            if pat:
+            if pat and pat.user and pat.user.enabled:
                 if hasattr(request, "state"):
                     request.state.auth_method = "pat"
                     request.state.pat_id = pat.id
@@ -290,7 +304,9 @@ async def get_current_user_optional(
         if token_data is None:
             return None
         user = db.query(User).filter(User.username == token_data.username).first()
-        if user and hasattr(request, "state"):
+        if not user or not user.enabled:
+            return None
+        if hasattr(request, "state"):
             request.state.auth_method = "jwt"
             request.state.pat_id = None
             request.state.pat_name = None

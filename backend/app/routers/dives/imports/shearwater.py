@@ -1,10 +1,10 @@
-import gzip
 import json
 import logging
 import os
 import sqlite3
 import struct
 import tempfile
+import zlib
 from datetime import datetime
 from typing import Any
 
@@ -23,6 +23,13 @@ logger = logging.getLogger(__name__)
 
 BLOCK_SIZE = 32
 SAMPLE_INTERVAL_SEC = 10
+
+# Resource bounds for untrusted Shearwater SQLite backups
+MAX_SW_FILE_SIZE = 15 * 1024 * 1024
+MAX_SW_DIVES = 1000
+MAX_PNF_DECOMPRESSED_BYTES = 16 * 1024 * 1024
+MAX_TOTAL_DECOMPRESSED_BYTES = 32 * 1024 * 1024
+MAX_PNF_SAMPLES = 20000
 
 # Bit flags in the per-sample status byte (block[12])
 STATUS_GASSWITCH = 0x01
@@ -43,12 +50,41 @@ _DIVE_MODE_LABELS = [
 ]
 
 
-def decompress_sw_pnf(blob: bytes) -> bytes | None:
+def decompress_sw_pnf(
+    blob: bytes, max_bytes: int = MAX_PNF_DECOMPRESSED_BYTES
+) -> bytes | None:
     if len(blob) < 8:
         return None
+    # Do not trust the 4-byte LE prefix for safety; enforce max_bytes while inflating.
+    remaining = blob[4:]
+    chunks = []
+    total = 0
     try:
-        # Strip 4-byte LE size prefix and gunzip
-        return gzip.decompress(blob[4:])
+        while remaining:
+            dec = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            part = dec.decompress(remaining, max_bytes - total + 1)
+            total += len(part)
+            if total > max_bytes or dec.unconsumed_tail:
+                raise ValueError(
+                    "Shearwater PNF payload exceeds maximum decompressed size"
+                )
+            chunks.append(part)
+            tail = dec.flush()
+            total += len(tail)
+            if total > max_bytes:
+                raise ValueError(
+                    "Shearwater PNF payload exceeds maximum decompressed size"
+                )
+            chunks.append(tail)
+            if not dec.eof:
+                raise ValueError("Truncated Shearwater PNF gzip stream")
+            # Shearwater pads PNF blobs with trailing NUL bytes; match gzip.decompress
+            # by ignoring zero-padding between members or at EOF while still bounding
+            # any concatenated gzip members.
+            remaining = dec.unused_data.lstrip(b"\x00")
+        return b"".join(chunks)
+    except ValueError:
+        raise
     except Exception as e:
         logger.error(f"Failed to decompress Shearwater PNF blob: {e}")
         return None
@@ -64,6 +100,10 @@ def parse_pnf_samples(decompressed_data: bytes) -> list[dict[str, Any]]:
             break
         tag = block[0]
         if tag == 0x01:
+            if sample_index >= MAX_PNF_SAMPLES:
+                raise ValueError(
+                    f"Shearwater dive exceeds maximum sample count ({MAX_PNF_SAMPLES})"
+                )
             # Parse scuba sample
             time_sec = sample_index * SAMPLE_INTERVAL_SEC
             depth_be = struct.unpack_from(">H", block, 1)[0]
@@ -179,18 +219,23 @@ def parse_shearwater_sqlite(
         conn.close()
         raise ValueError("Database missing 'log_data' table")
 
-    query = """
-        SELECT 
+    query = f"""
+        SELECT
             d.DiveId, d.DiveDate, d.Depth, d.DiveLengthTime, d.Location, d.Site, d.Buddy, d.Notes,
             d.GnssEntryLocation, d.GnssExitLocation, d.TankSize,
             l.data_bytes_1, l.calculated_values_from_samples, l.data_bytes_3
         FROM dive_details AS d
         LEFT JOIN log_data AS l ON d.DiveId = l.log_id
         ORDER BY d.DiveDate ASC
+        LIMIT {MAX_SW_DIVES + 1}
     """
 
     rows = cursor.execute(query).fetchall()
+    if len(rows) > MAX_SW_DIVES:
+        conn.close()
+        raise ValueError(f"Shearwater database exceeds maximum dive count ({MAX_SW_DIVES})")
     parsed_dives = []
+    total_decompressed = 0
 
     for row in rows:
         dive_id = row["DiveId"]
@@ -254,10 +299,26 @@ def parse_shearwater_sqlite(
         samples = []
         gf_low, gf_high = None, None
         if row["data_bytes_1"]:
-            decompressed = decompress_sw_pnf(row["data_bytes_1"])
-            if decompressed:
-                samples = parse_pnf_samples(decompressed)
-                gf_low, gf_high = extract_gf_from_pnf(decompressed)
+            per_blob_budget = min(
+                MAX_PNF_DECOMPRESSED_BYTES,
+                MAX_TOTAL_DECOMPRESSED_BYTES - total_decompressed,
+            )
+            if per_blob_budget <= 0:
+                conn.close()
+                raise ValueError(
+                    "Shearwater database exceeds maximum total decompressed size"
+                )
+            try:
+                decompressed = decompress_sw_pnf(
+                    row["data_bytes_1"], max_bytes=per_blob_budget
+                )
+                if decompressed:
+                    total_decompressed += len(decompressed)
+                    samples = parse_pnf_samples(decompressed)
+                    gf_low, gf_high = extract_gf_from_pnf(decompressed)
+            except ValueError:
+                conn.close()
+                raise
 
         # Estimate duration, max depth, average depth from samples if missing or zero from summary
         if not duration_sec and samples:
@@ -496,12 +557,20 @@ async def import_shearwater_db(
     """
     Import dives from a Shearwater Cloud SQLite database file.
     """
-    if not file.filename.lower().endswith(".db") and not file.filename.lower().endswith(
-        ".sqlite"
+    if not file.filename or (
+        not file.filename.lower().endswith(".db")
+        and not file.filename.lower().endswith(".sqlite")
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="File must be a SQLite .db or .sqlite database file",
+        )
+
+    content = await file.read(MAX_SW_FILE_SIZE + 1)
+    if len(content) > MAX_SW_FILE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="File too large (max 15MB)",
         )
 
     # Pre-fetch list of user dives for duplicate detection and sites/centers
@@ -515,7 +584,7 @@ async def import_shearwater_db(
     temp_fd, temp_path = tempfile.mkstemp(suffix=".db")
     try:
         with os.fdopen(temp_fd, "wb") as tmp:
-            tmp.write(await file.read())
+            tmp.write(content)
 
         # Parse Shearwater DB
         try:

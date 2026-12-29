@@ -2999,7 +2999,33 @@ async def update_parsed_trip(
 
     try:
         # Update trip fields if provided
-        if trip_data.diving_center_id is not None:
+        if (
+            trip_data.diving_center_id is not None
+            and trip_data.diving_center_id != trip.diving_center_id
+        ):
+            if current_user.is_admin or current_user.is_moderator:
+                target_center = (
+                    db.query(DivingCenter.id)
+                    .filter(DivingCenter.id == trip_data.diving_center_id)
+                    .first()
+                )
+                if not target_center:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Destination diving center not found",
+                    )
+            else:
+                try:
+                    await can_manage_diving_center(
+                        trip_data.diving_center_id, current_user, db
+                    )
+                except HTTPException as e:
+                    if e.status_code == 403:
+                        raise HTTPException(
+                            status_code=403,
+                            detail="Not authorized to move this trip to another diving center",
+                        )
+                    raise e
             trip.diving_center_id = trip_data.diving_center_id
         if trip_data.trip_date is not None:
             trip.trip_date = trip_data.trip_date

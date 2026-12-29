@@ -57,3 +57,13 @@ def test_upload_file_direct_rejects_parent_segments():
 
             with pytest.raises(ValueError):
                 service.upload_file_direct("../secret.bin", b"nope")
+
+
+def test_delete_photo_rejects_traversal():
+    with patch.dict(os.environ, {}, clear=True):
+        service = R2StorageService()
+        service.r2_available = False
+        with patch("os.remove") as mock_remove:
+            assert service.delete_photo("uploads/../../tmp/nope.txt") is False
+            assert service.delete_photo("user_1/photos/../../other.jpg") is False
+            mock_remove.assert_not_called()

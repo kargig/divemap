@@ -51,6 +51,7 @@ from app.models import (
     DiveSiteTag,
     DivingCenter,
     PersonalAccessToken,
+    RefreshToken,
     SiteComment,
     SiteRating,
     User,
@@ -494,8 +495,18 @@ async def update_user(
         elif not new_verified_status:
             db_user.email_verified_at = None
 
+    was_enabled = db_user.enabled
     for field, value in update_data.items():
         setattr(db_user, field, value)
+
+    if was_enabled and not db_user.enabled:
+        db.query(RefreshToken).filter(
+            RefreshToken.user_id == db_user.id, RefreshToken.is_revoked == False
+        ).update({"is_revoked": True})
+        db.query(PersonalAccessToken).filter(
+            PersonalAccessToken.user_id == db_user.id,
+            PersonalAccessToken.is_active == True,
+        ).update({"is_active": False})
 
     db.commit()
     db.refresh(db_user)
@@ -539,6 +550,13 @@ async def delete_user(
     else:
         db_user.deleted_at = utcnow()
         db_user.enabled = False
+        db.query(RefreshToken).filter(
+            RefreshToken.user_id == db_user.id, RefreshToken.is_revoked == False
+        ).update({"is_revoked": True})
+        db.query(PersonalAccessToken).filter(
+            PersonalAccessToken.user_id == db_user.id,
+            PersonalAccessToken.is_active == True,
+        ).update({"is_active": False})
         message = "User archived successfully"
 
     db.commit()
@@ -580,6 +598,13 @@ async def delete_current_user(
     """Archive current user account (soft delete)"""
     current_user.deleted_at = utcnow()
     current_user.enabled = False
+    db.query(RefreshToken).filter(
+        RefreshToken.user_id == current_user.id, RefreshToken.is_revoked == False
+    ).update({"is_revoked": True})
+    db.query(PersonalAccessToken).filter(
+        PersonalAccessToken.user_id == current_user.id,
+        PersonalAccessToken.is_active == True,
+    ).update({"is_active": False})
     db.commit()
     return {"message": "Account archived successfully"}
 
@@ -639,10 +664,22 @@ async def update_current_user_profile(
                 email_upgraded = True
 
     # Handle password update separately
+    current_password = update_data.pop("current_password", None)
     if "password" in update_data:
         password = update_data.pop("password")
+        if current_user.has_local_password and (
+            not current_password
+            or not verify_password(current_password, current_user.password_hash)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is incorrect",
+            )
         current_user.password_hash = get_password_hash(password)
         current_user.has_local_password = True
+        db.query(RefreshToken).filter(
+            RefreshToken.user_id == current_user.id, RefreshToken.is_revoked == False
+        ).update({"is_revoked": True})
 
     for field, value in update_data.items():
         setattr(current_user, field, value)
@@ -690,9 +727,12 @@ async def change_password(
             detail="Current password is incorrect",
         )
 
-    # Update password
+    # Update password and revoke all existing refresh tokens
     current_user.password_hash = get_password_hash(password_change.new_password)
     current_user.has_local_password = True
+    db.query(RefreshToken).filter(
+        RefreshToken.user_id == current_user.id, RefreshToken.is_revoked == False
+    ).update({"is_revoked": True})
     db.commit()
 
     return {"message": "Password changed successfully"}

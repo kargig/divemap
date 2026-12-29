@@ -47,6 +47,7 @@ def test_verify_google_token_success(monkeypatch):
                 "aud": "dummy-client-id",
                 "iss": "accounts.google.com",
                 "email": "user@example.com",
+                "email_verified": True,
                 "sub": "google-sub-123",
             }
 
@@ -70,6 +71,7 @@ def test_verify_google_token_mobile_client_id_success(monkeypatch):
                 "aud": "dummy-mobile-client-id",
                 "iss": "https://accounts.google.com",
                 "email": "mobile_user@example.com",
+                "email_verified": True,
                 "sub": "google-sub-456",
             }
 
@@ -93,6 +95,7 @@ def test_verify_google_token_allowed_client_ids_success(monkeypatch):
                 "aud": "extra-client-2",
                 "iss": "accounts.google.com",
                 "email": "extra_user@example.com",
+                "email_verified": True,
                 "sub": "google-sub-789",
             }
 
@@ -147,16 +150,73 @@ def test_verify_google_token_wrong_issuer(monkeypatch):
 
 
 def test_get_or_create_google_user_existing_updates(db_session):
-    # Create existing user without google_id or name
-    user = User(username="existing", email="user@example.com", password_hash="x", enabled=True)
+    # Create existing verified user without google_id or name
+    user = User(
+        username="existing",
+        email="user@example.com",
+        password_hash="x",
+        enabled=True,
+        email_verified=True,
+    )
     db_session.add(user)
     db_session.commit()
 
-    info = {"email": "user@example.com", "sub": "sub-1", "name": "Full Name"}
+    info = {
+        "email": "user@example.com",
+        "sub": "sub-1",
+        "name": "Full Name",
+        "email_verified": True,
+    }
     u = get_or_create_google_user(db_session, info)
     assert u.id == user.id
     assert u.google_id == "sub-1"
     assert u.name == "Full Name"
+
+
+def test_get_or_create_google_user_rejects_unverified_local_account(db_session):
+    user = User(
+        username="pre_registered",
+        email="victim@example.com",
+        password_hash="x",
+        enabled=True,
+        email_verified=False,
+        has_local_password=True,
+    )
+    db_session.add(user)
+    db_session.commit()
+
+    info = {
+        "email": "victim@example.com",
+        "sub": "sub-victim",
+        "email_verified": True,
+    }
+    with pytest.raises(GoogleAuthError, match="not been verified"):
+        get_or_create_google_user(db_session, info)
+    db_session.refresh(user)
+    assert user.google_id is None
+    assert user.email_verified is False
+
+
+def test_verify_google_token_rejects_unverified_email(monkeypatch):
+    import app.google_auth as gauth
+
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "dummy-client-id")
+
+    class DummyIdToken:
+        @staticmethod
+        def verify_oauth2_token(token, request, audience=None):
+            return {
+                "aud": "dummy-client-id",
+                "iss": "accounts.google.com",
+                "email": "unverified@example.com",
+                "email_verified": False,
+                "sub": "google-sub-unverified",
+            }
+
+    monkeypatch.setattr(gauth, "id_token", DummyIdToken)
+
+    with pytest.raises(GoogleAuthError, match="not verified"):
+        gauth.verify_google_token("header.payload.sig")
 
 
 def test_get_or_create_google_user_blocks_plus_addressed_duplicate(db_session):

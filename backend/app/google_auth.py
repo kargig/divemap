@@ -131,6 +131,9 @@ def verify_google_token(token: str) -> dict[str, Any]:
         ]:
             raise GoogleAuthError("Wrong issuer.")
 
+        if idinfo.get("email_verified") is not True:
+            raise GoogleAuthError("Google has not verified this email address.")
+
         return idinfo
 
     except GoogleAuthLibraryError as e:
@@ -162,6 +165,16 @@ def get_or_create_google_user(db: Session, google_user_info: dict[str, Any]) -> 
     existing_user = db.query(User).filter(User.email == email).first()
 
     if existing_user:
+        # Never auto-adopt an account whose email ownership was never proven:
+        # an unverified local-password row may have been pre-registered by
+        # another party (account pre-hijacking). Require explicit sign-in or
+        # password reset first, then link Google from profile settings.
+        if not existing_user.email_verified and existing_user.has_local_password:
+            raise GoogleAuthError(
+                "An account with this email exists but its email address has "
+                "not been verified. Sign in with that account (or reset its "
+                "password), then link Google from your profile settings."
+            )
         # Update user's Google ID if not set
         if not existing_user.google_id:
             existing_user.google_id = google_id
@@ -171,8 +184,10 @@ def get_or_create_google_user(db: Session, google_user_info: dict[str, Any]) -> 
         # Always update/refresh the Google avatar URL
         if google_user_info.get("picture"):
             existing_user.google_avatar_url = google_user_info.get("picture")
-        # Set email as verified (Google already verifies emails)
+        # Set email as verified only when Google asserts it is verified
         if not existing_user.email_verified:
+            if google_user_info.get("email_verified") is not True:
+                raise GoogleAuthError("Google has not verified this email address.")
             existing_user.email_verified = True
             existing_user.email_verified_at = datetime.now(UTC)
         db.commit()

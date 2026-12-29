@@ -1439,7 +1439,7 @@ class RefreshToken(Base):
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
-    token_hash = Column(String(255), nullable=False)
+    token_hash = Column(String(255), unique=True, nullable=False, index=True)
     expires_at = Column(DateTime, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
     last_used_at = Column(DateTime, server_default=func.now())

@@ -149,30 +149,50 @@ class TestDiveProfileAPI:
             response = client.get(f"/api/v1/dives/{test_dive.id}/profile", headers=admin_headers)
             assert response.status_code == status.HTTP_200_OK
 
-    def test_get_dive_profile_disabled_user_forbidden(self, client, test_dive, db_session):
-        """Disabled authenticated user gets 403 for profile access."""
-        from app.database import get_db
+    def test_get_dive_profile_disabled_user_forbidden(
+        self, client, test_dive, db_session, sample_profile_data
+    ):
+        """Disabled user JWT is ignored by optional auth: 403 on private dive (even if owner), public read only on public dive."""
         from app.auth import create_access_token
+        from app.database import get_db
         from app.models import User
+
         client.app.dependency_overrides[get_db] = lambda: db_session
-        # Public dive with profile
-        test_dive.is_private = False
-        test_dive.profile_xml_path = "user_1/2025/09/test_profile.json"
-        db_session.commit()
-        # Create disabled user
+        # Create disabled user who owns a private dive with a profile
         disabled_user = User(
             username="disableduser",
             email="disabled@example.com",
             password_hash="hash",
             is_admin=False,
-            enabled=False
+            enabled=False,
         )
         db_session.add(disabled_user)
         db_session.commit()
+
+        test_dive.user_id = disabled_user.id
+        test_dive.is_private = True
+        test_dive.profile_xml_path = "user_1/2025/09/test_profile.json"
+        db_session.commit()
+
         token = create_access_token(data={"sub": disabled_user.username})
         headers = {"Authorization": f"Bearer {token}"}
-        response = client.get(f"/api/v1/dives/{test_dive.id}/profile", headers=headers)
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+        with patch("app.routers.dives.dives_profiles.r2_storage") as mock_r2:
+            mock_r2.download_profile.return_value = json.dumps(
+                sample_profile_data
+            ).encode("utf-8")
+            response = client.get(
+                f"/api/v1/dives/{test_dive.id}/profile", headers=headers
+            )
+            assert response.status_code == status.HTTP_403_FORBIDDEN
+
+            # On a public dive, the disabled token is treated as anonymous
+            test_dive.is_private = False
+            db_session.commit()
+            public_response = client.get(
+                f"/api/v1/dives/{test_dive.id}/profile", headers=headers
+            )
+            assert public_response.status_code == status.HTTP_200_OK
 
     def test_get_dive_profile_unauthorized_private(self, client, test_dive, sample_profile_data):
         """Unauthenticated users cannot view private dive profiles (expect 403)."""

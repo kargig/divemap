@@ -103,3 +103,60 @@ class TestTripCRUDPermissions:
         # If SQS is not available it still returns success
         assert response.status_code == status.HTTP_201_CREATED
         assert response.json()["status"] == "success"
+
+    def test_owner_cannot_reassign_trip_to_another_center(
+        self,
+        client,
+        auth_headers,
+        db_session,
+        test_diving_center,
+        test_user,
+        test_user_other,
+    ):
+        """A center owner cannot move their trip onto a diving center they do not manage."""
+        test_diving_center.owner_id = test_user.id
+        test_diving_center.ownership_status = OwnershipStatus.approved
+        other_center = DivingCenter(
+            name="Other Center",
+            owner_id=test_user_other.id,
+            ownership_status=OwnershipStatus.approved,
+        )
+        db_session.add(other_center)
+        db_session.commit()
+
+        trip = ParsedDiveTrip(
+            trip_date=date(2024, 5, 20),
+            diving_center_id=test_diving_center.id,
+            trip_description="Original",
+        )
+        db_session.add(trip)
+        db_session.commit()
+
+        response = client.put(
+            f"/api/v1/newsletters/trips/{trip.id}",
+            json={"diving_center_id": other_center.id, "trip_description": "Hijacked"},
+            headers=auth_headers,
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        db_session.refresh(trip)
+        assert trip.diving_center_id == test_diving_center.id
+        assert trip.trip_description == "Original"
+
+    def test_admin_reassign_trip_missing_center_returns_404(
+        self, client, admin_headers, db_session, test_diving_center
+    ):
+        """Admins receive 404 when reassigning a trip to a nonexistent diving center."""
+        trip = ParsedDiveTrip(
+            trip_date=date(2024, 5, 20),
+            diving_center_id=test_diving_center.id,
+            trip_description="Original",
+        )
+        db_session.add(trip)
+        db_session.commit()
+
+        response = client.put(
+            f"/api/v1/newsletters/trips/{trip.id}",
+            json={"diving_center_id": 999999},
+            headers=admin_headers,
+        )
+        assert response.status_code == status.HTTP_404_NOT_FOUND

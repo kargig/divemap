@@ -693,13 +693,20 @@ class R2StorageService:
         Returns:
             bool: True if deletion was successful, False otherwise
         """
+        # Validate canonical key first to reject traversal segments and backslashes
+        try:
+            canonical_photo_path = _safe_storage_key(photo_path)
+        except ValueError:
+            logger.error(f"Refusing to delete invalid storage path: {photo_path}")
+            return False
+
         # Determine variants to delete
-        paths_to_delete = [photo_path]
+        paths_to_delete = [canonical_photo_path]
 
         # Check if this is an "original" file (not a variant itself)
         # We assume original doesn't end in _medium.webp or _thumb.webp
         # A simple check: split extension
-        base, ext = os.path.splitext(photo_path)
+        base, ext = os.path.splitext(canonical_photo_path)
 
         if not base.endswith("_medium") and not base.endswith("_thumbnail"):
             # It's likely an original. Try to identify variants.
@@ -709,6 +716,7 @@ class R2StorageService:
             # Also legacy formats if we ever used them (we haven't yet, but good for future)
 
         success_all = True
+        uploads_root = os.path.realpath("uploads")
 
         for path in paths_to_delete:
             if not self.r2_available or not path.startswith("user_"):
@@ -718,6 +726,17 @@ class R2StorageService:
                 else:
                     local_path = f"uploads/{path}"
 
+                resolved = os.path.realpath(local_path)
+                if resolved == uploads_root or not resolved.startswith(
+                    uploads_root + os.sep
+                ):
+                    logger.error(
+                        f"Refusing to delete path outside uploads root: {path}"
+                    )
+                    if path == canonical_photo_path:
+                        success_all = False
+                    continue
+
                 try:
                     if os.path.exists(local_path):
                         os.remove(local_path)
@@ -726,7 +745,7 @@ class R2StorageService:
                         )
                     else:
                         # Only warn for the main file, variants might not exist (e.g. small images)
-                        if path == photo_path:
+                        if path == canonical_photo_path:
                             logger.warning(
                                 f"Photo not found in local storage: {local_path}"
                             )
@@ -735,7 +754,7 @@ class R2StorageService:
                     logger.error(
                         f"Failed to delete photo from local storage {local_path}: {e}"
                     )
-                    if path == photo_path:
+                    if path == canonical_photo_path:
                         success_all = False
 
             else:
@@ -746,7 +765,7 @@ class R2StorageService:
                     logger.info(f"Successfully deleted photo from R2: {path}")
                 except Exception as e:
                     logger.error(f"Failed to delete photo from R2 {path}: {e}")
-                    if path == photo_path:
+                    if path == canonical_photo_path:
                         success_all = False
 
         return success_all
