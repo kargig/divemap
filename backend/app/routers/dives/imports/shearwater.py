@@ -233,7 +233,9 @@ def parse_shearwater_sqlite(
     rows = cursor.execute(query).fetchall()
     if len(rows) > MAX_SW_DIVES:
         conn.close()
-        raise ValueError(f"Shearwater database exceeds maximum dive count ({MAX_SW_DIVES})")
+        raise ValueError(
+            f"Shearwater database exceeds maximum dive count ({MAX_SW_DIVES})"
+        )
     parsed_dives = []
     total_decompressed = 0
 
