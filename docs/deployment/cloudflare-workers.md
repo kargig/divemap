@@ -86,6 +86,8 @@ To manually refresh the data served by the worker:
    npx wrangler deploy
    ```
 
+> **Caution:** `generate_static_content.py` and this Worker must ship together. The Worker only serves paths matched by its routes and handler allowlist (`llms.txt`, `robots.txt`, `*.md`, and `sitemap*.xml` via the `divemap.blue/sitemap*` / `divemap.gr/sitemap*` routes). If the generator starts emitting a new top-level file (e.g. a new child sitemap), deploy this Worker in the same change. Otherwise the new URL falls through the failover Worker's pass-through to the Fly standby and 404s: the tiered sitemap commit added `sitemap-core.xml` and the other child sitemaps, but the Worker stayed at its pre-tiered version until 2026-12-29, so only `sitemap.xml` worked publicly while R2 had every file.
+
 ---
 
 ## 3. Failover Worker (`divemap-failover-worker`)
