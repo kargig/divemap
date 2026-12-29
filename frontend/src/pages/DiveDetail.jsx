@@ -344,9 +344,12 @@ const DiveDetail = () => {
   const getSchema = () => {
     if (!dive) return null;
 
+    // Google's review-snippet feature only supports a fixed list of itemReviewed
+    // types (LocalBusiness, Product, Event, etc.) — Place/TouristAttraction are
+    // not among them, so dive log pages must not emit Review markup.
     const schema = {
       '@context': 'https://schema.org',
-      '@type': ['Review', 'CreativeWork'],
+      '@type': 'CreativeWork',
       name: `Dive at ${dive.name || dive.dive_site?.name}`,
       description: dive.dive_information,
       author: {
@@ -354,18 +357,6 @@ const DiveDetail = () => {
         name: dive.user_username || 'Unknown',
       },
       datePublished: dive.dive_date,
-      itemReviewed: {
-        '@type': 'Place',
-        name: dive.dive_site?.name || dive.name || 'Dive Site',
-        geo:
-          dive.dive_site?.latitude && dive.dive_site?.longitude
-            ? {
-                '@type': 'GeoCoordinates',
-                latitude: dive.dive_site.latitude,
-                longitude: dive.dive_site.longitude,
-              }
-            : undefined,
-      },
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -390,15 +381,6 @@ const DiveDetail = () => {
         ],
       },
     };
-
-    if (dive.user_rating) {
-      schema.reviewRating = {
-        '@type': 'Rating',
-        ratingValue: dive.user_rating,
-        bestRating: '5',
-        worstRating: '1',
-      };
-    }
 
     return schema;
   };
