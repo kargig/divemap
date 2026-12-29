@@ -796,9 +796,21 @@ if __name__ == "__main__":
         action="store_true",
         help="Force regeneration of content regardless of freshness.",
     )
+    parser.add_argument(
+        "--download-only",
+        action="store_true",
+        help="Download existing content from R2 without querying the database or uploading (for read-only standbys).",
+    )
     args = parser.parse_args()
 
     r2 = get_r2_client()
+
+    if args.download_only:
+        if not r2:
+            print("⚠️ R2 credentials not configured; cannot download content.")
+            sys.exit(1)
+        download_from_r2(r2)
+        sys.exit(0)
 
     if not args.force:
         if r2:

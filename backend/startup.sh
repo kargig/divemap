@@ -68,7 +68,8 @@ done
 echo "🚀 Starting application..."
 
 if [ "$READ_ONLY" = "true" ] || [ "$READ_ONLY" = "1" ]; then
-    echo "READ_ONLY set: skipping LLM content generation and migrations"
+    echo "READ_ONLY set: skipping migrations and LLM generation; downloading LLM content from R2 (background)..."
+    python generate_static_content.py --download-only > /tmp/llm_gen.log 2>&1 &
 else
     echo "🤖 Checking LLM content (background)..."
     python generate_static_content.py > /tmp/llm_gen.log 2>&1 &
